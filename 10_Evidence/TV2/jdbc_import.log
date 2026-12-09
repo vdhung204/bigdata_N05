@@ -1,0 +1,27 @@
+JDBC CONNECTION OK: 8.0.46-0ubuntu0.24.04.6
+JDBC EXPORT OK: aqs_sites | 20,994 / 20,994 rows | /air_quality/jdbc/aqs_sites.csv
+aqs_monitors: 100,000 rows
+aqs_monitors: 200,000 rows
+aqs_monitors: 300,000 rows
+JDBC EXPORT OK: aqs_monitors | 370,090 / 370,090 rows | /air_quality/jdbc/aqs_monitors.csv
+daily_aqi_by_county: 100,000 rows
+daily_aqi_by_county: 200,000 rows
+daily_aqi_by_county: 300,000 rows
+daily_aqi_by_county: 400,000 rows
+daily_aqi_by_county: 500,000 rows
+daily_aqi_by_county: 600,000 rows
+daily_aqi_by_county: 700,000 rows
+daily_aqi_by_county: 800,000 rows
+daily_aqi_by_county: 900,000 rows
+daily_aqi_by_county: 1,000,000 rows
+daily_aqi_by_county: 1,100,000 rows
+daily_aqi_by_county: 1,200,000 rows
+daily_aqi_by_county: 1,300,000 rows
+daily_aqi_by_county: 1,400,000 rows
+daily_aqi_by_county: 1,500,000 rows
+daily_aqi_by_county: 1,600,000 rows
+daily_aqi_by_county: 1,700,000 rows
+daily_aqi_by_county: 1,800,000 rows
+daily_aqi_by_county: 1,900,000 rows
+JDBC EXPORT OK: daily_aqi_by_county | 1,955,380 / 1,955,380 rows | /air_quality/jdbc/daily_aqi_by_county.csv
+JDBC RUN COMPLETED

@@ -1,0 +1,20 @@
+MySQL secure_file_priv: /var/lib/mysql-files
+
+===== aqs_sites =====
+aqs_sites.csv: 20,994 rows
+MYSQL IMPORT OK: 20,994 rows
+
+===== aqs_monitors =====
+aqs_monitors.csv: 370,090 rows
+MYSQL IMPORT OK: 370,090 rows
+
+===== daily_aqi_by_county =====
+daily_aqi_by_county_2020.csv: 325,136 rows
+daily_aqi_by_county_2021.csv: 326,536 rows
+daily_aqi_by_county_2022.csv: 324,751 rows
+daily_aqi_by_county_2023.csv: 325,707 rows
+daily_aqi_by_county_2024.csv: 329,597 rows
+daily_aqi_by_county_2025.csv: 323,653 rows
+MYSQL IMPORT OK: 1,955,380 rows
+
+MYSQL IMPORT COMPLETED

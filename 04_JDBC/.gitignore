@@ -1,0 +1,14 @@
+__pycache__/
+*.pyc
+*.class
+*.jar
+*.zip
+*.csv
+*.tsv
+*.log
+*.part
+*.tmp
+.env
+*.env
+!config.env.example
+jdbc_password
