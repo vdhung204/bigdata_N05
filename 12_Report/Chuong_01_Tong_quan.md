@@ -1,0 +1,19 @@
+# Chương 1 Tổng quan bài toán
+
+## 1.1 Bài toán
+
+Dữ liệu quan trắc chất lượng không khí được ghi ở nhiều trạm, theo nhiều thông số và thời điểm. Đồ án xây dựng quy trình thu thập, lưu trữ, kiểm tra và phân tích dữ liệu để trả lời ba câu hỏi. Mức đo thay đổi theo giờ, ngày và khu vực như thế nào? Những trạm nào có dữ liệu phù hợp với bộ lọc người dùng? Chất lượng dữ liệu đầu vào ảnh hưởng thế nào đến kết quả tổng hợp?
+
+## 1.2 Phạm vi dữ liệu
+
+Nguồn chính là dữ liệu mẫu quan trắc theo giờ của Hệ thống Chất lượng Không khí (AQS) thuộc Cơ quan Bảo vệ Môi trường Hoa Kỳ (US EPA). Đồ án sử dụng các năm 2020–2025 và sáu thông số gồm ozone, sulfur dioxide, carbon monoxide, nitrogen dioxide, PM2.5 và PM10. Bộ chính có 36 tệp ZIP, tổng dung lượng 1.397.053.515 byte. Site Listing và Monitor Listing cung cấp thông tin trạm và monitor. Dữ liệu AQI theo ngày theo hạt cung cấp chỉ số do EPA công bố cho phần phân tích AQI. [Danh mục EPA AirData](https://aqs.epa.gov/aqsweb/airdata/download_files.html)
+
+## 1.3 Mục tiêu và kiến trúc
+
+Quy trình dự kiến bắt đầu bằng xác minh tệp nguồn và kiểm định cấu trúc. Dữ liệu hourly được nạp vào HDFS theo mã thông số và năm. Metadata trạm và monitor đi qua MySQL và Sqoop. Pig tạo dữ liệu sạch và dữ liệu bị loại kèm lý do, Flume thu log, Hive xây dựng các bảng và truy vấn tổng hợp. Dashboard hiển thị xu hướng, bản đồ trạm, AQI và chất lượng dữ liệu. Airflow là phương án điều phối đề xuất trong kế hoạch nhóm. [Kiến trúc và phân công](../README.md#kiến-trúc-pipeline)
+
+Kết quả phân tích cần giữ được mối liên hệ với thông số, đơn vị đo, vị trí và thời gian nguồn. Đối với số đo theo giờ, nhóm giữ cả thời gian địa phương và GMT để phục vụ đối chiếu. Đối với báo cáo AQI, đơn vị phân tích là hạt và ngày theo tệp EPA. [Mô tả định dạng dữ liệu EPA](https://aqs.epa.gov/aqsweb/airdata/FileFormats.html)
+
+## 1.4 Tiêu chí kiểm tra đầu vào
+
+Bộ hourly đạt yêu cầu thu thập khi có đủ sáu tệp cho mỗi năm, tổng dung lượng nén vượt 1.000.000.000 byte, các ZIP vượt kiểm tra tính toàn vẹn và mỗi tệp có SHA-256 để đối chiếu khi bàn giao. Nhóm đối chiếu thêm số dòng và các chỉ số chất lượng trên tập chạy thử trước khi tích hợp pipeline. [Manifest hourly](../01_Dataset/manifest/manifest_hourly.csv)

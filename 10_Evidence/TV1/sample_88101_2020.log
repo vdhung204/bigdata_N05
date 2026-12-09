@@ -1,0 +1,5 @@
+Command: python src/process_data.py --sample 88101 2020
+Checking hourly_88101_2020.zip (59,698,845 bytes)...
+  7,528,605 records
+Scanned 1/1 expected files. Missing: 0. Errors: 0. Scanned ZIP bytes: 59,698,845.
+Reports: data\EPA_AQS\validation\sample_88101_2020

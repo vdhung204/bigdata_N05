@@ -1,12 +1,12 @@
 # Big Data N05 — Pipeline quan trắc chất lượng không khí EPA AQS
 
-Đồ án môn Big Data của Nhóm 05 xây dựng pipeline xử lý dữ liệu quan trắc chất lượng không khí theo giờ của US EPA giai đoạn **2018–2025**. Nhóm sẽ kiểm định dữ liệu đầu vào, lưu trữ và làm sạch trên Hadoop, phân tích bằng Hive và hiển thị kết quả trên dashboard.
+Đồ án môn Big Data của Nhóm 05 xây dựng pipeline xử lý dữ liệu quan trắc chất lượng không khí theo giờ của US EPA giai đoạn **2020–2025**. Nhóm sẽ kiểm định dữ liệu đầu vào, lưu trữ và làm sạch trên Hadoop, phân tích bằng Hive và hiển thị kết quả trên dashboard.
 
 **Trạng thái ngày 08/12/2026:** Dự án đang ở giai đoạn khởi tạo. Kiến trúc, thư mục và trình tự chạy dưới đây mô tả kế hoạch triển khai. Việc sử dụng Airflow thay Oozie cho phần điều phối đang chờ giảng viên xác nhận.
 
 ## Dữ liệu
 
-Bộ dữ liệu chính gồm **48 tệp ZIP** theo mẫu `hourly_<parameter_code>_<year>.zip`, tương ứng với sáu thông số trong tám năm. Mỗi tệp chứa dữ liệu CSV có header. [Danh mục tải dữ liệu AirData của US EPA](https://aqs.epa.gov/aqsweb/airdata/download_files.html)
+Bộ dữ liệu chính gồm **36 tệp ZIP** theo mẫu `hourly_<parameter_code>_<year>.zip`, tương ứng với sáu thông số trong sáu năm. Mỗi tệp chứa dữ liệu CSV có header. [Danh mục tải dữ liệu AirData của US EPA](https://aqs.epa.gov/aqsweb/airdata/download_files.html)
 
 | Thông số | Mã EPA |
 | --- | --- |
@@ -17,7 +17,7 @@ Bộ dữ liệu chính gồm **48 tệp ZIP** theo mẫu `hourly_<parameter_cod
 | PM2.5 | `88101` |
 | PM10 | `81102` |
 
-TV1 lập `manifest_hourly.csv` với tên tệp, nguồn, dung lượng thực tế theo byte, SHA-256, ngày tải và trạng thái kiểm định. Tổng dung lượng ZIP của 48 tệp hourly phải **trên 1 GB**. Nhóm quản lý Site Listing, Monitor Listing và Daily Summary/AQI theo danh mục riêng và loại chúng khỏi phép tính dung lượng này.
+TV1 lập `manifest_hourly.csv` với tên tệp, nguồn, dung lượng thực tế theo byte, SHA-256, ngày tải nếu có và trạng thái kiểm định. Tổng dung lượng ZIP của 36 tệp hourly phải **trên 1 GB**. Nhóm quản lý Site Listing, Monitor Listing và Daily Summary/AQI theo danh mục riêng và loại chúng khỏi phép tính dung lượng này.
 
 ## Kiến trúc pipeline
 
@@ -97,11 +97,11 @@ bigdata_N05/
 
 ## Trình tự chạy thử và nghiệm thu
 
-1. Tải và giải nén một tệp hourly để chạy thử, ví dụ `hourly_88101_2018.zip`. Chuẩn bị thêm dữ liệu mẫu cho Site và Monitor. [Tệp PM2.5 năm 2018 của US EPA](https://aqs.epa.gov/aqsweb/airdata/hourly_88101_2018.zip)
+1. Giải nén một tệp hourly để chạy thử, ví dụ `hourly_88101_2020.zip`. Chuẩn bị thêm dữ liệu mẫu cho Site và Monitor. [Tệp PM2.5 năm 2020 của US EPA](https://aqs.epa.gov/aqsweb/airdata/hourly_88101_2020.zip)
 2. Nạp CSV hourly lên HDFS theo mã thông số và năm. Nạp metadata lên MySQL, chạy Sqoop và đối chiếu số dòng nguồn với dữ liệu trên HDFS.
 3. Kiểm tra Flume đã chuyển log của lần chạy. Chạy Pig và đối chiếu `input_rows = valid_rows + reject_rows` hoặc giải thích phần chênh lệch do quy tắc lọc.
 4. Tạo bảng và phân vùng Hive, kiểm chứng số liệu với mẫu nguồn rồi xuất bảng tổng hợp. Kiểm tra dashboard bằng dữ liệu thật, gồm bộ lọc, bản đồ và tải CSV.
-5. Chạy DAG toàn tuyến trên tập thử, kiểm tra log và thử lại sau một lỗi có kiểm soát. Khi lần chạy thử đạt yêu cầu, chạy đủ 48 tệp và lưu thời gian, số dòng, kết quả cùng minh chứng.
+5. Chạy DAG toàn tuyến trên tập thử, kiểm tra log và thử lại sau một lỗi có kiểm soát. Khi lần chạy thử đạt yêu cầu, chạy đủ 36 tệp và lưu thời gian, số dòng, kết quả cùng minh chứng.
 
 ## Thành viên và phân công
 
@@ -133,6 +133,8 @@ bigdata_N05/
 - Khi bàn giao, gửi lệnh đã chạy, schema, đường dẫn đầu ra và log hoặc ảnh minh chứng. Cập nhật tiến độ và vướng mắc trước 20:00 hằng ngày.
 
 ## Tài liệu nội bộ
+
+- [Hướng dẫn dữ liệu và manifest của TV1](README_dataset.md).
 
 - `01_HUONG_DAN_CHUNG_VA_PHAN_CONG_5_THANH_VIEN.docx` — phạm vi, quy chuẩn, môi trường và phân công.
 - `02_KE_HOACH_TRIEN_KHAI_8_NGAY.xlsx` — thời hạn, mốc tích hợp và điều kiện bàn giao.
