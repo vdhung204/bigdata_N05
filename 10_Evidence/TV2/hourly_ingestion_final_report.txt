@@ -1,0 +1,60 @@
+[1/36] hourly_44201_2020.zip: PASS
+[2/36] hourly_42401_2020.zip: PASS
+[3/36] hourly_42101_2020.zip: PASS
+[4/36] hourly_42602_2020.zip: PASS
+[5/36] hourly_88101_2020.zip: PASS
+[6/36] hourly_81102_2020.zip: PASS
+[7/36] hourly_44201_2021.zip: PASS
+[8/36] hourly_42401_2021.zip: PASS
+[9/36] hourly_42101_2021.zip: PASS
+[10/36] hourly_42602_2021.zip: PASS
+[11/36] hourly_88101_2021.zip: PASS
+[12/36] hourly_81102_2021.zip: PASS
+[13/36] hourly_44201_2022.zip: PASS
+[14/36] hourly_42401_2022.zip: PASS
+[15/36] hourly_42101_2022.zip: PASS
+[16/36] hourly_42602_2022.zip: PASS
+[17/36] hourly_88101_2022.zip: PASS
+[18/36] hourly_81102_2022.zip: PASS
+[19/36] hourly_44201_2023.zip: PASS
+[20/36] hourly_42401_2023.zip: PASS
+[21/36] hourly_42101_2023.zip: PASS
+[22/36] hourly_42602_2023.zip: PASS
+[23/36] hourly_88101_2023.zip: PASS
+[24/36] hourly_81102_2023.zip: PASS
+[25/36] hourly_44201_2024.zip: PASS
+[26/36] hourly_42401_2024.zip: PASS
+[27/36] hourly_42101_2024.zip: PASS
+[28/36] hourly_42602_2024.zip: PASS
+[29/36] hourly_88101_2024.zip: PASS
+[30/36] hourly_81102_2024.zip: PASS
+[31/36] hourly_44201_2025.zip: PASS
+[32/36] hourly_42401_2025.zip: PASS
+[33/36] hourly_42101_2025.zip: PASS
+[34/36] hourly_42602_2025.zip: PASS
+[35/36] hourly_88101_2025.zip: PASS
+[36/36] hourly_81102_2025.zip: PASS
+
+=================================================================
+EXPECTED FILES: 36
+VERIFIED FILES: 36
+FAILED FILES: 0
+TOTAL VERIFIED BYTES: 45,905,751,710
+
+FILES PER YEAR:
+2020: 6
+2021: 6
+2022: 6
+2023: 6
+2024: 6
+2025: 6
+
+FILES PER PARAMETER:
+42101: 6
+42401: 6
+42602: 6
+44201: 6
+81102: 6
+88101: 6
+
+VERIFICATION COMPLETED

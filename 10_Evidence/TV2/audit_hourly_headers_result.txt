@@ -1,0 +1,80 @@
+===========================================================================
+AIR QUALITY HOURLY - HEADER AUDIT
+===========================================================================
+TOTAL FILES: 36
+[1/36] hourly_44201_2020.zip | 24 columns | 2,100,428,929 bytes
+[2/36] hourly_42401_2020.zip | 24 columns | 897,521,016 bytes
+[3/36] hourly_42101_2020.zip | 24 columns | 533,480,085 bytes
+[4/36] hourly_42602_2020.zip | 24 columns | 916,361,338 bytes
+[5/36] hourly_88101_2020.zip | 24 columns | 2,078,803,463 bytes
+[6/36] hourly_81102_2020.zip | 24 columns | 834,779,831 bytes
+[7/36] hourly_44201_2021.zip | 24 columns | 2,092,143,159 bytes
+[8/36] hourly_42401_2021.zip | 24 columns | 851,858,106 bytes
+[9/36] hourly_42101_2021.zip | 24 columns | 519,810,522 bytes
+[10/36] hourly_42602_2021.zip | 24 columns | 925,888,389 bytes
+[11/36] hourly_88101_2021.zip | 24 columns | 2,382,296,212 bytes
+[12/36] hourly_81102_2021.zip | 24 columns | 868,632,103 bytes
+[13/36] hourly_44201_2022.zip | 24 columns | 2,056,147,028 bytes
+[14/36] hourly_42401_2022.zip | 24 columns | 816,897,281 bytes
+[15/36] hourly_42101_2022.zip | 24 columns | 497,392,570 bytes
+[16/36] hourly_42602_2022.zip | 24 columns | 927,287,068 bytes
+[17/36] hourly_88101_2022.zip | 24 columns | 2,626,886,093 bytes
+[18/36] hourly_81102_2022.zip | 24 columns | 911,135,144 bytes
+[19/36] hourly_44201_2023.zip | 24 columns | 2,058,261,765 bytes
+[20/36] hourly_42401_2023.zip | 24 columns | 789,934,994 bytes
+[21/36] hourly_42101_2023.zip | 24 columns | 475,707,790 bytes
+[22/36] hourly_42602_2023.zip | 24 columns | 918,966,044 bytes
+[23/36] hourly_88101_2023.zip | 24 columns | 2,625,915,829 bytes
+[24/36] hourly_81102_2023.zip | 24 columns | 969,080,207 bytes
+[25/36] hourly_44201_2024.zip | 24 columns | 2,054,049,428 bytes
+[26/36] hourly_42401_2024.zip | 24 columns | 740,106,789 bytes
+[27/36] hourly_42101_2024.zip | 24 columns | 441,036,044 bytes
+[28/36] hourly_42602_2024.zip | 24 columns | 913,908,131 bytes
+[29/36] hourly_88101_2024.zip | 24 columns | 2,365,678,973 bytes
+[30/36] hourly_81102_2024.zip | 24 columns | 1,089,505,956 bytes
+[31/36] hourly_44201_2025.zip | 24 columns | 2,033,197,125 bytes
+[32/36] hourly_42401_2025.zip | 24 columns | 700,002,823 bytes
+[33/36] hourly_42101_2025.zip | 24 columns | 430,308,604 bytes
+[34/36] hourly_42602_2025.zip | 24 columns | 903,058,776 bytes
+[35/36] hourly_88101_2025.zip | 24 columns | 2,440,604,908 bytes
+[36/36] hourly_81102_2025.zip | 24 columns | 1,118,679,187 bytes
+
+===========================================================================
+HEADER SUMMARY
+===========================================================================
+DISTINCT HEADER LAYOUTS: 1
+
+LAYOUT 1: 24 COLUMNS
+FILES: 36
+01. State Code
+02. County Code
+03. Site Num
+04. Parameter Code
+05. POC
+06. Latitude
+07. Longitude
+08. Datum
+09. Parameter Name
+10. Date Local
+11. Time Local
+12. Date GMT
+13. Time GMT
+14. Sample Measurement
+15. Units of Measure
+16. MDL
+17. Uncertainty
+18. Qualifier
+19. Method Type
+20. Method Code
+21. Method Name
+22. State Name
+23. County Name
+24. Date of Last Change
+
+===========================================================================
+ERROR SUMMARY
+===========================================================================
+ZIP/CSV ERRORS: 0
+SAMPLE ROW ERRORS: 0
+
+HEADER AUDIT COMPLETED

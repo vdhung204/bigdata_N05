@@ -2,7 +2,7 @@
 
 Đồ án môn Big Data của Nhóm 05 xây dựng pipeline xử lý dữ liệu quan trắc chất lượng không khí theo giờ của US EPA giai đoạn **2020–2025**. Nhóm sẽ kiểm định dữ liệu đầu vào, lưu trữ và làm sạch trên Hadoop, phân tích bằng Hive và hiển thị kết quả trên dashboard.
 
-**Trạng thái ngày 08/12/2026:** Dự án đang ở giai đoạn khởi tạo. Kiến trúc, thư mục và trình tự chạy dưới đây mô tả kế hoạch triển khai. Việc sử dụng Airflow thay Oozie cho phần điều phối đang chờ giảng viên xác nhận.
+**Trạng thái ngày 09/12/2026:** TV1 đã công bố manifest; TV2 đã nạp 36 CSV Hourly, 8 CSV bổ trợ, xuất 3 CSV qua Java JDBC và kiểm tra HDFS HEALTHY. TV3–TV5 đang triển khai theo kế hoạch; thay thế công cụ bắt buộc (JDBC/Sqoop, Airflow/Oozie) cần giảng viên xác nhận. Xem [README lưu trữ TV2](README_storage.md) và [Data Contract](00_Docs/DATA_CONTRACT.md).
 
 ## Dữ liệu
 
@@ -25,14 +25,14 @@ TV1 lập `manifest_hourly.csv` với tên tệp, nguồn, dung lượng thực 
 EPA AirData → kiểm định ZIP và giải nén → HDFS raw → Pig
                                                      ├→ curated → Hive → Streamlit
                                                      └→ reject
-Site/Monitor Listing → MySQL → Sqoop (Connector/J) → HDFS metadata → Hive
+Site/Monitor/Daily AQI → MySQL → Java JDBC (Connector/J) → HDFS jdbc → Hive
 Log từ các job → Flume → HDFS logs
 ```
 
 | Chặng | Đầu ra dự kiến |
 | --- | --- |
 | Thu thập và kiểm định | Manifest, từ điển dữ liệu, báo cáo chất lượng đầu vào |
-| Lưu trữ | CSV hourly tại `/air_quality/raw/hourly/parameter_code=<mã>/year=<năm>/`. Hai bảng `site_metadata` và `monitor_metadata` được nhập từ MySQL vào `/air_quality/metadata/sqoop/` bằng Sqoop |
+| Lưu trữ | CSV hourly tại `/air_quality/raw/hourly/year=<năm>/parameter_code=<mã>/`. Ba bảng `aqs_sites`, `aqs_monitors`, `daily_aqi_by_county` được xuất từ MySQL vào `/air_quality/jdbc/` bằng Java JDBC; metadata raw ở `/air_quality/metadata/` |
 | Thu thập log | Flume chuyển log vận hành đã ghi xong vào `/air_quality/logs/flume/` |
 | Làm sạch | Pig ghi bản ghi hợp lệ vào `/air_quality/curated/measurements/` và bản ghi lỗi kèm `reject_reason` vào `/air_quality/reject/hourly/` |
 | Phân tích | Hive phân vùng dữ liệu theo năm và mã thông số, tạo bảng và view tổng hợp cho dashboard |
@@ -42,7 +42,7 @@ Log từ các job → Flume → HDFS logs
 
 - Lưu State Code, County Code, Site Num, Parameter Code và POC dưới dạng chuỗi để giữ số 0 đầu. Khóa Site gồm State Code, County Code và Site Num. Khóa Monitor có thêm Parameter Code và POC.
 - Giữ cả ngày giờ địa phương và GMT. Ghi rõ múi giờ, thông số và đơn vị đo khi tổng hợp.
-- Giữ `NULL` cho giá trị thiếu và giữ các trường Qualifier, Method và Event Type. Ghi lại quy tắc và số dòng trước/sau nếu loại bản ghi trùng.
+- Giữ `NULL` cho giá trị thiếu và giữ các trường Qualifier và Method (không có Event Type trong 24 cột Hourly). Ghi lại quy tắc và số dòng trước/sau nếu loại bản ghi trùng.
 - Dùng AQI do EPA công bố trong Daily Summary khi có. Đối chiếu kết quả với nguồn trước khi đưa lên dashboard.
 - Mỗi lần chạy có `run_id` hoặc `batch_id`. Lưu số bản ghi đầu vào, hợp lệ và bị loại, cùng log và đường dẫn đầu ra để kiểm tra lại.
 
@@ -63,17 +63,17 @@ Hai trang **Xu hướng** và **AQI và sự kiện** dự kiến hỗ trợ t�
 
 ## Môi trường triển khai
 
-Nhóm dùng một host tích hợp **Ubuntu 24.04 LTS**. Thành viên dùng Windows có thể chạy các công cụ Linux trong WSL2, máy ảo Linux hoặc qua SSH. Mỗi thành viên cài các công cụ cần cho phần mình phụ trách.
+Nhóm dùng môi trường Linux tương thích **Ubuntu 24.04 LTS**; từng thành viên tái tạo dữ liệu local hoặc nhận output phù hợp. Máy tích hợp/demo cần đủ công cụ thực thi; không phụ thuộc laptop TV2 luôn bật.
 
 | Thành phần | Phiên bản mục tiêu theo tài liệu nhóm |
 | --- | --- |
 | Java và Hadoop | Java 8 (ưu tiên 8u514), Hadoop 3.3.6 |
-| Metadata | MySQL 8.0.46, Connector/J 8.0.33, Sqoop 1.4.7 |
+| Metadata | MySQL 8.0.46, Java JDBC + Connector/J 8.0.33 |
 | Log và ETL | Flume 1.11.0, Pig 0.18.0 |
 | Phân tích | Hive 4.0.1, Tez 0.10.4 |
 | Điều phối và giao diện | Python 3.11, Airflow 3.4.0 theo đề xuất, Streamlit, Plotly, Folium |
 
-Kiểm tra tương thích Sqoop và Flume HDFS Sink trên host tích hợp. Dùng môi trường ảo Python cho Airflow và dashboard, sau đó lưu phiên bản phụ thuộc đã chạy được vào tệp khóa.
+Java JDBC đã chạy trên TV2; TV3 kiểm tra Flume HDFS Sink trên môi trường thực tế. Dùng môi trường ảo Python cho Airflow và dashboard, sau đó lưu phiên bản phụ thuộc đã chạy được vào tệp khóa.
 
 ## Cấu trúc thư mục dự kiến
 
@@ -83,7 +83,7 @@ bigdata_N05/
 ├── 01_Dataset/     # Manifest, từ điển dữ liệu, báo cáo chất lượng
 ├── 02_Hadoop/      # Cấu hình HDFS và script nạp CSV
 ├── 03_MySQL/       # Schema và script nạp metadata
-├── 04_Sqoop/      # Script import và đối chiếu số dòng
+├── 04_JDBC/       # Java JDBC, script export và đối chiếu số dòng
 ├── 05_Flume/      # Cấu hình chuyển log lên HDFS
 ├── 06_Pig/        # Script kiểm định, làm sạch và thống kê
 ├── 07_Hive/       # DDL, HiveQL và view tổng hợp
@@ -98,7 +98,7 @@ bigdata_N05/
 ## Trình tự chạy thử và nghiệm thu
 
 1. Giải nén một tệp hourly để chạy thử, ví dụ `hourly_88101_2020.zip`. Chuẩn bị thêm dữ liệu mẫu cho Site và Monitor. [Tệp PM2.5 năm 2020 của US EPA](https://aqs.epa.gov/aqsweb/airdata/hourly_88101_2020.zip)
-2. Nạp CSV hourly lên HDFS theo mã thông số và năm. Nạp metadata lên MySQL, chạy Sqoop và đối chiếu số dòng nguồn với dữ liệu trên HDFS.
+2. Nạp CSV hourly lên HDFS theo mã thông số và năm. Nạp Site/Monitor/Daily AQI lên MySQL, chạy Java JDBC và đối chiếu số dòng với HDFS.
 3. Kiểm tra Flume đã chuyển log của lần chạy. Chạy Pig và đối chiếu `input_rows = valid_rows + reject_rows` hoặc giải thích phần chênh lệch do quy tắc lọc.
 4. Tạo bảng và phân vùng Hive, kiểm chứng số liệu với mẫu nguồn rồi xuất bảng tổng hợp. Kiểm tra dashboard bằng dữ liệu thật, gồm bộ lọc, bản đồ và tải CSV.
 5. Chạy DAG toàn tuyến trên tập thử, kiểm tra log và thử lại sau một lỗi có kiểm soát. Khi lần chạy thử đạt yêu cầu, chạy đủ 36 tệp và lưu thời gian, số dòng, kết quả cùng minh chứng.
@@ -108,7 +108,7 @@ bigdata_N05/
 | Vai trò | Thành viên | Phụ trách | Báo cáo |
 | --- | --- | --- | --- |
 | TV1 | Vương Đức Hùng | Dữ liệu EPA, manifest, từ điển dữ liệu và kiểm định | Chương 1, 3 |
-| TV2 | Trần Thái Dương | HDFS, MySQL, Sqoop/JDBC và tổng hợp báo cáo cuối | Chương 2, 4 |
+| TV2 | Trần Thái Dương | HDFS, MySQL, Java JDBC và tổng hợp báo cáo cuối | Chương 2, 4 |
 | TV3 | Lê Thị Quỳnh Anh | Flume, log vận hành và làm sạch bằng Pig | Chương 5 |
 | TV4 | Đoàn Tiến Đạt | Hive, phân tích, hợp đồng dữ liệu cho dashboard và tổng hợp bảng kiểm thử | Chương 6 |
 | TV5 | Nguyễn Duy Biền | Airflow, dashboard và kịch bản demo | Chương 7, 8 |
@@ -129,12 +129,13 @@ bigdata_N05/
 ## Làm việc trên Git
 
 - Dùng các nhánh `feature/tv1-dataset`, `feature/tv2-storage`, `feature/tv3-pig-flume`, `feature/tv4-hive` và `feature/tv5-airflow-dashboard`. Đưa thay đổi lên `main` sau khi kiểm tra.
-- Lưu ZIP và CSV nguồn trên ổ dùng chung. Đưa mã nguồn, manifest, schema, cấu hình mẫu và hướng dẫn lên Git. Quản lý mật khẩu và token qua biến môi trường hoặc cơ chế quản lý bí mật của công cụ.
+- Lưu ZIP và CSV nguồn ngoài repo, trên ổ local đủ dung lượng hoặc ổ dùng chung nếu có. Đưa mã nguồn, manifest, schema, cấu hình mẫu và hướng dẫn lên Git. Quản lý mật khẩu và token qua biến môi trường hoặc cơ chế quản lý bí mật của công cụ.
 - Khi bàn giao, gửi lệnh đã chạy, schema, đường dẫn đầu ra và log hoặc ảnh minh chứng. Cập nhật tiến độ và vướng mắc trước 20:00 hằng ngày.
 
 ## Tài liệu nội bộ
 
 - [Hướng dẫn dữ liệu và manifest của TV1](README_dataset.md).
 
-- `01_HUONG_DAN_CHUNG_VA_PHAN_CONG_5_THANH_VIEN.docx` — phạm vi, quy chuẩn, môi trường và phân công.
-- `02_KE_HOACH_TRIEN_KHAI_8_NGAY.xlsx` — thời hạn, mốc tích hợp và điều kiện bàn giao.
+- [Hướng dẫn chung cập nhật](00_Docs/01_HUONG_DAN_CHUNG_VA_PHAN_CONG_5_THANH_VIEN_CAP_NHAT.docx) — phạm vi, quy chuẩn, môi trường và phân công.
+- [Kế hoạch 8 ngày cập nhật](00_Docs/02_KE_HOACH_TRIEN_KHAI_8_NGAY_CAP_NHAT.xlsx) — thời hạn, mốc tích hợp và điều kiện bàn giao.
+- [Quy trình báo cáo cập nhật](00_Docs/03_QUY_TRINH_VIET_VA_TONG_HOP_BAO_CAO_CAP_NHAT.docx).

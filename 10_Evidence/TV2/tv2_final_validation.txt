@@ -1,0 +1,73 @@
+===== ENVIRONMENT =====
+openjdk version "1.8.0_514"
+OpenJDK Runtime Environment (Temurin)(build 1.8.0_514-b01)
+OpenJDK 64-Bit Server VM (Temurin)(build 25.514-b01, mixed mode)
+Hadoop 3.3.6
+Source code repository https://github.com/apache/hadoop.git -r 1be78238728da9266a4f88195058f08fd012bf9c
+Compiled by ubuntu on 2023-06-18T08:22Z
+Compiled on platform linux-x86_64
+Compiled with protoc 3.7.1
+From source with checksum 5652179ad55f76cb287d9c633bb53bbd
+This command was run using /opt/hadoop-3.3.6/share/hadoop/common/hadoop-common-3.3.6.jar
+mysql  Ver 8.0.46-0ubuntu0.24.04.6 for Linux on x86_64 ((Ubuntu))
+===== HOURLY =====
+          43           36        45905751710 /air_quality/raw/hourly
+===== METADATA =====
+           1            2          166715936 /air_quality/metadata
+===== DAILY AQI =====
+           7            6          158120402 /air_quality/raw/daily_aqi
+===== JDBC OUTPUT =====
+           1            3          330044539 /air_quality/jdbc
+===== MYSQL TABLES =====
+sites
+20994
+monitors
+370090
+daily_aqi
+1955380
+===== HDFS HEALTH =====
+Connecting to namenode via http://localhost:9870/fsck?ugi=duong&path=%2Fair_quality
+FSCK started by duong (auth:SIMPLE) from /127.0.0.1 for path /air_quality at Wed Dec 09 16:20:08 ICT 2026
+
+
+Status: HEALTHY
+ Number of data-nodes:	1
+ Number of racks:		1
+ Total dirs:			56
+ Total symlinks:		0
+
+Replicated Blocks:
+ Total size:	46560634196 B
+ Total files:	48
+ Total blocks (validated):	374 (avg. block size 124493674 B)
+ Minimally replicated blocks:	374 (100.0 %)
+ Over-replicated blocks:	0 (0.0 %)
+ Under-replicated blocks:	0 (0.0 %)
+ Mis-replicated blocks:		0 (0.0 %)
+ Default replication factor:	1
+ Average block replication:	1.0
+ Missing blocks:		0
+ Corrupt blocks:		0
+ Missing replicas:		0 (0.0 %)
+ Blocks queued for replication:	0
+
+Erasure Coded Block Groups:
+ Total size:	0 B
+ Total files:	0
+ Total block groups (validated):	0
+ Minimally erasure-coded block groups:	0
+ Over-erasure-coded block groups:	0
+ Under-erasure-coded block groups:	0
+ Unsatisfactory placement block groups:	0
+ Average block group size:	0.0
+ Missing block groups:		0
+ Corrupt block groups:		0
+ Missing internal blocks:	0
+ Blocks queued for replication:	0
+FSCK ended at Wed Dec 09 16:20:08 ICT 2026 in 45 milliseconds
+
+
+The filesystem under path '/air_quality' is HEALTHY
+===== DISK SPACE =====
+Filesystem      Size  Used Avail Use% Mounted on
+D:\             226G  187G   40G  83% /mnt/d
