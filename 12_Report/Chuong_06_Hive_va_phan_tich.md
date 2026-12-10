@@ -1,0 +1,87 @@
+# Chương 6 — Lưu trữ phân tích trên Hive, truy vấn và phát hiện sự kiện AQI *(Bản nháp TV4)*
+
+> **Trạng thái tài liệu:** Bản nháp cấu trúc & thiết kế kỹ thuật (ngày 10/12/2026). Các mục ghi `[CHỜ CHẠY THẬT TRÊN HIVE]` sẽ được điền số liệu, thời gian thực thi và ảnh minh chứng sau khi chạy trên môi trường Hive 4.0.1 thực tế và tích hợp dữ liệu `curated` từ TV3.
+
+---
+
+## 6.1 Mục tiêu và vai trò trong pipeline
+
+Tầng Apache Hive do TV4 phụ trách đóng vai trò kho dữ liệu phân tích (Data Warehouse) của đồ án:
+1. Chuẩn hóa dữ liệu đầu vào từ hai nguồn trên HDFS: dữ liệu danh mục & Daily AQI xuất qua Java JDBC (`/air_quality/jdbc/`) và dữ liệu quan trắc theo giờ đã làm sạch từ Pig (`/air_quality/curated/measurements/`), bảng thống kê chất lượng (`/air_quality/output/pig/quality_summary/`) và log vận hành từ Flume (`/air_quality/logs/flume/`).
+2. Tổ chức mô hình bảng dimension/fact phân vùng theo `year` và `parameter_code`, giữ nguyên các mã định danh dạng chuỗi (`STRING`) và tách biệt đơn vị đo (`units_of_measure`).
+3. Thực hiện các truy vấn phân tích xu hướng theo giờ/tháng/năm, phân tích không gian theo trạm/hạt/bang, phát hiện các đợt sự kiện AQI cần chú ý và tổng hợp chất lượng dữ liệu.
+4. Công bố và xuất 6 bảng/view chuẩn hóa ra `/air_quality/output/dashboard/<view>/` theo [Hợp đồng dữ liệu Dashboard](../07_Hive/DASHBOARD_DATA_CONTRACT.md) để TV5 xây dựng ứng dụng Streamlit mà không phải quét lại dữ liệu thô 45,91 GB.
+
+---
+
+## 6.2 Đầu vào và quy ước dữ liệu
+
+| Nguồn | Đường dẫn HDFS | Cấu trúc / Quy mô | Phụ trách |
+|---|---|---|---|
+| Site Listing (JDBC) | `/air_quality/jdbc/aqs_sites.csv` | 28 cột `snake_case`, 20.994 dòng | TV2 |
+| Monitor Listing (JDBC) | `/air_quality/jdbc/aqs_monitors.csv` | 32 cột `snake_case`, 370.090 dòng | TV2 |
+| Daily AQI by County (JDBC) | `/air_quality/jdbc/daily_aqi_by_county.csv` | 10 cột `snake_case`, 1.955.380 dòng | TV2 |
+| Hourly Curated | `/air_quality/curated/measurements/year=YYYY/parameter_code=XXXXX/` | 24 cột (23 cột thân + partition), định dạng `[CHỜ TV3 CHỐT CSV/PARQUET]` | TV3 |
+| Quality Summary | `/air_quality/output/pig/quality_summary/` | Thống kê `input_rows`, `valid_rows`, `reject_rows`, `duplicate_candidates` | TV3 |
+| Flume Logs | `/air_quality/logs/flume/` | Bản ghi JSONL vận hành có `run_id`, `job_id`, `component`, `status` | TV3 |
+
+Quy ước ánh xạ và bảo toàn ngữ nghĩa theo [DATA_CONTRACT.md](../00_Docs/DATA_CONTRACT.md):
+- Đọc CSV JDBC qua `OpenCSVSerde` (tất cả dạng `STRING`) để xử lý đúng trường có dấu phẩy/ngoặc kép, sau đó chuẩn hóa chuỗi rỗng bằng `NULLIF(TRIM(...), '')` trước khi ép kiểu `INT`, `DOUBLE`, `DATE`.
+- Ánh xạ `site_number` (JDBC) thành `site_num` để đồng nhất với dữ liệu Hourly; giữ số `0` đầu cho `state_code`, `county_code`, `site_num`, `parameter_code`, `poc`.
+- Không `UNION` dữ liệu raw với dữ liệu JDBC để tránh nhân đôi bản ghi.
+
+---
+
+## 6.3 Môi trường và công cụ triển khai
+
+- Hệ điều hành: Ubuntu 24.04 LTS (WSL2 / Linux).
+- Java: OpenJDK 8; Hadoop: 3.3.6; Hive: 4.0.1; Tez: 0.10.4 (hoặc MR khi chạy cục bộ).
+- Phiên bản xác nhận thực tế trên máy chạy: `[CHỜ CHẠY THẬT TRÊN HIVE — dán đầu ra java/hadoop/hive --version]`.
+
+---
+
+## 6.4 Thiết kế mô hình bảng và phân vùng Hive
+
+Chi tiết DDL nằm tại [01_create_tables.hql](../07_Hive/ddl/01_create_tables.hql) và script nạp JDBC tại [02_load_jdbc_tables.hql](../07_Hive/ddl/02_load_jdbc_tables.hql):
+
+- **Nhóm bảng Staging (`stg_*`)**: đọc dữ liệu nguồn trên HDFS (`stg_aqs_sites`, `stg_aqs_monitors`, `stg_daily_aqi_by_county`, `stg_curated_hourly`, `stg_pig_quality_summary`, `stg_flume_logs`).
+- **Nhóm Dimension & Daily Fact**:
+  - `dim_site`: khóa trạm `(state_code, county_code, site_num)`.
+  - `dim_monitor`: khóa monitor `(state_code, county_code, site_num, parameter_code, poc)`.
+  - `fact_daily_summary`: chỉ số AQI theo hạt/ngày `(state_code, county_code, aqi_date)`.
+- **Nhóm Hourly Fact & Tổng hợp**:
+  - `fact_hourly_measurement`: lưu trữ dạng `PARQUET`, phân vùng động `PARTITIONED BY (year INT, parameter_code STRING)`, lọc trong phạm vi 2020–2025 và 6 mã thông số của đồ án.
+  - `agg_hourly_by_site`: tổng hợp `COUNT`, `AVG`, `MIN`, `MAX` theo `(year, parameter_code, units_of_measure, state_code, county_code, site_num, date_local, time_local)`.
+  - `agg_monthly_by_area`: tổng hợp theo tháng, khu vực (bang/hạt), tách riêng theo `parameter_code` và `units_of_measure`, kèm số trạm hoạt động (`active_sites`).
+  - `aqi_attention_events`: các đợt ngày liên tiếp có `AQI >= 101` theo từng hạt.
+  - `data_quality_summary`: tỷ lệ hợp lệ, lỗi và nghi trùng từ Pig.
+
+---
+
+## 6.5 Các truy vấn phân tích và quy tắc AQI
+
+1. **Xu hướng thời gian** ([02_trend_analysis.hql](../07_Hive/queries/02_trend_analysis.hql)): thống kê biến động theo giờ trong ngày (`time_local`) và theo năm-tháng (`year_month`), luôn tách theo `parameter_code` và `units_of_measure`.
+2. **Phân tích không gian** ([03_spatial_analysis.hql](../07_Hive/queries/03_spatial_analysis.hql)): xếp hạng bang/hạt theo nồng độ trung bình có trọng số theo số mẫu (`SUM(mean * count) / SUM(count)`) và phân tích theo `location_setting`, `land_use` khi `JOIN` đủ khóa Site với `dim_site`.
+3. **Phát hiện đợt sự kiện AQI cần chú ý** ([04_aqi_events.hql](../07_Hive/queries/04_aqi_events.hql)):
+   - Dùng trực tiếp `aqi` do US EPA công bố trong `Daily AQI by County` ở cấp hạt/ngày, **không** tự tính AQI từ phép đo hourly đơn lẻ.
+   - Gom các ngày liên tiếp có `AQI >= 101` theo từng `(state_code, county_code)` bằng kỹ thuật gaps-and-islands (`DATE_SUB(aqi_date, ROW_NUMBER() ...)`).
+   - Áp dụng ngưỡng phân loại nội bộ (`101–150`, `151–200`, `> 200`) để phục vụ phân tích của đồ án (không thay thế cảnh báo chính thức).
+   - Lưu `date_start`, `date_end`, `duration_days`, `max_aqi`, `avg_aqi`, và giữ `peak_defining_parameter`, `peak_defining_site` ở cấp ngày đạt đỉnh (`peak_date`), không quy gán cả đợt nhiều ngày cho một monitor duy nhất.
+4. **Chất lượng dữ liệu & 6 Dashboard Views** ([05_data_quality.hql](../07_Hive/queries/05_data_quality.hql), [06_dashboard_views.hql](../07_Hive/queries/06_dashboard_views.hql)): xuất 6 view dạng Parquet ra `/air_quality/output/dashboard/<view>/`.
+
+---
+
+## 6.6 Kết quả thực thi và kiểm chứng
+
+- **Kiểm tra nạp JDBC**: `[CHỜ CHẠY THẬT TRÊN HIVE — đối chiếu dim_site = 20.994, dim_monitor = 370.090, fact_daily_summary = 1.955.380]`.
+- **Đối chiếu 5 truy vấn đại diện & thời gian chạy**: `[CHỜ CHẠY THẬT TRÊN HIVE]`.
+- **Đối chiếu tối thiểu 5 sự kiện AQI với CSV nguồn** (bằng [verify_aqi_local.py](../07_Hive/scripts/verify_aqi_local.py)): `[CHỜ CHẠY THẬT TRÊN HIVE VÀ PYTHON]`.
+- **Ảnh/log minh chứng**: lưu tại `10_Evidence/TV4/`.
+
+---
+
+## 6.7 Nhận xét và hạn chế
+
+- Phần Dimension (`dim_site`, `dim_monitor`) và `fact_daily_summary` / `aqi_attention_events` độc lập với dữ liệu Hourly nên có thể triển khai và kiểm chứng ngay trên gói `TV4_JDBC_DATA.zip`.
+- `aqs_monitors` chứa cả dữ liệu lịch sử và các thông số ngoài 6 chất mục tiêu nên cần lọc phạm vi ở tầng truy vấn/view thay vì xóa khỏi bảng danh mục.
+- `[CHỜ BỔ SUNG SAU TÍCH HỢP: nhận xét về hiệu năng Tez/MR, chênh lệch thời gian chạy giữa tập mẫu và toàn bộ 36 file, các lỗi gặp phải khi tích hợp với TV3/TV5]`.
