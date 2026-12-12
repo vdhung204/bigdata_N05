@@ -1,0 +1,4 @@
+source_file,year,parameter_code,column_name,missing_count
+/tmp/tv3_strict_fixture.csv,2020,88101,qualifier,5
+/tmp/tv3_strict_fixture.csv,2020,88101,state_code,1
+/tmp/tv3_strict_fixture.csv,2020,88101,uncertainty,5

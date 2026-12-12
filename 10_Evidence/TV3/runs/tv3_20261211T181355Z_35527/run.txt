@@ -1,0 +1,7 @@
+mode=test
+run_id=tv3_20261211T181355Z_35527
+input=/home/admin1/air_quality_data/tv3_test/hourly_sample.csv
+year=2020
+parameter_code=88101
+output_root=/home/admin1/air_quality_data/tv3_test/runs/tv3_20261211T181355Z_35527
+execution=local

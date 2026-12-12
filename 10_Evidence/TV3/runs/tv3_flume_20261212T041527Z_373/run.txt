@@ -1,0 +1,5 @@
+run_id=tv3_flume_20261212T041527Z_373
+source_log=/home/admin1/air_quality_data/logs/spool/tv3_20261211T181419Z_36053_hive_csv_v1_final_success.json
+test_spool=/home/admin1/air_quality_data/tv3_flume/runs/tv3_flume_20261212T041527Z_373/spool
+hdfs_sink=/air_quality/logs/flume
+hdfs_prefix=processing_log_tv3_flume_20261212T041527Z_373

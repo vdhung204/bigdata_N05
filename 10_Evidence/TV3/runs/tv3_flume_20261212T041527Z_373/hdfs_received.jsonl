@@ -1,0 +1,1 @@
+{"timestamp": "2026-12-12T04:14:40.393436+00:00", "run_id": "tv3_20261211T181419Z_36053", "job_id": "tv3_20261211T181419Z_36053_hive_csv_v1_final_success", "file_name": "hourly_88101_2020.csv", "component": "pig", "status": "SUCCESS", "input_rows": 7528605, "output_rows": 7528605, "reject_rows": 0, "message": "Pig_CSV_Hive_handoff_published_reconciled_fsck_HEALTHY"}

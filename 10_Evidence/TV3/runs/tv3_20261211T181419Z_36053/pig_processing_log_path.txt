@@ -1,0 +1,1 @@
+/home/admin1/air_quality_data/logs/spool/tv3_20261211T181419Z_36053_pig_success.json

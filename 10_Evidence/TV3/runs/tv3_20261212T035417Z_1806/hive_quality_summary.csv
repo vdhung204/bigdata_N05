@@ -1,0 +1,2 @@
+file_name,year,parameter_code,input_rows,valid_rows,reject_rows,duplicate_candidates,missing_by_column,qualifier_counts
+tv3_hive_invalid_fixture.csv,2020,88101,5,2,3,0,qualifier=5;state_code=1;uncertainty=5,%28EMPTY%29=5

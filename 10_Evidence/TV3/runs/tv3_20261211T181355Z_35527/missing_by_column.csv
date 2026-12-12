@@ -1,0 +1,3 @@
+source_file,year,parameter_code,column_name,missing_count
+/home/admin1/air_quality_data/tv3_test/hourly_sample.csv,2020,88101,qualifier,9583
+/home/admin1/air_quality_data/tv3_test/hourly_sample.csv,2020,88101,uncertainty,10000
