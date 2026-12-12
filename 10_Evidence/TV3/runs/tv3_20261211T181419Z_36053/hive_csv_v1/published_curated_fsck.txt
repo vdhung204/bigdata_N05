@@ -1,0 +1,41 @@
+FSCK started by admin1 (auth:SIMPLE) from /127.0.0.1 for path /air_quality/curated/measurements/year=2020/parameter_code=88101 at Sat Dec 12 11:11:03 ICT 2026
+
+
+Status: HEALTHY
+ Number of data-nodes:	1
+ Number of racks:		1
+ Total dirs:			1
+ Total symlinks:		0
+
+Replicated Blocks:
+ Total size:	1761219111 B
+ Total files:	21
+ Total blocks (validated):	20 (avg. block size 88060955 B)
+ Minimally replicated blocks:	20 (100.0 %)
+ Over-replicated blocks:	0 (0.0 %)
+ Under-replicated blocks:	0 (0.0 %)
+ Mis-replicated blocks:		0 (0.0 %)
+ Default replication factor:	1
+ Average block replication:	1.0
+ Missing blocks:		0
+ Corrupt blocks:		0
+ Missing replicas:		0 (0.0 %)
+ Blocks queued for replication:	0
+
+Erasure Coded Block Groups:
+ Total size:	0 B
+ Total files:	0
+ Total block groups (validated):	0
+ Minimally erasure-coded block groups:	0
+ Over-erasure-coded block groups:	0
+ Under-erasure-coded block groups:	0
+ Unsatisfactory placement block groups:	0
+ Average block group size:	0.0
+ Missing block groups:		0
+ Corrupt block groups:		0
+ Missing internal blocks:	0
+ Blocks queued for replication:	0
+FSCK ended at Sat Dec 12 11:11:03 ICT 2026 in 8 milliseconds
+
+
+The filesystem under path '/air_quality/curated/measurements/year=2020/parameter_code=88101' is HEALTHY

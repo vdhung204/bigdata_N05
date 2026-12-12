@@ -1,0 +1,6 @@
+input_rows=10000
+valid_rows=10000
+reject_rows=0
+reconciled=True
+curated_columns=24
+reject_columns=29

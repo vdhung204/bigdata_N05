@@ -1,0 +1,26 @@
+﻿openjdk version "1.8.0_514"
+OpenJDK Runtime Environment (Temurin)(build 1.8.0_514-b01)
+OpenJDK 64-Bit Server VM (Temurin)(build 25.514-b01, mixed mode)
+Hadoop 3.3.6
+Source code repository https://github.com/apache/hadoop.git -r 1be78238728da9266a4f88195058f08fd012bf9c
+Compiled by ubuntu on 2023-06-18T08:22Z
+Compiled on platform linux-x86_64
+Compiled with protoc 3.7.1
+From source with checksum 5652179ad55f76cb287d9c633bb53bbd
+This command was run using /opt/hadoop-3.3.6/share/hadoop/common/hadoop-common-3.3.6.jar
+Apache Pig version 0.18.0 (r1926484) 
+compiled Jun 16 2025, 10:38:21
+Flume 1.11.0
+Source code repository: https://git.apache.org/repos/asf/flume.git
+Revision: 1a15927e594fd0d05a59d804b90a9c31ec93f5e1
+Compiled by rgoers on Sun Oct 16 14:44:15 MST 2022
+From source with checksum bbbca682177262aac3a89defde369a37
+13154 SecondaryNameNode
+12933 DataNode
+12760 NameNode
+25417 Jps
+24206 RunJar
+1
+Filesystem      Size  Used Avail Use% Mounted on
+/dev/sdd       1007G   12G  944G   2% /
+C:\             335G  246G   90G  74% /mnt/c

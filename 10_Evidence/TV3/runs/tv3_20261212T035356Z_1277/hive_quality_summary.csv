@@ -1,0 +1,2 @@
+file_name,year,parameter_code,input_rows,valid_rows,reject_rows,duplicate_candidates,missing_by_column,qualifier_counts
+hourly_sample.csv,2020,88101,10000,10000,0,0,qualifier=9583;uncertainty=10000,%28EMPTY%29=9583;6=417

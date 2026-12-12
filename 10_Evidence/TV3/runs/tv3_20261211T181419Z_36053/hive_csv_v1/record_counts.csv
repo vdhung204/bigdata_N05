@@ -1,0 +1,2 @@
+source_file,year,parameter_code,input_rows,valid_rows,reject_rows,missing_required_rows,invalid_numeric_rows,invalid_coordinate_rows,invalid_date_rows,invalid_time_rows,extra_field_rows
+/air_quality/raw/hourly/year=2020/parameter_code=88101/hourly_88101_2020.csv,2020,88101,7528605,7528605,0,0,0,0,0,0,0

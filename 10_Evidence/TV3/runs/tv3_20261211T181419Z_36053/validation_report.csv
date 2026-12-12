@@ -1,0 +1,2 @@
+input_rows,valid_rows,reject_rows,missing_required_rows,invalid_numeric_rows,invalid_coordinate_rows,invalid_date_rows,invalid_time_rows,extra_field_rows
+7528605,7528605,0,0,0,0,0,0,0

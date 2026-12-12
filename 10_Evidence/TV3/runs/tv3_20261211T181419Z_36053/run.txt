@@ -1,0 +1,7 @@
+mode=sample
+run_id=tv3_20261211T181419Z_36053
+input=/air_quality/raw/hourly/year=2020/parameter_code=88101/hourly_88101_2020.csv
+year=2020
+parameter_code=88101
+output_root=/air_quality/tv3_runs/tv3_20261211T181419Z_36053
+execution=mapreduce

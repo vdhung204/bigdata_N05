@@ -1,0 +1,3 @@
+source_file,year,parameter_code,qualifier,record_count
+/home/admin1/air_quality_data/tv3_test/hourly_sample.csv,2020,88101,6,417
+/home/admin1/air_quality_data/tv3_test/hourly_sample.csv,2020,88101,(EMPTY),9583

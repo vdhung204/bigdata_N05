@@ -1,0 +1,3 @@
+source_file,year,parameter_code,column_name,missing_count
+/air_quality/raw/hourly/year=2020/parameter_code=88101/hourly_88101_2020.csv,2020,88101,qualifier,7180058
+/air_quality/raw/hourly/year=2020/parameter_code=88101/hourly_88101_2020.csv,2020,88101,uncertainty,7528605

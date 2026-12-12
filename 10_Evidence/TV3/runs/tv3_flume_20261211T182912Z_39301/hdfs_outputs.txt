@@ -1,0 +1,1 @@
+-rw-r--r--   1 admin1 supergroup        411 2026-12-12 01:29 /air_quality/logs/flume/tv3_flume_20261211T182912Z_39301/processing_log.1797013757140

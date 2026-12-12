@@ -1,0 +1,2 @@
+source_annotated=/air_quality/tv3_runs/tv3_20261211T181419Z_36053/annotated
+output_root=/air_quality/tv3_runs/tv3_20261211T181419Z_36053/hive_csv_v1

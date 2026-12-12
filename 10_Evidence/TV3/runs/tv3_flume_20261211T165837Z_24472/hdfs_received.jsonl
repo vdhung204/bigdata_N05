@@ -1,0 +1,1 @@
+{"timestamp": "2026-12-11T16:10:53.861599+00:00", "run_id": "20261211T160915_a155a35a", "job_id": "20261211T160915_a155a35a_664424cd", "file_name": "daily_aqi_by_county_2021.zip", "component": "hdfs", "status": "SUCCESS", "input_rows": null, "output_rows": null, "reject_rows": null, "message": "ZIP SHA256 and CSV content verified"}
