@@ -47,14 +47,19 @@ bash 07_Hive/scripts/run_jdbc_aqi.sh
 python3 07_Hive/scripts/verify_aqi_local.py --input-dir "$HOME/n05_jdbc_input"
 ```
 
-## Tích hợp đầy đủ (sau khi TV3 bàn giao `curated`, `quality_summary`, `logs`)
+## Tích hợp mẫu PM2.5 năm 2020 từ TV3
+
+Đọc [bàn giao TV3](../10_Evidence/TV3/HIVE_HANDOFF_TV4.md) để kiểm tra các đường dẫn curated, quality và log. Hive đọc CSV curated 23 cột, lấy năm và mã chất từ partition. Trên máy tích hợp, đặt `HIVE_BEELINE_URL` theo HiveServer2 và chạy từ thư mục gốc repo:
 
 ```bash
-# Kiểm tra và sửa format STORED AS (CSV vs PARQUET) trong 07_Hive/ddl/01_create_tables.hql theo chốt với TV3
 bash 07_Hive/scripts/run_hive.sh
+mkdir -p 10_Evidence/TV4/tv3_sample
+beeline -u "$HIVE_BEELINE_URL" --force=false -f 07_Hive/queries/07_verify_tv3_sample.hql \
+    > 10_Evidence/TV4/tv3_sample/hive_checks.log 2>&1
+beeline -u "$HIVE_BEELINE_URL" --force=false --silent=true --showHeader=true --outputformat=tsv2 \
+    -f 07_Hive/queries/08_verify_aqi_events.hql > 10_Evidence/TV4/tv3_sample/hive_aqi_events.tsv
+python3 07_Hive/scripts/verify_aqi_local.py --input-dir "$HOME/n05_jdbc_input" \
+    --hive-events 10_Evidence/TV4/tv3_sample/hive_aqi_events.tsv
 ```
 
-> **Lưu ý:**
-> - Nếu TV3 xuất `curated` dưới dạng **Parquet** thay vì CSV UTF-8, cần đổi định nghĩa `stg_curated_hourly` trong `01_create_tables.hql` sang `STORED AS PARQUET` (khối mẫu đã ghi chú sẵn trong file).
-> - Không đọc dữ liệu `raw` (`/air_quality/raw/hourly/`) thay thế cho `curated` khi tổng hợp chính thức.
-> - Nếu chạy trong môi trường chỉ có Hive MR (chưa cài Tez), đặt `export HIVE_EXEC_ENGINE=mr` trước khi chạy script.
+Truy vấn nghiệm thu đối chiếu số dòng curated và fact, kiểm tra kiểu dữ liệu, ba bảng JDBC, báo cáo chất lượng, log Pig đúng lần bàn giao và sáu bảng Parquet. Script Python đối chiếu mã đợt, khoảng ngày, số ngày theo ngưỡng AQI và thông tin ngày đỉnh cho từng đợt trong dữ liệu xuất từ Hive.

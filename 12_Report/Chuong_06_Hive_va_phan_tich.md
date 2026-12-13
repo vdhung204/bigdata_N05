@@ -73,10 +73,10 @@ Chi tiết DDL nằm tại [01_create_tables.hql](../07_Hive/ddl/01_create_table
 
 ## 6.6 Kết quả thực thi và kiểm chứng
 
-- **Kiểm tra nạp JDBC**: `[CHỜ CHẠY THẬT TRÊN HIVE — đối chiếu dim_site = 20.994, dim_monitor = 370.090, fact_daily_summary = 1.955.380]`.
-- **Đối chiếu 5 truy vấn đại diện & thời gian chạy**: `[CHỜ CHẠY THẬT TRÊN HIVE]`.
-- **Đối chiếu tối thiểu 5 sự kiện AQI với CSV nguồn** (bằng [verify_aqi_local.py](../07_Hive/scripts/verify_aqi_local.py)): `[CHỜ CHẠY THẬT TRÊN HIVE VÀ PYTHON]`.
-- **Ảnh/log minh chứng**: lưu tại `10_Evidence/TV4/`.
+- Ngày 12/12/2026, Hive 4.0.1 chạy trên Docker với ba CSV JDBC đã xác minh SHA-256. `dim_site` có **20.994** dòng, `dim_monitor` có **370.090** dòng và `fact_daily_summary` có **1.955.380** dòng. [Bảng kiểm đếm Hive](../10_Evidence/TV4/jdbc_aqi_20261212T090759Z/jdbc_aqi_counts.txt)
+- Hive xuất **14.326 đợt AQI**. Script Python đọc trực tiếp CSV Daily AQI và đối chiếu tất cả các đợt theo mã đợt, khoảng ngày, độ dài, AQI đỉnh, số ngày theo ngưỡng và thông tin ngày đỉnh. [Log đối chiếu](../10_Evidence/TV4/jdbc_aqi_20261212T090759Z/aqi_comparison.log)
+- Ngày 13/12/2026, TV4 đối chiếu SHA-256 của 20 tệp từ gói TV3 và nạp mẫu PM2.5 năm 2020 (`88101`). Bảng staging và fact đều có **7.528.605 dòng**. Truy vấn kiểm tra xác nhận dữ liệu ngày và giá trị đo có mặt, mã bang giữ số 0 đầu, báo cáo chất lượng ghi 0 reject và log Flume khớp lần chạy của TV3. [Log nghiệm thu mẫu](../10_Evidence/TV4/tv3_sample_20261213T081241Z/tv3_sample_checks.log)
+- Các truy vấn xu hướng và không gian đã chạy trên mẫu. Bảng xu hướng xuất **5.484 dòng tổng hợp** theo tháng, khu vực và đơn vị đo, với tổng `sample_count` khớp **7.528.605**. Bản đồ xuất **20.987** trạm có tọa độ, mỗi khóa trạm xuất hiện một lần. TV4 đã xuất đủ sáu bộ Parquet từ Hive. [Log tổng hợp và xuất Parquet](../10_Evidence/TV4/tv3_sample_20261213T081241Z/hive_resume.log)
 
 ---
 
@@ -84,4 +84,4 @@ Chi tiết DDL nằm tại [01_create_tables.hql](../07_Hive/ddl/01_create_table
 
 - Phần Dimension (`dim_site`, `dim_monitor`) và `fact_daily_summary` / `aqi_attention_events` độc lập với dữ liệu Hourly nên có thể triển khai và kiểm chứng ngay trên gói `TV4_JDBC_DATA.zip`.
 - `aqs_monitors` chứa cả dữ liệu lịch sử và các thông số ngoài 6 chất mục tiêu nên cần lọc phạm vi ở tầng truy vấn/view thay vì xóa khỏi bảng danh mục.
-- `[CHỜ BỔ SUNG SAU TÍCH HỢP: nhận xét về hiệu năng Tez/MR, chênh lệch thời gian chạy giữa tập mẫu và toàn bộ 36 file, các lỗi gặp phải khi tích hợp với TV3/TV5]`.
+- Lần chạy Docker giữ bảng fact đã nạp và tiếp tục từ bước tổng hợp với bộ sắp xếp Tez `LEGACY` cùng giới hạn 12 reducer. Kết quả Hourly hiện bao phủ mẫu PM2.5 năm 2020. Số liệu hiệu năng và chất lượng cho toàn bộ 36 tệp cần được đo ở lần chạy đủ dữ liệu curated.

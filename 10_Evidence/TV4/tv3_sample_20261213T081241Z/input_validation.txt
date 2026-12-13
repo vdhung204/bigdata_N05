@@ -1,0 +1,28 @@
+TV3 archive SHA256: 8b7a7c010bf44d614072176147d96fa009564533dd5951c66ba77ced6787193d
+TV3 curated parts: 20; uncompressed bytes: 1761219111
+Pig quality summary: hive_quality_summary.csv from the verified archive
+Flume: TV3 HDFS readback from 10_Evidence/TV3/runs/tv3_flume_20261212T041527Z_373/hdfs_received.jsonl
+Checksums confirmed in the Hive container:
+year=2020/parameter_code=88101/part-m-00000: OK
+year=2020/parameter_code=88101/part-m-00001: OK
+year=2020/parameter_code=88101/part-m-00002: OK
+year=2020/parameter_code=88101/part-m-00003: OK
+year=2020/parameter_code=88101/part-m-00004: OK
+year=2020/parameter_code=88101/part-m-00005: OK
+year=2020/parameter_code=88101/part-m-00006: OK
+year=2020/parameter_code=88101/part-m-00007: OK
+year=2020/parameter_code=88101/part-m-00008: OK
+year=2020/parameter_code=88101/part-m-00009: OK
+year=2020/parameter_code=88101/part-m-00010: OK
+year=2020/parameter_code=88101/part-m-00011: OK
+year=2020/parameter_code=88101/part-m-00012: OK
+year=2020/parameter_code=88101/part-m-00013: OK
+year=2020/parameter_code=88101/part-m-00014: OK
+year=2020/parameter_code=88101/part-m-00015: OK
+year=2020/parameter_code=88101/part-m-00016: OK
+year=2020/parameter_code=88101/part-m-00017: OK
+year=2020/parameter_code=88101/part-m-00018: OK
+year=2020/parameter_code=88101/part-m-00019: OK
+aqs_sites.csv: OK
+aqs_monitors.csv: OK
+daily_aqi_by_county.csv: OK

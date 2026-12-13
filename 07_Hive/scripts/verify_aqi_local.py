@@ -38,6 +38,8 @@ def verify_csv(path: Path, expected_rows: int, expected_cols: int, key_cols: tup
             raise ValueError(f"{path.name}: expected {expected_cols} columns, got {len(header)}")
         for row in reader:
             rows += 1
+            if None in row or any(value is None for value in row.values()):
+                raise ValueError(f"{path.name}: wrong column count at data row {rows}")
             key = tuple(row[k].strip() for k in key_cols)
             if any(not part for part in key):
                 raise ValueError(f"{path.name}: empty key at data row {rows}: {key}")
@@ -175,6 +177,7 @@ def main():
         default=Path(__file__).resolve().parents[2] / "11_Results" / "tv4_local_check",
         help="Output directory for local AQI verification CSVs",
     )
+    parser.add_argument("--hive-events", type=Path, help="Beeline TSV from 08_verify_aqi_events.hql")
     args = parser.parse_args()
 
     for fname, (exp_rows, exp_cols, keys) in EXPECTED_JDBC.items():
@@ -182,6 +185,34 @@ def main():
 
     events = compute_aqi_events(args.input_dir / "daily_aqi_by_county.csv")
     write_events(events, args.out_dir)
+    if args.hive_events:
+        verify_hive_events(args.hive_events, events)
+
+
+def verify_hive_events(path: Path, events: list[dict]):
+    fields = (
+        "event_id", "date_start", "date_end", "duration_days", "max_aqi",
+        "days_101_150", "days_151_200", "days_over_200", "peak_date",
+        "peak_defining_parameter", "peak_defining_site",
+    )
+    expected = {event["event_id"]: event for event in events}
+    with path.open(encoding="utf-8-sig", newline="") as handle:
+        reader = csv.DictReader(handle, delimiter="\t", quoting=csv.QUOTE_NONE)
+        if tuple(reader.fieldnames or ()) != fields:
+            raise ValueError(f"{path.name}: unexpected Hive TSV header {reader.fieldnames}")
+        for row in reader:
+            event_id = row["event_id"]
+            if event_id not in expected:
+                raise ValueError(f"Unexpected or duplicate Hive event: {event_id}")
+            reference = expected.pop(event_id)
+            for field in fields[1:]:
+                value = row[field]
+                actual = "" if value == "NULL" else value
+                if actual != str(reference[field]):
+                    raise ValueError(f"{event_id} {field}: Hive={value!r}, CSV={reference[field]!r}")
+    if expected:
+        raise ValueError(f"Hive is missing {len(expected)} reference events, including {next(iter(expected))}")
+    print(f"[PASS] Matched {len(events):,} Hive events with the Daily AQI CSV reference.")
 
 
 if __name__ == "__main__":

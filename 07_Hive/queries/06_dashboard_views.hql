@@ -11,19 +11,38 @@ USE air_quality;
 -- -----------------------------------------------------------------------------
 CREATE OR REPLACE VIEW dashboard_kpi AS
 SELECT
-    (SELECT COUNT(DISTINCT CONCAT(state_code, '-', county_code, '-', site_num)) FROM dim_site) AS total_catalog_sites,
-    (SELECT COUNT(DISTINCT CONCAT(state_code, '-', county_code, '-', site_num)) FROM fact_hourly_measurement) AS active_hourly_sites,
-    (SELECT COUNT(*) FROM fact_hourly_measurement) AS total_curated_hourly_rows,
-    (SELECT COUNT(*) FROM fact_daily_summary) AS total_daily_aqi_rows,
-    (SELECT COUNT(DISTINCT parameter_code) FROM fact_hourly_measurement) AS active_parameter_count,
-    (SELECT MIN(date_local) FROM fact_hourly_measurement) AS hourly_date_min,
-    (SELECT MAX(date_local) FROM fact_hourly_measurement) AS hourly_date_max,
-    (SELECT MIN(aqi_date) FROM fact_daily_summary) AS aqi_date_min,
-    (SELECT MAX(aqi_date) FROM fact_daily_summary) AS aqi_date_max,
-    (SELECT SUM(input_rows) FROM data_quality_summary) AS total_input_rows,
-    (SELECT SUM(valid_rows) FROM data_quality_summary) AS total_valid_rows,
-    (SELECT SUM(reject_rows) FROM data_quality_summary) AS total_reject_rows,
-    (SELECT ROUND(100.0 * SUM(valid_rows) / NULLIF(SUM(input_rows), 0), 4) FROM data_quality_summary) AS overall_valid_rate_pct;
+    sites.total_catalog_sites,
+    hourly.active_hourly_sites,
+    hourly.total_curated_hourly_rows,
+    daily.total_daily_aqi_rows,
+    hourly.active_parameter_count,
+    hourly.hourly_date_min,
+    hourly.hourly_date_max,
+    daily.aqi_date_min,
+    daily.aqi_date_max,
+    quality.total_input_rows,
+    quality.total_valid_rows,
+    quality.total_reject_rows,
+    ROUND(100.0 * quality.total_valid_rows / NULLIF(quality.total_input_rows, 0), 4) AS overall_valid_rate_pct
+FROM (SELECT COUNT(*) AS total_catalog_sites FROM dim_site) sites
+CROSS JOIN (
+    SELECT COUNT(DISTINCT CONCAT(state_code, '-', county_code, '-', site_num)) AS active_hourly_sites,
+           COUNT(*) AS total_curated_hourly_rows,
+           COUNT(DISTINCT parameter_code) AS active_parameter_count,
+           MIN(date_local) AS hourly_date_min,
+           MAX(date_local) AS hourly_date_max
+    FROM fact_hourly_measurement
+) hourly
+CROSS JOIN (
+    SELECT COUNT(*) AS total_daily_aqi_rows, MIN(aqi_date) AS aqi_date_min, MAX(aqi_date) AS aqi_date_max
+    FROM fact_daily_summary
+) daily
+CROSS JOIN (
+    SELECT SUM(input_rows) AS total_input_rows,
+           SUM(valid_rows) AS total_valid_rows,
+           SUM(reject_rows) AS total_reject_rows
+    FROM data_quality_summary
+) quality;
 
 -- -----------------------------------------------------------------------------
 -- View 2: dashboard_station_map (Trang Ban do tram - CHAY DUOC NGAY TU JDBC)

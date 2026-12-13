@@ -1,0 +1,7 @@
+[PASS] aqs_sites.csv: 20,994 rows, 28 cols, unique keys verified.
+[PASS] aqs_monitors.csv: 370,090 rows, 32 cols, unique keys verified.
+[PASS] daily_aqi_by_county.csv: 1,955,380 rows, 10 cols, unique keys verified.
+[PASS] Computed 14,326 AQI attention events (AQI >= 101).
+       Full reference: /workspace/11_Results/tv4_local_check/aqi_events_reference.csv
+       5-event sample: /workspace/11_Results/tv4_local_check/aqi_sample_5_events_reference.csv
+[PASS] Matched 14,326 Hive events with the Daily AQI CSV reference.

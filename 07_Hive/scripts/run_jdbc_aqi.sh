@@ -9,6 +9,13 @@ set -euo pipefail
 
 cd -- "$(dirname -- "$0")/.."
 
+export_stage=1
+case "${1:-}" in
+    '') ;;
+    --skip-dashboard-export) export_stage=0 ;;
+    *) echo "Usage: $0 [--skip-dashboard-export]" >&2; exit 2 ;;
+esac
+
 ROOT="${AQ_DATA_ROOT:-$HOME/air_quality_data}"
 SPOOL="${AQ_LOG_SPOOL:-$ROOT/logs/spool}"
 mkdir -p "$SPOOL" "$(dirname "$SPOOL")/pending"
@@ -39,29 +46,28 @@ prepare_hdfs_dirs() {
         /air_quality/curated/measurements \
         /air_quality/output/pig/quality_summary \
         /air_quality/logs/flume \
-        /air_quality/output/dashboard
+        /air_quality/output/dashboard || return 1
 
     for tbl in aqs_sites aqs_monitors daily_aqi_by_county; do
         local src="/air_quality/jdbc/${tbl}.csv"
         local dst="/air_quality/jdbc_staging/${tbl}/${tbl}.csv"
         hdfs dfs -test -e "$src" || { echo "Missing JDBC file on HDFS: $src" >&2; return 1; }
         local src_size
-        src_size=$(hdfs dfs -stat '%b' "$src")
+        src_size=$(hdfs dfs -stat '%b' "$src") || return 1
         if hdfs dfs -test -e "$dst"; then
             local dst_size
-            dst_size=$(hdfs dfs -stat '%b' "$dst")
+            dst_size=$(hdfs dfs -stat '%b' "$dst") || return 1
             if [[ "$src_size" != "$dst_size" ]]; then
-                hdfs dfs -rm -f "$dst"
-                hdfs dfs -cp "$src" "$dst"
+                hdfs dfs -cp -f "$src" "$dst" || return 1
             fi
         else
-            hdfs dfs -cp "$src" "$dst"
+            hdfs dfs -cp "$src" "$dst" || return 1
         fi
     done
 }
 
 status=SUCCESS
-msg="TV4 JDBC + Daily AQI + Dashboard views (partial without TV3 curated) completed"
+msg="TV4 JDBC and Daily AQI completed"
 
 if ! prepare_hdfs_dirs; then
     status=FAILED
@@ -75,7 +81,7 @@ elif ! run_hql "ddl/02_load_jdbc_tables.hql"; then
 elif ! run_hql "queries/04_aqi_events.hql"; then
     status=FAILED
     msg="Failed running queries/04_aqi_events.hql"
-elif ! run_hql "queries/06_dashboard_views.hql"; then
+elif [[ "$export_stage" == 1 ]] && ! run_hql "queries/06_dashboard_views.hql"; then
     status=FAILED
     msg="Failed running queries/06_dashboard_views.hql"
 fi

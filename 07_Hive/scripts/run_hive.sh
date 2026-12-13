@@ -29,15 +29,18 @@ run_hql() {
 }
 
 check_inputs() {
-    hdfs dfs -test -e /air_quality/jdbc/aqs_sites.csv
-    hdfs dfs -test -e /air_quality/jdbc/aqs_monitors.csv
-    hdfs dfs -test -e /air_quality/jdbc/daily_aqi_by_county.csv
-    local curated_files
-    curated_files=$(hdfs dfs -count /air_quality/curated/measurements | awk '{print $2}')
-    if [[ "${curated_files:-0}" -le 0 ]]; then
-        echo "No curated files found in /air_quality/curated/measurements" >&2
-        return 1
-    fi
+    local path counts directories files bytes name
+    for path in /air_quality/jdbc/{aqs_sites,aqs_monitors,daily_aqi_by_county}.csv; do
+        hdfs dfs -test -s "$path" || { echo "Missing or empty: $path" >&2; return 1; }
+    done
+    for path in /air_quality/curated/measurements /air_quality/output/pig/quality_summary /air_quality/logs/flume; do
+        counts=$(hdfs dfs -count "$path") || return 1
+        read -r directories files bytes name <<< "$counts"
+        if [[ "${bytes:-0}" -eq 0 ]]; then
+            echo "No input data under $path" >&2
+            return 1
+        fi
+    done
 }
 
 status=SUCCESS
@@ -45,8 +48,8 @@ msg="TV4 full Hive analytics and dashboard export completed"
 
 if ! check_inputs; then
     status=FAILED
-    msg="Missing required HDFS inputs (JDBC or curated)"
-elif ! bash scripts/run_jdbc_aqi.sh; then
+    msg="Missing required HDFS inputs (JDBC, curated, quality summary, or Flume logs)"
+elif ! bash scripts/run_jdbc_aqi.sh --skip-dashboard-export; then
     status=FAILED
     msg="Failed JDBC/AQI Hive stage"
 elif ! run_hql "queries/02_trend_analysis.hql"; then
