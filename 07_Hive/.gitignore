@@ -1,0 +1,15 @@
+__pycache__/
+*.pyc
+*.class
+*.jar
+*.zip
+*.csv
+*.parquet
+*.tsv
+*.log
+*.part
+*.tmp
+.env
+*.env
+metastore_db/
+derby.log

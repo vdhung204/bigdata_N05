@@ -1,0 +1,27 @@
+services:
+  hive4:
+    build: .
+    user: "0:0"
+    environment:
+      SERVICE_NAME: hiveserver2
+      AQ_DATA_ROOT: /tmp/air_quality_data
+      AQ_LOG_SPOOL: /tmp/air_quality_data/logs/spool
+      HIVE_BEELINE_URL: 'jdbc:hive2://localhost:10000/default?tez.runtime.sorter.class=LEGACY;hive.exec.reducers.max=12'
+      HIVESERVER2_PID_DIR: /run/n05-hive
+    tmpfs:
+      - /run/n05-hive
+    ports:
+      - "127.0.0.1:10000:10000"
+      - "127.0.0.1:10002:10002"
+    volumes:
+      - ../..:/workspace
+      - ../../../n05_jdbc_input:/n05_jdbc_input:ro
+      - hive_air_quality:/air_quality
+      - hive_warehouse:/opt/hive/data/warehouse
+      - hive_metastore:/var/lib/n05_hive
+    working_dir: /var/lib/n05_hive
+
+volumes:
+  hive_air_quality:
+  hive_warehouse:
+  hive_metastore:
