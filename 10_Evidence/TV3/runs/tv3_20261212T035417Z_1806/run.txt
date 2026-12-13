@@ -1,0 +1,7 @@
+mode=test
+run_id=tv3_20261212T035417Z_1806
+input=/tmp/tv3_hive_invalid_fixture.csv
+year=2020
+parameter_code=88101
+output_root=/home/admin1/air_quality_data/tv3_test/runs/tv3_20261212T035417Z_1806
+execution=local

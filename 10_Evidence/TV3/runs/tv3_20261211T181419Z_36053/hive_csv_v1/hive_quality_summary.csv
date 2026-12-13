@@ -1,0 +1,2 @@
+file_name,year,parameter_code,input_rows,valid_rows,reject_rows,duplicate_candidates,missing_by_column,qualifier_counts
+hourly_88101_2020.csv,2020,88101,7528605,7528605,0,0,qualifier=7180058;uncertainty=7528605,%28EMPTY%29=7180058;1=31757;1V=259;2=52720;3=11034;5=33;6=8836;7=1;IA=9911;IF=24;IH=4365;IJ=2748;IK=16;IL=565;IM=6335;IN=1;IP=59;IT=133464;J=9328;MD=1239;NS=8;QT=1;QX=15983;RA=1;RH=74;RJ=1;RS=77;RT=23419;SX=30610;V=4547;VB=651;W=480
