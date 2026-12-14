@@ -107,7 +107,7 @@ def _check_flume(env: Mapping[str, str], runner: Callable) -> None:
             if pid <= 1:
                 raise ValueError("PID must be greater than 1")
             os.kill(pid, 0)
-            command_line = (Path("/proc") / str(pid) / "cmdline").read_bytes().replace(b"\\0", b" ").decode(
+            command_line = (Path("/proc") / str(pid) / "cmdline").read_bytes().replace(b"\x00", b" ").decode(
                 "utf-8", errors="replace"
             )
             if "org.apache.flume.node.Application" not in command_line:
