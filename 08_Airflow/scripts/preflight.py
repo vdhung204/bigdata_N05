@@ -6,7 +6,6 @@ from __future__ import annotations
 import os
 import re
 import shutil
-import signal
 import subprocess
 import sys
 import tempfile
@@ -108,6 +107,11 @@ def _check_flume(env: Mapping[str, str], runner: Callable) -> None:
             if pid <= 1:
                 raise ValueError("PID must be greater than 1")
             os.kill(pid, 0)
+            command_line = (Path("/proc") / str(pid) / "cmdline").read_bytes().replace(b"\\0", b" ").decode(
+                "utf-8", errors="replace"
+            )
+            if "org.apache.flume.node.Application" not in command_line:
+                raise ValueError("PID does not identify the Flume agent JVM")
         except (OSError, ValueError) as error:
             raise RuntimeError(f"Flume agent is not running according to {pid_file}") from error
         return
