@@ -1,3 +1,5 @@
+import os
+
 import streamlit as st
 
 from views import aqi, overview, pipeline, quality, station_map, trend
@@ -5,6 +7,8 @@ from views import aqi, overview, pipeline, quality, station_map, trend
 st.set_page_config(page_title="Quan trắc không khí · EPA AQS", layout="wide")
 st.sidebar.header("EPA AQS")
 st.sidebar.caption("Quan trắc chất lượng không khí")
+if scope_note := os.environ.get("AQ_DASHBOARD_SCOPE_NOTE"):
+    st.caption(scope_note)
 
 navigation = st.navigation(
     [

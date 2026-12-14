@@ -1,4 +1,4 @@
-"""Load a single local Hive export for each view."""
+"""Read local CSV, single-file Parquet, and Hive multipart Parquet exports."""
 
 import json
 import os
@@ -19,10 +19,57 @@ def _read(path, modified_ns, size_bytes):
     return pd.read_parquet(path)
 
 
-def load_view(view, required=()):
-    root = Path(os.environ.get("AQ_DASHBOARD_DATA_DIR") or APP_DIR / "data").expanduser()
+@st.cache_data(show_spinner=False)
+def _read_parts(parts):
+    return pd.concat(
+        [pd.read_parquet(path) for path, _, _ in parts], ignore_index=True,
+    )
+
+
+def _data_root():
+    return Path(os.environ.get("AQ_DASHBOARD_DATA_DIR") or APP_DIR / "data").expanduser()
+
+
+def _view_sources(view):
+    root = _data_root()
     paths = [root / f"{view}{suffix}" for suffix in (".csv", ".parquet")]
     paths = [path for path in paths if path.is_file()]
+    partitioned = root / view
+    if partitioned.is_dir():
+        paths.append(partitioned)
+    return paths
+
+
+def has_view(view):
+    return bool(_view_sources(view))
+
+
+def _partition_path(view, partition):
+    return _data_root().joinpath(view, *(f"{key}={value}" for key, value in partition))
+
+
+def partition_values(view, key, partition=()):
+    prefix = f"{key}="
+    return sorted(
+        path.name.removeprefix(prefix)
+        for path in _partition_path(view, partition).glob(f"{prefix}*")
+        if path.is_dir() and path.name != f"{prefix}__HIVE_DEFAULT_PARTITION__"
+    )
+
+
+def load_partition(view, fields, prefix, required, partition=()):
+    for column, label in fields:
+        choices = partition_values(view, column, partition)
+        if not choices:
+            st.info(f"Export `{view}` chưa có phân vùng cho {label.lower()}.")
+            return None
+        selected = st.sidebar.selectbox(label, choices, key=f"{prefix}_{column}")
+        partition = (*partition, (column, selected))
+    return load_view(view, required, partition=partition)
+
+
+def load_view(view, required=(), *, partition=()):
+    paths = [_partition_path(view, partition)] if partition else _view_sources(view)
     if not paths:
         st.info(f"Chưa có dữ liệu cho trang này. Đang chờ export `{view}`.")
         return None
@@ -31,8 +78,20 @@ def load_view(view, required=()):
         return None
     path = paths[0]
     try:
-        info = path.stat()
-        frame = _read(path, info.st_mtime_ns, info.st_size)
+        if path.is_dir():
+            parts = []
+            for part in sorted(path.iterdir()):
+                if part.is_file() and part.suffix in {"", ".parquet"} and not part.name.startswith((".", "_")):
+                    info = part.stat()
+                    parts.append((part, info.st_mtime_ns, info.st_size))
+            if not parts:
+                raise ValueError("Thư mục export chưa có tệp Parquet")
+            frame = _read_parts(tuple(parts))
+        else:
+            info = path.stat()
+            frame = _read(path, info.st_mtime_ns, info.st_size)
+        if partition:
+            frame = frame.assign(**dict(partition))
         mapping_path = os.environ.get("AQ_DASHBOARD_SCHEMA_FILE")
         if mapping_path:
             with Path(mapping_path).expanduser().open(encoding="utf-8-sig") as file:

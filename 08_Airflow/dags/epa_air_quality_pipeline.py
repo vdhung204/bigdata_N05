@@ -10,8 +10,8 @@ STEPS = {
     "validate_input": (1, 0),
     "upload_raw_hdfs": (360, 0),
     "jdbc_import": (60, 0),
-    "verify_flume_logs": (3, 5),
     "pig_clean": (360, 0),
+    "verify_flume_logs": (3, 5),
     "hive_load": (60, 0),
     "hive_analysis": (180, 0),
     "validate_outputs": (30, 0),
@@ -25,7 +25,7 @@ with DAG(
     schedule=None,
     catchup=False,
     max_active_runs=1,
-    params={"scope": Param("sample", type="string", enum=["sample", "full"])},
+    params={"scope": Param("sample", type="string", enum=["sample", "sample_pm"])},
     tags=["epa", "aqs"],
 ) as dag:
     tasks = []

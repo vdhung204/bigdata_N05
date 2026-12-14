@@ -4,6 +4,7 @@ import tempfile
 import unittest
 from pathlib import Path
 from unittest.mock import patch
+from zipfile import ZipFile
 
 import pandas as pd
 from streamlit.testing.v1 import AppTest
@@ -20,18 +21,19 @@ class DashboardTest(unittest.TestCase):
         self.data = Path(directory.name)
         environment = patch.dict(os.environ, {
             "AQ_DASHBOARD_DATA_DIR": str(self.data), "AQ_DASHBOARD_SCHEMA_FILE": "",
+            "AQ_AIRFLOW_URL": "", "AQ_AIRFLOW_TOKEN": "",
         })
         environment.start()
         self.addCleanup(environment.stop)
 
     def render(self, page):
-        result = AppTest.from_string(f"from views import {page}\n{page}()").run()
+        result = AppTest.from_string(f"from views import {page}\n{page}()").run(timeout=20)
         self.assertFalse(result.exception)
         self.assertFalse(result.error)
         return result
 
     def test_entrypoint_runs_without_export(self):
-        result = AppTest.from_file(str(APP / "app.py")).run()
+        result = AppTest.from_file(str(APP / "app.py")).run(timeout=20)
         self.assertFalse(result.exception)
         self.assertIn("Chưa có dữ liệu", result.info[0].value)
 
@@ -82,6 +84,97 @@ class DashboardTest(unittest.TestCase):
         self.assertFalse(result.exception)
         self.assertEqual(result.dataframe[0].value["county_code"].tolist(), ["003"])
         self.assertTrue(result.get("download_button"))
+
+    def test_tv4_export_on_all_six_pages(self):
+        archive = APP.parent / "11_Results" / "TV4_DASHBOARD_PM25_2020.zip"
+        with ZipFile(archive) as bundle:
+            bundle.extractall(self.data)
+
+        overview = self.render("overview")
+        self.assertEqual(overview.metric[0].value, "673")
+        self.assertEqual(overview.metric[1].value, "7,528,605")
+
+        stations = self.render("station_map")
+        self.assertEqual(len(stations.dataframe[0].value), 20987)
+        self.assertTrue(stations.get("deck_gl_json_chart"))
+        stations.multiselect(key="map_state_code").select("01").run(timeout=30)
+        self.assertEqual(set(stations.dataframe[0].value["state_code"]), {"01"})
+
+        trend = self.render("trend")
+        trend_rows = trend.dataframe[0].value
+        self.assertEqual(len(trend_rows), 5484)
+        self.assertEqual(trend_rows["count"].sum(), 7528605)
+        self.assertEqual(set(trend_rows["granularity"]), {"month"})
+        self.assertTrue(trend.get("plotly_chart"))
+        self.assertTrue(trend.get("download_button"))
+
+        aqi = self.render("aqi")
+        self.assertEqual(len(aqi.dataframe[0].value), 14326)
+        aqi.multiselect(key="aqi_start_year").select("2025").run(timeout=30)
+        self.assertFalse(aqi.exception)
+        self.assertEqual(set(aqi.dataframe[0].value["start_year"]), {2025})
+        self.assertTrue(aqi.get("download_button"))
+
+        quality = self.render("quality")
+        self.assertEqual(quality.dataframe[0].value["input_rows"].iat[0], 7528605)
+        self.assertEqual(quality.dataframe[0].value["reject_rows"].iat[0], 0)
+        status = self.render("pipeline")
+        self.assertEqual(status.dataframe[0].value["component"].tolist(), ["pig"])
+        self.assertEqual(status.dataframe[0].value["status"].tolist(), ["SUCCESS"])
+
+    def test_hive_detail_reads_selected_partition(self):
+        for grain, period in (("hour", "2020-02-01 02:00:00"), ("day", "2020-02-01"), ("year", "2020-01-01")):
+            for code in ("81102", "88101"):
+                partition = (self.data / "dashboard_trend_detail" / f"granularity={grain}"
+                             / "year=2020" / f"parameter_code={code}" / "state_code=01")
+                partition.mkdir(parents=True)
+                pd.DataFrame([{
+                    "county_code": "003", "period_start": period, "parameter_name": "Particulates",
+                    "units_of_measure": "µg/m³", "sample_count": 3,
+                    "mean_measurement": 10.0, "min_measurement": 4.0, "max_measurement": 16.0,
+                }]).to_parquet(partition / "data.parquet", index=False)
+        pd.DataFrame([{
+            "year_month": "2020-02", "parameter_code": "88101", "units_of_measure": "µg/m³",
+            "sample_count": 3, "mean_measurement": 10.0, "min_measurement": 4.0, "max_measurement": 16.0,
+        }]).to_parquet(self.data / "dashboard_trend.parquet", index=False)
+        result = self.render("trend")
+        for grain in ("hour", "day", "year"):
+            result.selectbox(key="trend_grain").select(grain).run()
+            result.selectbox(key=f"trend_{grain}_parameter_code").select("81102").run()
+            self.assertFalse(result.error)
+            self.assertFalse(result.exception)
+            [row] = result.dataframe[0].value.to_dict("records")
+            self.assertEqual((row["granularity"], row["parameter_code"], row["state_code"], row["count"]),
+                             (grain, "81102", "01", 3))
+            self.assertTrue(result.get("plotly_chart"))
+            self.assertTrue(result.get("download_button"))
+
+    def test_hive_aqi_daily_includes_days_below_event_threshold(self):
+        partition = self.data / "dashboard_aqi_daily" / "year=2020"
+        partition.mkdir(parents=True)
+        pd.DataFrame([
+            {"state_code": "01", "county_code": "003", "aqi_date": "2020-02-01",
+             "aqi": 36, "defining_site": "01-003-0001"},
+        ]).to_parquet(partition / "000000_0", index=False)
+        result = self.render("aqi")
+        result.radio[0].set_value("AQI theo ngày").run()
+        self.assertFalse(result.error)
+        self.assertEqual(result.dataframe[0].value["aqi"].tolist(), [36])
+        self.assertEqual(result.dataframe[0].value["state_code"].tolist(), ["01"])
+        self.assertTrue(result.get("download_button"))
+
+    def test_airflow_latest_run_and_task_states(self):
+        run = {"dag_run_id": "manual__2026-12-13T09:00:00+00:00", "state": "running",
+               "start_date": "2026-12-13T09:00:00Z", "end_date": None}
+        tasks = [{"task_id": "verify_flume_logs", "state": "up_for_retry", "try_number": 2}]
+        with patch.dict(os.environ, {"AQ_AIRFLOW_URL": "http://airflow.test", "AQ_AIRFLOW_TOKEN": "test.jwt"}):
+            with patch("airflow_status._get", side_effect=[{"dag_runs": [run]}, {"task_instances": tasks}]) as get:
+                result = self.render("pipeline")
+        self.assertEqual(result.metric[0].value, "running")
+        self.assertEqual(result.dataframe[0].value["Trạng thái"].tolist(), ["up_for_retry"])
+        self.assertEqual(get.call_args_list[0].kwargs, {"limit": 1, "order_by": "-run_after"})
+        self.assertIn("manual__2026-12-13T09%3A00%3A00%2B00%3A00/taskInstances",
+                      get.call_args_list[1].args[1])
 
 
 if __name__ == "__main__":

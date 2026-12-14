@@ -1,4 +1,4 @@
-"""Validate the source manifest or check successful TV2 jobs in a Flume stream."""
+"""Validate the source manifest and verify current-run jobs in Flume."""
 
 import argparse
 import json
@@ -14,9 +14,13 @@ from bootstrap_data import select
 
 
 def selected_files(scope):
-    if scope not in {"sample", "full"}:
-        raise ValueError("AQ_SCOPE must be sample or full")
-    for row in select(scope, "2020", "88101"):
+    if scope not in {"sample", "sample_pm", "full"}:
+        raise ValueError("AQ_SCOPE must be sample, sample_pm or full")
+    rows = select("sample" if scope == "sample_pm" else scope, "2020", "88101")
+    if scope == "sample_pm":
+        rows = rows + [row for row in select("sample", "2020", "81102")
+                       if row["file_name"] == "hourly_81102_2020.zip"]
+    for row in rows:
         name = row["file_name"]
         url = urlparse(row["source_url"])
         if (
@@ -30,10 +34,13 @@ def selected_files(scope):
         yield name
 
 
-def check_log(lines, files, run_id):
+def check_log(lines, files, run_id, *, require_pig=False):
     if not run_id:
         raise ValueError("AQ_RUN_ID is required")
     expected = {("hdfs", name) for name in files} | {("jdbc", None)}
+    if require_pig:
+        expected.update(("pig", name.removesuffix(".zip") + ".csv")
+                        for name in files if name.startswith("hourly_"))
     observed = set()
     for number, line in enumerate(lines, start=1):
         if not line.strip():
@@ -64,7 +71,7 @@ def main():
     try:
         files = list(selected_files(scope))
         if args.flume:
-            check_log(sys.stdin, files, os.environ.get("AQ_RUN_ID"))
+            check_log(sys.stdin, files, os.environ.get("AQ_RUN_ID"), require_pig=True)
         else:
             print(f"Manifest: {len(files)} verified entries for {scope}")
     except (AssertionError, KeyError, OSError, ValueError) as error:

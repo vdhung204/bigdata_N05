@@ -1,6 +1,6 @@
 # Chương 8 Thiết kế, xây dựng và hướng dẫn Dashboard
 
-*Bản nháp kỹ thuật của TV5. Hình và kết quả đối chiếu sẽ lấy từ export thật của lần chạy nghiệm thu.*
+*Kết quả kiểm thử Dashboard ngày 13/12/2026 với bộ Parquet thật của TV4.*
 
 ## 8.1 Nguồn dữ liệu
 
@@ -19,10 +19,12 @@ Dashboard dùng Streamlit, Plotly và PyDeck. Ứng dụng đọc các bảng t�
 
 ## 8.3 Các quy tắc đọc kết quả
 
-Đồ thị xu hướng giữ riêng mã thông số, đơn vị đo và múi giờ trước khi hiển thị thống kê đã tính ở Hive. Daily AQI được phân tích theo mã bang và hạt. `defining_site` là trạm xác định AQI tại một ngày. Với đợt nhiều ngày, báo cáo diễn giải kết quả theo nhóm ngày liên tiếp và theo ngưỡng đã ghi trong phương pháp phân tích.
+Export hourly mẫu bao phủ PM2.5 năm 2020 và dùng tháng địa phương của trạm. Biểu đồ tách mã thông số, đơn vị đo và múi giờ. Khi người dùng chọn nhiều hạt, trung bình tháng được tính theo số mẫu của từng hạt. Bảng và CSV giữ kết quả gốc ở cấp hạt/tháng. Bản đồ dùng danh mục JDBC. Trang AQI dùng các đợt theo hạt từ dữ liệu ngày giai đoạn 2020–2025. `peak_defining_site` là trạm xác định AQI tại ngày đạt đỉnh của đợt.
 
 ## 8.4 Kiểm thử và demo
 
-Các kiểm thử phát triển bao phủ khả năng mở ứng dụng khi chưa có export, hiển thị sáu trang với tệp kiểm thử tạm thời, lọc theo hạt, giữ mã chuỗi và hiển thị nút tải ở hai trang. Khi nhận export thật, đối chiếu số mẫu, đơn vị, kỳ tổng hợp và một trường hợp AQI với truy vấn Hive. Lưu sáu ảnh giao diện, phạm vi lọc, lượt chạy và bảng số liệu dùng để đối chiếu. [Kiểm thử Dashboard](../09_Dashboard/tests/test_dashboard.py)
+Đã kiểm tra cả sáu trang với gói Parquet TV4. Tổng quan có 673 trạm có dữ liệu hourly và 7.528.605 dòng hợp lệ. Bản đồ nạp đủ 20.987 vị trí từ chín phần Parquet. Số mẫu cộng từ 5.484 dòng xu hướng khớp 7.528.605. CSV tải từ trình duyệt có 5.484 dòng xu hướng và 14.326 đợt AQI khi giữ bộ lọc mặc định. Báo cáo chất lượng có 0 reject. Trang pipeline hiện sự kiện Pig `SUCCESS` từ lượt bàn giao của TV3. [Ảnh và kết quả kiểm thử](../10_Evidence/TV5/README.md) · [Số dòng export của TV4](../10_Evidence/TV4/tv3_sample_20261213T081241Z/export_counts.tsv)
+
+Hai export mới bổ sung xu hướng giờ/ngày/năm và AQI theo ngày. Đã chạy riêng phần xuất dữ liệu trên Hive 4.0.1 Docker với Hourly PM2.5 và PM10 tại Alabama năm 2020, cùng Daily AQI 2020–2025. Trang pipeline có khu vực đọc trạng thái DAG và task instance từ REST API của Airflow khi được cấu hình. Khu vực log Hive vẫn hiển thị dữ liệu do TV4 xuất. [Minh chứng kiểm thử bổ sung](../10_Evidence/TV5/README.md#kiểm-tra-các-tính-năng-bổ-sung-ngày-13122026)
 
 Phần trình bày có hai slide. Slide đầu trình bày chuỗi task và minh chứng run/retry. Slide thứ hai minh họa khi nào dùng từng trang Dashboard và số liệu được lấy từ đâu. Trong demo, mở lượt chạy mẫu trong Airflow, xem log bước export, mở đúng thư mục kết quả trên Dashboard, lọc một thông số ở trang Xu hướng rồi tải CSV. Tiếp theo chọn một hạt ở trang AQI và kiểm tra phạm vi ở trang Chất lượng dữ liệu.

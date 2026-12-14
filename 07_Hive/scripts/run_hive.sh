@@ -3,6 +3,11 @@ set -euo pipefail
 
 # Entrypoint day du cho Airflow / tich hop toan tuyen (TV4).
 # Yeu cau: TV2 da nap /air_quality/jdbc/*.csv va TV3 da nap curated + quality_summary.
+case "${1:-}" in
+    '') skip_jdbc=false ;;
+    --skip-jdbc) skip_jdbc=true ;;
+    *) echo 'Usage: run_hive.sh [--skip-jdbc]' >&2; exit 2 ;;
+esac
 
 cd -- "$(dirname -- "$0")/.."
 
@@ -49,7 +54,7 @@ msg="TV4 full Hive analytics and dashboard export completed"
 if ! check_inputs; then
     status=FAILED
     msg="Missing required HDFS inputs (JDBC, curated, quality summary, or Flume logs)"
-elif ! bash scripts/run_jdbc_aqi.sh --skip-dashboard-export; then
+elif ! "$skip_jdbc" && ! bash scripts/run_jdbc_aqi.sh --skip-dashboard-export; then
     status=FAILED
     msg="Failed JDBC/AQI Hive stage"
 elif ! run_hql "queries/02_trend_analysis.hql"; then
@@ -64,6 +69,9 @@ elif ! run_hql "queries/05_data_quality.hql"; then
 elif ! run_hql "queries/06_dashboard_views.hql"; then
     status=FAILED
     msg="Failed queries/06_dashboard_views.hql"
+elif ! run_hql "queries/09_dashboard_details.hql"; then
+    status=FAILED
+    msg="Failed queries/09_dashboard_details.hql"
 fi
 
 python3 - "$SPOOL" "$RUN_ID" "$JOB_ID" "$status" "$msg" <<'PY'

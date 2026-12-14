@@ -14,22 +14,35 @@ VIEWS = (
     "dashboard_aqi_events",
     "dashboard_data_quality",
     "dashboard_pipeline_status",
+    "dashboard_trend_detail",
+    "dashboard_aqi_daily",
 )
 
 
 def validate_bundle(directory):
     for view in VIEWS:
         candidates = [directory / f"{view}{ext}" for ext in (".csv", ".parquet")]
-        files = [file for file in candidates if file.is_file()]
-        if len(files) != 1 or not files[0].stat().st_size:
-            raise ValueError(f"Expected one nonempty CSV or Parquet export for {view}")
+        sources = [file for file in candidates if file.is_file()]
+        multipart = directory / view
+        if multipart.is_dir():
+            sources.append(multipart)
+        if len(sources) != 1:
+            raise ValueError(f"Expected one CSV file, Parquet file or Parquet directory for {view}")
+        source = sources[0]
+        parts = (
+            [part for part in source.rglob("*")
+             if part.is_file() and part.suffix in {"", ".parquet"} and not part.name.startswith((".", "_"))]
+            if source.is_dir() else [source]
+        )
+        if not parts or any(not part.is_file() or not part.stat().st_size for part in parts):
+            raise ValueError(f"Missing or empty data file for {view}")
 
 
 def main():
     script = os.environ.get("AQ_DASHBOARD_EXPORT_SCRIPT")
     run_id = os.environ.get("AQ_RUN_ID")
-    if not script or not Path(script).is_file():
-        sys.exit("Set AQ_DASHBOARD_EXPORT_SCRIPT to the agreed TV4 Bash entrypoint")
+    if script and not Path(script).is_file():
+        sys.exit("AQ_DASHBOARD_EXPORT_SCRIPT does not point to an existing Bash script")
     if not run_id:
         sys.exit("AQ_RUN_ID is required")
     data_root = Path(os.environ.get("AQ_DATA_ROOT") or Path.home() / "air_quality_data")
@@ -44,8 +57,16 @@ def main():
             with TemporaryDirectory(prefix=".export-", dir=root) as temporary:
                 stage = Path(temporary) / "bundle"
                 stage.mkdir()
-                env = {**os.environ, "AQ_DASHBOARD_EXPORT_DIR": str(stage)}
-                subprocess.run(["bash", "--", script], env=env, check=True)
+                if script:
+                    env = {**os.environ, "AQ_DASHBOARD_EXPORT_DIR": str(stage)}
+                    subprocess.run(["bash", "--", script], env=env, check=True)
+                else:
+                    source = "/air_quality/output/dashboard"
+                    for view in VIEWS:
+                        subprocess.run(
+                            ["hdfs", "dfs", "-get", f"{source}/{view}", str(stage / view)],
+                            check=True,
+                        )
                 validate_bundle(stage)
                 stage.rename(target)
     except (OSError, ValueError, subprocess.CalledProcessError) as error:

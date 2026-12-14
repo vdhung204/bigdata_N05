@@ -141,3 +141,10 @@ Tài liệu này định nghĩa hợp đồng dữ liệu đầu ra từ Hive (T
 | `output_rows` | `BIGINT` | Số dòng ra (nullable) |
 | `reject_rows` | `BIGINT` | Số dòng bị loại (nullable) |
 | `message` | `STRING` | Thông điệp chi tiết |
+
+## 3. Export bổ sung để hoàn thiện sáu trang
+
+[09_dashboard_details.hql](queries/09_dashboard_details.hql) chạy sau khi đã nạp `fact_hourly_measurement` và `fact_daily_summary`.
+
+- `dashboard_trend_detail` tại `/air_quality/output/dashboard/dashboard_trend_detail/` chia theo `granularity/year/parameter_code/state_code`. Bên trong mỗi phân vùng, một dòng là một hạt trong một kỳ giờ, ngày hoặc năm theo giờ địa phương. Các cột vật lý gồm `period_start`, `county_code`, `county_name`, `parameter_name`, `units_of_measure`, `sample_count`, `mean_measurement`, `min_measurement`, `max_measurement`. Dashboard phục hồi bốn cột phân vùng từ đường dẫn. `dashboard_trend` tiếp tục phục vụ thống kê tháng. Mỗi phép tổng hợp giữ riêng mã thông số và đơn vị.
+- `dashboard_aqi_daily` tại `/air_quality/output/dashboard/dashboard_aqi_daily/` chia theo `year`. Một dòng là một hạt/ngày, gồm `state_code`, `state_name`, `county_name`, `county_code`, `aqi_date`, `aqi`, `category`, `defining_parameter`, `defining_site`, `number_of_sites_reporting`. Dashboard chỉ đọc năm được chọn rồi lọc bang và hạt. Trang AQI giữ `dashboard_aqi_events` cho các đợt.
