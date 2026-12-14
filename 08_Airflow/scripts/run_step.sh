@@ -37,6 +37,9 @@ case "$step" in
     validate_input)
         python3 08_Airflow/scripts/check_inputs.py
         ;;
+    preflight)
+        python3 08_Airflow/scripts/preflight.py
+        ;;
     upload_raw_hdfs)
         bash 02_Hadoop/scripts/run_ingestion.sh sample
         if [[ "$AQ_SCOPE" == sample_pm ]]; then
@@ -81,7 +84,7 @@ case "$step" in
         bash 07_Hive/scripts/run_hive.sh --skip-jdbc
         ;;
     validate_outputs)
-        bash 02_Hadoop/scripts/verify_outputs.sh sample
+        bash 02_Hadoop/scripts/verify_outputs.sh "$AQ_SCOPE"
         beeline -u "${HIVE_BEELINE_URL:-jdbc:hive2://localhost:10000/default}" --force=false \
             --hivevar "n05_sample_run=$AQ_RUN_ID" --hivevar "n05_scope=$AQ_SCOPE" \
             -f 08_Airflow/scripts/validate_sample.hql
