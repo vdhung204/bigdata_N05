@@ -12,6 +12,7 @@ from streamlit.testing.v1 import AppTest
 APP = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(APP))
 from data_access import _read
+from airflow_status import validate_airflow_base
 
 
 class DashboardTest(unittest.TestCase):
@@ -163,11 +164,24 @@ class DashboardTest(unittest.TestCase):
         self.assertEqual(result.dataframe[0].value["state_code"].tolist(), ["01"])
         self.assertTrue(result.get("download_button"))
 
+    def test_airflow_url_requires_https_for_remote_hosts(self):
+        with self.assertRaisesRegex(ValueError, "must use HTTPS"):
+            validate_airflow_base("http://airflow.example.com")
+        self.assertEqual(
+            validate_airflow_base("https://airflow.example.com/airflow/"),
+            "https://airflow.example.com/airflow",
+        )
+
+    def test_airflow_url_allows_http_only_for_loopback(self):
+        self.assertEqual(validate_airflow_base("http://localhost:8080/"), "http://localhost:8080")
+        self.assertEqual(validate_airflow_base("http://127.0.0.1:8080"), "http://127.0.0.1:8080")
+        self.assertEqual(validate_airflow_base("http://[::1]:8080"), "http://[::1]:8080")
+
     def test_airflow_latest_run_and_task_states(self):
         run = {"dag_run_id": "manual__2026-12-13T09:00:00+00:00", "state": "running",
                "start_date": "2026-12-13T09:00:00Z", "end_date": None}
         tasks = [{"task_id": "verify_flume_logs", "state": "up_for_retry", "try_number": 2}]
-        with patch.dict(os.environ, {"AQ_AIRFLOW_URL": "http://airflow.test", "AQ_AIRFLOW_TOKEN": "test.jwt"}):
+        with patch.dict(os.environ, {"AQ_AIRFLOW_URL": "https://airflow.test", "AQ_AIRFLOW_TOKEN": "test.jwt"}):
             with patch("airflow_status._get", side_effect=[{"dag_runs": [run]}, {"task_instances": tasks}]) as get:
                 result = self.render("pipeline")
         self.assertEqual(result.metric[0].value, "running")
