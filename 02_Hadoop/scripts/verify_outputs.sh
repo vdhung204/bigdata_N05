@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-scope=\${1:-sample}
+scope=${1:-sample}
 case "$scope" in
   full)
     n=36
@@ -23,7 +23,7 @@ case "$scope" in
 
     if [[ "$scope" == sample_pm ]]; then
       pm10=/air_quality/raw/hourly/year=2020/parameter_code=81102/hourly_81102_2020.csv
-      data_root=\${AQ_DATA_ROOT:-$HOME/air_quality_data}
+      data_root=${AQ_DATA_ROOT:-$HOME/air_quality_data}
       pm10_zip="$data_root/downloads/hourly_81102_2020.zip"
       [[ -s "$pm10_zip" ]] || {
         echo "Missing verified PM10 source ZIP: $pm10_zip" >&2
