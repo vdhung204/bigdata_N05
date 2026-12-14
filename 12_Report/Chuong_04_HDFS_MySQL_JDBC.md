@@ -24,7 +24,7 @@ Môi trường TV2 được kiểm chứng trong Ubuntu 24.04 LTS chạy trên W
 | Hadoop | 3.3.6 |
 | MySQL | 8.0.46 |
 | MySQL Connector/J | 8.0.33 |
-| Python | Python hệ thống theo hướng dẫn triển khai của repo |
+| Python | Python 3.12 hệ thống Ubuntu (theo README_storage.md) |
 
 HDFS sử dụng NameNode tại hdfs://localhost:9000. Cấu hình HDFS đặt hệ số replication bằng 1 và thư mục dữ liệu NameNode/DataNode dưới thư mục Hadoop của người dùng. Đây là môi trường một DataNode phục vụ kiểm thử và triển khai cục bộ, không phải cụm nhiều máy có dự phòng dữ liệu.
 
@@ -155,7 +155,7 @@ Tổng số dòng của ba bảng là 2.346.464. Log ghi MYSQL IMPORT COMPLETED.
 
 TV2 tạo tài khoản tv2_jdbc_reader chỉ có quyền SELECT trên cơ sở dữ liệu air_quality và giới hạn kết nối ở địa chỉ 127.0.0.1. Mật khẩu được sinh ngẫu nhiên, lưu tại thư mục cấu hình riêng của người dùng với quyền truy cập hạn chế; không lưu mật khẩu trong repository.
 
-Chương trình Java sử dụng MySQL Connector/J 8.0.33. Kết nối được thiết lập tới MySQL trên localhost, cơ sở dữ liệu air_quality. Mật khẩu được truyền qua biến môi trường AQ_JDBC_PASSWORD. Tùy chọn useCursorFetch và fetch size được sử dụng để đọc kết quả theo luồng, thay vì tải toàn bộ bảng vào bộ nhớ.
+Chương trình Java sử dụng MySQL Connector/J 8.0.33. Kết nối được thiết lập tới MySQL tại 127.0.0.1:3306, cơ sở dữ liệu air_quality. URL kết nối bật useCursorFetch, đặt serverTimezone=UTC, đồng thời dùng sslMode=DISABLED và allowPublicKeyRetrieval=true cho môi trường MySQL cục bộ. Cấu hình này không nên được tái sử dụng nguyên trạng cho kết nối MySQL từ xa. Mật khẩu được truyền qua biến môi trường AQ_JDBC_PASSWORD. Tùy chọn useCursorFetch và fetch size được sử dụng để đọc kết quả theo luồng, thay vì tải toàn bộ bảng vào bộ nhớ.
 
 ### 4.6.2. Cơ chế xuất dữ liệu
 
