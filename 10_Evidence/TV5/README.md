@@ -46,3 +46,15 @@ Các kết quả dưới đây ghi nhận kiểm tra trên nhánh `feature/tv5-a
 - Trên Chrome, tải bốn CSV PM10 Alabama ở độ phân giải tháng, giờ, ngày và năm, lần lượt có 12, 8.784, 366 và 1 dòng. Mỗi CSV khớp tổng 34.747 mẫu. Đã tải lại 4.334 dòng Daily AQI Alabama năm 2020. [Xu hướng PM10 theo giờ](dashboard_hive_details/pm10_gio_alabama.png) · [AQI theo ngày](dashboard_hive_details/aqi_theo_ngay.png)
 - Dashboard đã qua bảy ca kiểm thử tự động, gồm gói TV4 cũ, bản ghi PM10 theo phân vùng, Daily AQI và trạng thái task Airflow. Kiểm thử với Airflow API thật trên môi trường tạm đọc được một lượt chạy thử và chín task instance. Lượt này thực thi `validate_input` và đánh dấu sẵn các tác vụ còn lại để kiểm tra kết nối API.
 - Đã kiểm tra `sample_pm` nhận 10 mục nguồn và điều kiện Flume cần 13 job thành công đúng lượt. Máy Hive độc lập dùng dữ liệu EPA đã xác minh để thử xuất bảng. Lượt chạy HDFS → JDBC → Pig → Hive do Airflow điều phối vẫn chờ máy tích hợp.
+
+
+## P1 hardening sau đợt kiểm tra ban đầu
+
+Nhánh `feature/tv5-p1-hardening` bổ sung các thay đổi mã nguồn sau:
+
+- Thêm task `preflight` trước ingestion để kiểm tra executable, HDFS, MySQL reader và số dòng ba bảng, Connector/J, truy vấn HiveServer2, thư mục spool và tiến trình Flume agent.
+- Sửa xác minh raw của phạm vi `sample_pm`: kiểm tra cả PM2.5 và PM10; kích thước CSV PM10 được lấy từ ZIP nguồn đã tải, không tự đặt một con số cố định.
+- Dashboard chỉ cho phép HTTP khi Airflow chạy trên loopback (`localhost`, `127.0.0.1`, `::1`); URL Airflow từ xa phải dùng HTTPS vì request chứa Bearer token.
+- Thêm kiểm thử tự động cho các điều kiện preflight và chính sách URL Airflow.
+
+Các mục trên là thay đổi mã nguồn và kiểm thử tự động, không phải bằng chứng pipeline đã chạy với dịch vụ thật. Chưa có xác nhận Flume agent thật trên máy tích hợp, chưa thực hiện ca retry Flume thật và chưa có log DAG chạy toàn tuyến. Phạm vi DAG vẫn là `sample`/`sample_pm`; `full` mới chỉ có kiểm tra manifest/raw TV2, không được xem là nghiệm thu full end-to-end. Giữ nguyên các mục này trong danh sách chờ cho đến khi có log và ảnh Graph/Grid thật.
