@@ -13,11 +13,12 @@ DAG chạy thủ công ở phạm vi `sample` gồm PM2.5 năm 2020 hoặc `samp
 | Thứ tự | Tác vụ | Tiêu chí kiểm tra |
 |---|---|---|
 | 1 | `validate_input` | Manifest đủ mục theo phạm vi, tên tệp, URL, dung lượng khai báo và SHA-256 hợp lệ. |
-| 2–3 | `upload_raw_hdfs`, `jdbc_import` | Ingestion kiểm SHA-256 ZIP và HDFS. JDBC kiểm ba tệp export theo header và số dòng. |
-| 4 | `pig_clean` | Pig tạo và công bố curated, reject và báo cáo chất lượng sau khi đối chiếu. |
-| 5 | `verify_flume_logs` | Kiểm đủ log thành công của HDFS, JDBC và Pig thuộc đúng lượt chạy. |
-| 6–7 | `hive_load`, `hive_analysis` | Hive nạp Dimension và Daily AQI, sau đó phân tích Hourly và xuất các view. |
-| 8–9 | `validate_outputs`, `export_dashboard` | Kiểm HDFS, đối chiếu số liệu và log trên Hive, sau đó tải và công bố đủ tám thư mục Parquet cho sáu trang Dashboard. |
+| 2 | `preflight` | Kiểm tra Java/Javac, HDFS, Pig, MySQL reader và số dòng ba bảng, Connector/J, HiveServer2, Flume agent và spool trước khi chạy dữ liệu. |
+| 3–4 | `upload_raw_hdfs`, `jdbc_import` | Ingestion kiểm SHA-256 ZIP và HDFS. Với `sample_pm`, xác minh cả PM2.5 và PM10 theo kích thước CSV trong ZIP. JDBC kiểm ba tệp export theo header và số dòng. |
+| 5 | `pig_clean` | Pig tạo và công bố curated, reject và báo cáo chất lượng sau khi đối chiếu. |
+| 6 | `verify_flume_logs` | Kiểm đủ log thành công của HDFS, JDBC và Pig thuộc đúng lượt chạy. |
+| 7–8 | `hive_load`, `hive_analysis` | Hive nạp Dimension và Daily AQI, sau đó phân tích Hourly và xuất các view. |
+| 9–10 | `validate_outputs`, `export_dashboard` | Kiểm HDFS, đối chiếu số liệu và log trên Hive, sau đó tải và công bố đủ tám thư mục Parquet cho sáu trang Dashboard. |
 
 ## 7.3 Theo dõi và xử lý lỗi
 
@@ -25,4 +26,4 @@ Mỗi task dùng chung `AQ_RUN_ID`; từng job có `job_id` để đối chiếu
 
 ## 7.4 Kiểm thử và kết quả tích hợp
 
-Đã nạp DAG và chạy tác vụ kiểm tra manifest ở môi trường phát triển. Kiểm tra wrapper bằng HDFS và Beeline mô phỏng xác nhận thứ tự truy vấn, điều kiện log theo `AQ_RUN_ID` và khả năng công bố đủ sáu thư mục Parquet. Trong `airflow dags test`, tác vụ kiểm Flume chuyển `up_for_retry` khi đầu vào mô phỏng chỉ có log của lượt cũ và đạt ở lần hai với 11 job của lượt hiện tại. Bước nghiệm thu toàn tuyến cần môi trường có HDFS, MySQL/JDBC, Pig, Flume và HiveServer2. Khi chạy, lưu Graph/Grid, log cùng run ID, thời gian thực thi và kết quả đối chiếu curated, reject và Hive. [Minh chứng TV5](../10_Evidence/TV5/README.md)
+Ở phiên bản ban đầu, DAG có 9 task và đã được kiểm tra import/manifest trên môi trường phát triển. Nhánh hardening bổ sung task `preflight`, nâng DAG lên 10 task; các kiểm thử tự động cho preflight và chính sách HTTPS được bổ sung riêng. Các bài thử cũ dùng HDFS/Beeline mô phỏng xác nhận thứ tự truy vấn và điều kiện log theo `AQ_RUN_ID`; chúng không chứng minh pipeline toàn tuyến đã chạy với dịch vụ thật. Ca retry Flume thật và nghiệm thu end-to-end vẫn cần môi trường có HDFS, MySQL/JDBC, Pig, Flume và HiveServer2. Khi chạy, lưu Graph/Grid, log cùng run ID, thời gian thực thi và kết quả đối chiếu curated, reject và Hive. [Minh chứng TV5](../10_Evidence/TV5/README.md)
