@@ -8,6 +8,7 @@ from airflow.sdk import DAG, Param
 REPO = Path(__file__).resolve().parents[2]
 STEPS = {
     "validate_input": (1, 0),
+    "preflight": (3, 0),
     "upload_raw_hdfs": (360, 0),
     "jdbc_import": (60, 0),
     "pig_clean": (360, 0),
