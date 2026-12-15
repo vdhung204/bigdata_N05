@@ -232,18 +232,54 @@ def select_flume(paths):
     return [by_key[key] for key in sorted(by_key)]
 
 
-def load_previous_manifest(container):
-    path = docker_exec(
+def load_previous_manifest(container, evidence_root):
+    # Prefer a manifest already persisted in the Docker volume. The original
+    # 36-partition TV4 stage script, however, kept its manifest only in the
+    # host evidence directory and then removed the temporary Docker stage.
+    # Support that existing, valid handoff without retransferring CURATED.
+    docker_path = docker_exec(
         container,
         ["bash", "-lc",
          "ls -1t /air_quality/tv3_full_handoff_manifest_*.json 2>/dev/null | head -1"],
     ).strip()
-    if not path:
-        raise RuntimeError(
-            "No previous TV3 handoff manifest found in Docker volume; "
-            "refusing to overwrite or re-transfer curated data."
+    if docker_path:
+        manifest = json.loads(docker_exec(container, ["cat", docker_path]))
+        manifest_source = docker_path
+    else:
+        evidence = Path(evidence_root)
+        candidates = []
+        for pattern in (
+            "tv3_full_stage_*/stage_manifest.json",
+            "tv3_three_year_stage_*/stage_manifest.json",
+        ):
+            candidates.extend(evidence.glob(pattern))
+        candidates = sorted(
+            set(candidates), key=lambda item: item.stat().st_mtime, reverse=True
         )
-    manifest = json.loads(docker_exec(container, ["cat", path]))
+        manifest = None
+        manifest_source = ""
+        for candidate in candidates:
+            try:
+                candidate_manifest = json.loads(
+                    candidate.read_text(encoding="utf-8")
+                )
+            except (OSError, json.JSONDecodeError):
+                continue
+            candidate_curated = [
+                item for item in candidate_manifest.get("files", [])
+                if item.get("kind") == "curated"
+            ]
+            if candidate_curated:
+                manifest = candidate_manifest
+                manifest_source = str(candidate)
+                break
+        if manifest is None:
+            raise RuntimeError(
+                "No previous TV3 manifest with CURATED SHA-256 checksums was "
+                "found in Docker or " + str(evidence_root) +
+                ". Refusing to overwrite or re-transfer curated data."
+            )
+
     curated = {
         item["source"]: item
         for item in manifest.get("files", [])
@@ -251,7 +287,7 @@ def load_previous_manifest(container):
     }
     if not curated:
         raise RuntimeError("Previous handoff manifest has no curated checksums")
-    return path, manifest, curated
+    return manifest_source, manifest, curated
 
 
 def verify_live_curated(container, curated_files, previous_curated):
