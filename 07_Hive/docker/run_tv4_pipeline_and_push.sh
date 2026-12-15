@@ -38,7 +38,7 @@ push_evidence() {
 
   local hive_evidence_dir=""
   hive_evidence_dir="$(find 10_Evidence/TV4 -maxdepth 1 -type d -name 'tv3_full_*' \
-    -printf '%T@ %p\\n' 2>/dev/null | sort -nr | head -1 | cut -d' ' -f2- || true)"
+    -printf '%T@ %p\n' 2>/dev/null | sort -nr | head -1 | cut -d' ' -f2- || true)"
   if [[ -n "$hive_evidence_dir" && -d "$hive_evidence_dir" ]]; then
     git add "$hive_evidence_dir"
   fi
