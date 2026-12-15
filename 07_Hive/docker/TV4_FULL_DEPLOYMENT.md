@@ -4,14 +4,14 @@
 
 Phạm vi Hourly chính thức cho lần nghiệm thu này là **2023–2025 × sáu EPA parameter codes** (`44201`, `42401`, `42101`, `42602`, `88101`, `81102`), tổng cộng **18 partition**.
 
-Dữ liệu 2020–2022 đã được loại khỏi HDFS RAW/CURATED và Docker CURATED theo quyết định thu gọn. Không chạy lại 35 job Pig của TV3 và không nạp lại ba CSV JDBC.
+HDFS CURATED hiện còn phạm vi 2023–2025. Docker CURATED phải khớp chính xác phạm vi này; nếu còn file cũ 2020–2022 hoặc thiếu file, runner sẽ dừng, không tự xóa hay ghi đè dữ liệu. Không chạy lại 35 job Pig của TV3 và không nạp lại ba CSV JDBC.
 
 Daily AQI JDBC là nguồn độc lập đã có trong Hive. Runner tiếp tục kiểm tra đối chiếu 14.326 AQI events; không thay đổi phạm vi nguồn Daily AQI trong lần thu gọn Hourly này.
 
 ## Runner thực hiện
 
 1. Đọc danh sách partition CURATED từ HDFS local và yêu cầu đúng 18 cặp năm/mã.
-2. Đọc manifest TV3 cũ trong Docker volume, đối chiếu từng file CURATED còn lại theo source path, kích thước và SHA-256.
+2. Đọc manifest TV3 cũ trong Docker volume; nếu manifest chỉ còn trong host evidence từ lần chạy trước, dùng bản đó. Đối chiếu từng file CURATED theo source path, kích thước và SHA-256.
 3. Xác minh trực tiếp 229 file CURATED hiện có trong Docker volume. Nếu file thiếu, thừa hoặc checksum sai, runner dừng; không truyền lại và không ghi đè CURATED.
 4. Chọn đúng 18 quality summary theo nội dung CSV; kiểm tra schema, tính duy nhất và `input_rows = valid_rows + reject_rows`.
 5. Chọn đúng 18 Flume log theo `run_id`/ `file_name`, yêu cầu mỗi cặp năm/mã có đúng một log.
