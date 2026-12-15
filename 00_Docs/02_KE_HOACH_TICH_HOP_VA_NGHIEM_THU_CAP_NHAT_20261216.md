@@ -58,7 +58,7 @@ cd 09_Dashboard
 python -m unittest discover -s tests -v
 ~~~
 
-Nếu package cài lỗi, lưu toàn bộ output pip và Python version; không cài package vào system Python bằng sudo.
+Nếu `apt` không tìm thấy `python3.12-venv`, kiểm tra `python3 --version` rồi cài gói `python3-venv` phù hợp với interpreter. Nếu `pip install` lỗi, lưu toàn bộ output pip và Python version; không dùng `sudo pip` hoặc cài package vào system Python.
 
 ## 4. Danh mục kiểm tra Dashboard trên dữ liệu mới
 
