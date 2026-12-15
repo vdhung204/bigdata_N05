@@ -1,5 +1,7 @@
 # Điều phối EPA AQS bằng Airflow — TV5
 
+**Phân công tích hợp:** TV5 là tác giả/chủ trì mã nguồn DAG, task, preflight và retry policy. TV2 là người triển khai, cấu hình dependency và trực tiếp chạy thử/tích hợp DAG trên máy SUN sau khi hoàn tất phần TV3/TV4; TV5 phối hợp sửa code và xác nhận kết quả. TV3/TV4 hỗ trợ xử lý lỗi thuộc Flume/Pig/Hive. Không ghi TV5 đã nghiệm thu live E2E chỉ dựa trên DAG code hoặc mock test.
+
 DAG epa_air_quality_pipeline có 10 task và chạy thủ công với hai scope:
 - sample: PM2.5 năm 2020.
 - sample_pm: PM2.5 và PM10 năm 2020.
