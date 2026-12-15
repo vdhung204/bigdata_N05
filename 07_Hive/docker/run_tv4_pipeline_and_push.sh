@@ -27,10 +27,10 @@ push_evidence() {
     return 0
   fi
 
-  [[ -d "10_Evidence/TV3/runs" ]] && git add 10_Evidence/TV3/runs
-  [[ -d "10_Evidence/TV4" ]] && git add 10_Evidence/TV4
-  [[ -d "11_Results/tv4_local_check" ]] && git add 11_Results/tv4_local_check
-  [[ -d "11_Results/tv4_full_handoff" ]] && git add 11_Results/tv4_full_handoff
+  if [[ -d "10_Evidence/TV3/runs" ]]; then git add 10_Evidence/TV3/runs; fi
+  if [[ -d "10_Evidence/TV4" ]]; then git add 10_Evidence/TV4; fi
+  if [[ -d "11_Results/tv4_local_check" ]]; then git add 11_Results/tv4_local_check; fi
+  if [[ -d "11_Results/tv4_full_handoff" ]]; then git add 11_Results/tv4_full_handoff; fi
 
   local bad=""
   while IFS= read -r path; do
