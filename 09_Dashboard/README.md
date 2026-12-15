@@ -25,9 +25,13 @@ Nếu TV5 chạy trên máy khác, chuyển đủ sáu thư mục Parquet qua k�
 
 ## 2. Cài đặt trên Ubuntu/WSL2
 
-Lỗi Python 3.12.3 thiếu pandas chỉ có nghĩa là môi trường Python đang dùng chưa cài dependencies. Không cài package vào Python hệ thống bằng sudo. Từ gốc repo:
+Lỗi Python 3.12.3 thiếu pandas chỉ có nghĩa là môi trường Python đang dùng chưa cài dependencies. Lần tạo venv trên máy SUN tiếp tục thất bại vì Ubuntu thiếu `ensurepip`; cần cài gói hệ thống `python3.12-venv` trước. Không dùng `sudo pip` và không cài package vào Python hệ thống. TV2 là người dựng môi trường và chạy Dashboard trên SUN; TV5 hỗ trợ code/kiểm thử. Từ gốc repo:
 
 ~~~bash
+sudo apt update
+sudo apt install -y python3.12-venv
+# Chỉ xóa thư mục venv tạo dở bởi lần tạo trước thất bại.
+rm -rf 09_Dashboard/.venv-linux
 python3 -m venv 09_Dashboard/.venv-linux
 source 09_Dashboard/.venv-linux/bin/activate
 python -m pip install --upgrade pip
