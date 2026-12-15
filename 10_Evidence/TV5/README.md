@@ -1,3 +1,30 @@
+# TV5 — Evidence và trạng thái tích hợp
+
+> **Cập nhật hiện hành 16/12/2026.** Các phần bên dưới ghi lại các bài kiểm tra lịch sử ngày 09–13/12. Ảnh Dashboard cũ là bộ mẫu PM2.5 2020, không phải bằng chứng đã nghiệm thu export TV4 18 partition.
+
+## Trạng thái mới nhất
+
+- Mã Airflow DAG 10 task, preflight và P1 hardening đã được tích hợp vào main.
+- DAG hiện chỉ hỗ trợ sample và sample_pm; chưa hỗ trợ full 18 partition.
+- Dashboard Streamlit có sáu trang, hỗ trợ đọc Parquet multipart.
+- TV4 đã bàn giao export mới cho 18 partition, run ID 20261215T162455Z, tại 11_Results/TV4_DASHBOARD_EXPORT_FULL_20261215T162455Z.
+- Export mới có sáu view cốt lõi, 14 part files và checksum 28/28 mục đạt.
+- Chưa có evidence TV5 chạy sáu trang trên export mới 18 partition.
+- Chưa có DAG run full end-to-end bằng HDFS, MySQL, Flume, Pig và Hive thật.
+- Chưa có ca retry Flume agent thật; các ca JSONL/mock trước đây chỉ là kiểm thử mã.
+- Publisher hiện yêu cầu tám view, trong khi TV4 mới bàn giao sáu view cốt lõi. TV5 cần sửa contract sáu bắt buộc + hai optional hoặc bổ sung hai export mở rộng.
+- Hive TV4 đang dùng Docker named volume, URI file:/air_quality; chưa chứng minh publisher có thể lấy Parquet qua HDFS.
+
+## Việc cần capture tiếp theo
+
+1. Python version, venv, pip check và import probe cho Dashboard.
+2. Schema và row count của sáu view export mới.
+3. Ảnh sáu trang Dashboard chạy với export 18 partition, kèm filter và CSV download.
+4. Kết quả test bundle publisher khi thiếu/đủ hai view mở rộng.
+5. DAG Graph/Grid, preflight, task logs và run ID từ một lượt sample/sample_pm chạy với dịch vụ thật.
+6. Ca retry Flume thật và log HDFS đúng run ID.
+7. Thời gian chạy, lỗi, xử lý và giới hạn.
+
 # TV5 — Kiểm tra môi trường phát triển 09/12/2026
 
 Các kết quả dưới đây ghi nhận kiểm tra trên nhánh `feature/tv5-airflow-dashboard`, trong Windows và Ubuntu WSL2. Tệp đầu vào tạm của các bài kiểm thử chỉ phục vụ kiểm tra mã.
