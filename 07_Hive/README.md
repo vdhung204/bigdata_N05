@@ -62,14 +62,19 @@ Chỉ dùng khi volume Docker mới được stage đúng mẫu PM2.5 2020:
 docker compose -p n05-tv4 -f 07_Hive/docker/docker-compose.yml exec -T hive4 bash /workspace/07_Hive/docker/run_in_docker.sh --tv3-sample
 ```
 
-### Chạy nghiệm thu full TV3
+### Triển khai full TV4 (khuyến nghị)
 
-Sau khi đã stage đủ 36 partition curated, 36 quality summary và Flume logs vào volume `/air_quality`, chạy **một lần**:
+Sau khi TV3 đã xử lý đủ 36 partition trên HDFS của WSL2, không cần tự chép từng thư mục vào Docker. Dùng runner tự động:
 
-```powershell
-docker compose -p n05-tv4 -f 07_Hive/docker/docker-compose.yml exec -T hive4 bash /workspace/07_Hive/docker/run_in_docker.sh --tv3-full
+```bash
+git fetch origin
+git switch --track origin/feat/tv3-full-hive-verification-20261215
+git pull --ff-only
+bash 07_Hive/docker/run_tv4_pipeline_and_push.sh
 ```
 
-Lệnh này chạy pipeline Hive đầy đủ, sau đó gọi `07_verify_tv3_full.hql`. Nếu một assertion thất bại, script dừng với exit code khác 0; phải xử lý lỗi trước khi bàn giao Parquet cho TV5. Không dùng `--tv3-sample` làm bằng chứng nghiệm thu full.
+Runner stream dữ liệu từ HDFS sang Docker volume, xác minh 36 partition/36 quality CSV/36 Flume log và SHA-256, giữ lại bản mẫu cũ trong thư mục backup, sau đó chạy full Hive analytics. Chế độ full tái sử dụng JDBC dimensions và Daily AQI fact đã nạp, không import lại ba CSV. Cuối pipeline, sáu bộ Parquet được copy ra host để bàn giao TV5; log, checksum và báo cáo nhỏ được push lên GitHub, không push Parquet dung lượng lớn.
+
+Runbook chi tiết: [TV4_FULL_DEPLOYMENT.md](docker/TV4_FULL_DEPLOYMENT.md).
 
 Không dùng `docker compose down -v` nếu muốn giữ dữ liệu, vì lệnh đó xóa named volumes. Xem [runbook Docker chi tiết](docker/README.md) để chuyển dữ liệu TV3 vào volume và copy Parquet ra host cho TV5.
