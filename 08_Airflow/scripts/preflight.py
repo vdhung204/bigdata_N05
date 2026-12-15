@@ -155,6 +155,9 @@ def run_preflight(
 
     password = _jdbc_password(env)
 
+    _run("Java runtime", ["java", "-version"], runner)
+    _run("Java compiler", ["javac", "-version"], runner)
+    _run("Pig CLI", ["pig", "-version"], runner)
     _run("HDFS", ["hdfs", "dfs", "-ls", "/"], runner)
     _run(
         "MySQL service",
