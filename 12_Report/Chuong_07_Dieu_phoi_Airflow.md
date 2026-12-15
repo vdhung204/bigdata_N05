@@ -20,7 +20,7 @@ DAG chạy thủ công ở phạm vi `sample` gồm PM2.5 năm 2020 hoặc `samp
 | 5 | `pig_clean` | Pig tạo và công bố curated, reject và báo cáo chất lượng sau khi đối chiếu. |
 | 6 | `verify_flume_logs` | Kiểm đủ log thành công của HDFS, JDBC và Pig thuộc đúng lượt chạy. |
 | 7–8 | `hive_load`, `hive_analysis` | Hive nạp Dimension và Daily AQI, sau đó phân tích Hourly và xuất các view. |
-| 9–10 | `validate_outputs`, `export_dashboard` | Kiểm HDFS, đối chiếu số liệu và log trên Hive, sau đó tải và công bố đủ tám thư mục Parquet cho sáu trang Dashboard. |
+| 9–10 | `validate_outputs`, `export_dashboard` | Kiểm HDFS, đối chiếu số liệu và log trên Hive, sau đó công bố sáu view Parquet cốt lõi; hai view mở rộng chỉ bắt buộc khi đã được tạo và đưa vào contract. |
 
 ## 7.3 Theo dõi và xử lý lỗi
 
