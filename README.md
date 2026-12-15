@@ -2,7 +2,7 @@
 
 Đồ án môn Big Data của Nhóm 05 xây dựng pipeline xử lý dữ liệu quan trắc chất lượng không khí theo giờ của US EPA giai đoạn **2020–2025**. Nhóm sẽ kiểm định dữ liệu đầu vào, lưu trữ và làm sạch trên Hadoop, phân tích bằng Hive và hiển thị kết quả trên dashboard.
 
-**Trạng thái cập nhật 15/12/2026:** TV1/TV2 đã bàn giao dữ liệu và lưu trữ; TV3 đã tạo mẫu curated/reject/quality và log; TV4 đã nghiệm thu Hive 4.0.1 bằng Docker Compose trên JDBC + Daily AQI và mẫu PM2.5 năm 2020 (7.528.605 dòng, 6 bộ Parquet). TV5 còn cần tích hợp Dashboard/DAG. TV4 hiện dùng named volume Docker tại `/air_quality` (URI log `file:/air_quality`), chưa chứng minh kết nối trực tiếp HDFS. Thay thế công cụ bắt buộc (JDBC/Sqoop, Airflow/Oozie) cần giảng viên xác nhận. Xem [README lưu trữ TV2](README_storage.md), [hướng dẫn Hive Docker TV4](07_Hive/docker/README.md) và [Data Contract](00_Docs/DATA_CONTRACT.md).
+**Trạng thái cập nhật 16/12/2026:** Nhánh `main` đã hợp nhất mã nguồn và tài liệu của TV1–TV5. TV4 chạy Hive 4.0.1 bằng Docker Compose và nghiệm thu **18/18 partition trong 3 năm**, với **89.363.969 dòng fact**, 0 reject, 0 duplicate candidates, 6 bộ Parquet Dashboard và 14.326 sự kiện AQI được đối chiếu độc lập. Phạm vi này **chưa phải toàn bộ 36 tệp Hourly giai đoạn 2020–2025**. TV5 đã đưa Airflow DAG 10 task và Streamlit Dashboard 6 trang vào `main`; Dashboard đã được kiểm thử với gói mẫu PM2.5 năm 2020 và các ca bổ sung PM10/Daily AQI, nhưng chưa có bằng chứng kiểm thử giao diện trên export TV4 mới gồm 18 partition. Airflow đã qua kiểm thử mã nguồn/mock; chưa nghiệm thu end-to-end với toàn bộ dịch vụ thật. TV4 hiện đọc/ghi trên named volume Docker tại `/air_quality` (URI `file:/air_quality`), chưa chứng minh Hive kết nối trực tiếp HDFS của TV2/TV3.
 
 ## Dữ liệu
 
@@ -37,7 +37,7 @@ Log từ các job → Flume → HDFS logs
 | Thu thập log | Flume chuyển log vận hành đã ghi xong vào `/air_quality/logs/flume/` |
 | Làm sạch | Pig ghi bản ghi hợp lệ vào `/air_quality/curated/measurements/` và bản ghi lỗi kèm `reject_reason` vào `/air_quality/reject/hourly/` |
 | Phân tích | TV4 chạy Hive 4.0.1 trong Docker Compose; dữ liệu đầu vào được stage vào named volume `/air_quality`, tạo bảng/view và 6 bộ Parquet. Hiện chưa xác nhận Hive đọc trực tiếp HDFS |
-| Điều phối | DAG dự kiến kiểm định đầu vào, nạp HDFS và metadata, xác minh log Flume, chạy Pig và Hive, kiểm tra kết quả rồi xuất dữ liệu. Flume agent chạy độc lập |
+| Điều phối | Airflow DAG có 10 task, hiện hỗ trợ sample/sample_pm và kiểm tra preflight; chưa nghiệm thu full end-to-end. Flume agent chạy độc lập |
 
 ### Quy ước dữ liệu
 
@@ -47,7 +47,7 @@ Log từ các job → Flume → HDFS logs
 - Dùng AQI do EPA công bố trong Daily Summary khi có. Đối chiếu kết quả với nguồn trước khi đưa lên dashboard.
 - Mỗi lần chạy có `run_id` hoặc `batch_id`. Lưu số bản ghi đầu vào, hợp lệ và bị loại, cùng log và đường dẫn đầu ra để kiểm tra lại.
 
-## Dashboard dự kiến
+## Dashboard
 
 Dashboard dùng **Streamlit, Plotly và Folium**. Các trang phân tích đọc bảng hoặc tệp tổng hợp xuất từ Hive.
 
@@ -60,7 +60,7 @@ Dashboard dùng **Streamlit, Plotly và Folium**. Các trang phân tích đọc 
 | Chất lượng dữ liệu | Giá trị thiếu, qualifier, bản ghi bị loại và bản ghi nghi trùng |
 | Trạng thái pipeline | Lần chạy DAG gần nhất, trạng thái task, thời gian và log |
 
-Hai trang **Xu hướng** và **AQI và sự kiện** dự kiến hỗ trợ tải CSV.
+Hai trang **Xu hướng** và **AQI và sự kiện** hỗ trợ tải CSV theo bộ lọc hiện tại.
 
 ## Môi trường triển khai
 
@@ -76,7 +76,7 @@ Nhóm dùng **Ubuntu 24.04 LTS/WSL2** cho Hadoop, TV2 và các thành phần ch�
 
 Java JDBC đã chạy trên TV2; TV3 kiểm tra Flume HDFS Sink trên môi trường thực tế. Dùng môi trường ảo Python cho Airflow và dashboard, sau đó lưu phiên bản phụ thuộc đã chạy được vào tệp khóa.
 
-## Cấu trúc thư mục dự kiến
+## Cấu trúc thư mục
 
 ```text
 bigdata_N05/
@@ -102,7 +102,7 @@ bigdata_N05/
 2. Nạp CSV hourly lên HDFS theo mã thông số và năm. Nạp Site/Monitor/Daily AQI lên MySQL, chạy Java JDBC và đối chiếu số dòng với HDFS.
 3. Kiểm tra Flume đã chuyển log của lần chạy. Chạy Pig và đối chiếu `input_rows = valid_rows + reject_rows` hoặc giải thích phần chênh lệch do quy tắc lọc.
 4. Tạo bảng và phân vùng Hive, kiểm chứng số liệu với mẫu nguồn rồi xuất bảng tổng hợp. Kiểm tra dashboard bằng dữ liệu thật, gồm bộ lọc, bản đồ và tải CSV.
-5. Chạy DAG toàn tuyến trên tập thử, kiểm tra log và thử lại sau một lỗi có kiểm soát. Khi lần chạy thử đạt yêu cầu, chạy đủ 36 tệp và lưu thời gian, số dòng, kết quả cùng minh chứng.
+5. Chạy DAG sample/sample_pm trên máy tích hợp, kiểm tra log và thử lại sau một lỗi có kiểm soát. DAG hiện chưa hỗ trợ nghiệm thu full end-to-end. TV4 đã nghiệm thu riêng 18 partition trong 3 năm; không diễn giải kết quả này thành toàn bộ 36 tệp 2020–2025.
 
 ## Thành viên và phân công
 
@@ -129,7 +129,7 @@ bigdata_N05/
 
 ## Làm việc trên Git
 
-- Dùng các nhánh `feature/tv1-dataset`, `feature/tv2-storage`, `feature/tv3-pig-flume`, `feature/tv4-hive` và `feature/tv5-airflow-dashboard`. Đưa thay đổi lên `main` sau khi kiểm tra.
+- `main` là nhánh tích hợp chính thức của nhóm. Các nhánh feature cũ được giữ làm lịch sử; mọi thay đổi mới phải tạo nhánh từ `main`, kiểm tra và mở Pull Request vào `main`. Không phát triển tiếp trên các nhánh cũ đã hợp nhất.
 - Lưu ZIP và CSV nguồn ngoài repo, trên ổ local đủ dung lượng hoặc ổ dùng chung nếu có. Đưa mã nguồn, manifest, schema, cấu hình mẫu và hướng dẫn lên Git. Quản lý mật khẩu và token qua biến môi trường hoặc cơ chế quản lý bí mật của công cụ.
 - Khi bàn giao, gửi lệnh đã chạy, schema, đường dẫn đầu ra và log hoặc ảnh minh chứng. Cập nhật tiến độ và vướng mắc trước 20:00 hằng ngày.
 
