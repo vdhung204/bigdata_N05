@@ -1,0 +1,4 @@
+file	bytes	rows	columns	sha256_check
+aqs_sites.csv	5863549	20994	28	PASS
+aqs_monitors.csv	158239779	370090	32	PASS
+daily_aqi_by_county.csv	165941211	1955380	10	PASS

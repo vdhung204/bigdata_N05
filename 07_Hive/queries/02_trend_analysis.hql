@@ -8,10 +8,49 @@ USE air_quality;
 SET hive.exec.dynamic.partition=true;
 SET hive.exec.dynamic.partition.mode=nonstrict;
 
--- Phat hien cac partition year=YYYY/parameter_code=XXXXX tu HDFS
+-- Loai metadata va du lieu fact cua pham vi cu 2020-2022; giu nguyen 2023-2025.
+ALTER TABLE stg_curated_hourly DROP IF EXISTS PARTITION (year=2020, parameter_code='44201');
+ALTER TABLE stg_curated_hourly DROP IF EXISTS PARTITION (year=2020, parameter_code='42401');
+ALTER TABLE stg_curated_hourly DROP IF EXISTS PARTITION (year=2020, parameter_code='42101');
+ALTER TABLE stg_curated_hourly DROP IF EXISTS PARTITION (year=2020, parameter_code='42602');
+ALTER TABLE stg_curated_hourly DROP IF EXISTS PARTITION (year=2020, parameter_code='88101');
+ALTER TABLE stg_curated_hourly DROP IF EXISTS PARTITION (year=2020, parameter_code='81102');
+ALTER TABLE stg_curated_hourly DROP IF EXISTS PARTITION (year=2021, parameter_code='44201');
+ALTER TABLE stg_curated_hourly DROP IF EXISTS PARTITION (year=2021, parameter_code='42401');
+ALTER TABLE stg_curated_hourly DROP IF EXISTS PARTITION (year=2021, parameter_code='42101');
+ALTER TABLE stg_curated_hourly DROP IF EXISTS PARTITION (year=2021, parameter_code='42602');
+ALTER TABLE stg_curated_hourly DROP IF EXISTS PARTITION (year=2021, parameter_code='88101');
+ALTER TABLE stg_curated_hourly DROP IF EXISTS PARTITION (year=2021, parameter_code='81102');
+ALTER TABLE stg_curated_hourly DROP IF EXISTS PARTITION (year=2022, parameter_code='44201');
+ALTER TABLE stg_curated_hourly DROP IF EXISTS PARTITION (year=2022, parameter_code='42401');
+ALTER TABLE stg_curated_hourly DROP IF EXISTS PARTITION (year=2022, parameter_code='42101');
+ALTER TABLE stg_curated_hourly DROP IF EXISTS PARTITION (year=2022, parameter_code='42602');
+ALTER TABLE stg_curated_hourly DROP IF EXISTS PARTITION (year=2022, parameter_code='88101');
+ALTER TABLE stg_curated_hourly DROP IF EXISTS PARTITION (year=2022, parameter_code='81102');
+
+ALTER TABLE fact_hourly_measurement DROP IF EXISTS PARTITION (year=2020, parameter_code='44201');
+ALTER TABLE fact_hourly_measurement DROP IF EXISTS PARTITION (year=2020, parameter_code='42401');
+ALTER TABLE fact_hourly_measurement DROP IF EXISTS PARTITION (year=2020, parameter_code='42101');
+ALTER TABLE fact_hourly_measurement DROP IF EXISTS PARTITION (year=2020, parameter_code='42602');
+ALTER TABLE fact_hourly_measurement DROP IF EXISTS PARTITION (year=2020, parameter_code='88101');
+ALTER TABLE fact_hourly_measurement DROP IF EXISTS PARTITION (year=2020, parameter_code='81102');
+ALTER TABLE fact_hourly_measurement DROP IF EXISTS PARTITION (year=2021, parameter_code='44201');
+ALTER TABLE fact_hourly_measurement DROP IF EXISTS PARTITION (year=2021, parameter_code='42401');
+ALTER TABLE fact_hourly_measurement DROP IF EXISTS PARTITION (year=2021, parameter_code='42101');
+ALTER TABLE fact_hourly_measurement DROP IF EXISTS PARTITION (year=2021, parameter_code='42602');
+ALTER TABLE fact_hourly_measurement DROP IF EXISTS PARTITION (year=2021, parameter_code='88101');
+ALTER TABLE fact_hourly_measurement DROP IF EXISTS PARTITION (year=2021, parameter_code='81102');
+ALTER TABLE fact_hourly_measurement DROP IF EXISTS PARTITION (year=2022, parameter_code='44201');
+ALTER TABLE fact_hourly_measurement DROP IF EXISTS PARTITION (year=2022, parameter_code='42401');
+ALTER TABLE fact_hourly_measurement DROP IF EXISTS PARTITION (year=2022, parameter_code='42101');
+ALTER TABLE fact_hourly_measurement DROP IF EXISTS PARTITION (year=2022, parameter_code='42602');
+ALTER TABLE fact_hourly_measurement DROP IF EXISTS PARTITION (year=2022, parameter_code='88101');
+ALTER TABLE fact_hourly_measurement DROP IF EXISTS PARTITION (year=2022, parameter_code='81102');
+
+-- Chi dang ky lai 18 partition con lai tren HDFS (2023-2025 x 6 parameter codes).
 MSCK REPAIR TABLE stg_curated_hourly;
 
--- 1. Nap bang fact_hourly_measurement (chi lay cac mau trong pham vi 2020-2025 va 6 chat)
+-- 1. Nap bang fact_hourly_measurement (chi lay cac mau trong pham vi 2023-2025 va 6 chat)
 INSERT OVERWRITE TABLE fact_hourly_measurement PARTITION (year, parameter_code)
 SELECT
     NULLIF(TRIM(state_code), '') AS state_code,
@@ -40,7 +79,7 @@ SELECT
     year,
     parameter_code
 FROM stg_curated_hourly
-WHERE year BETWEEN 2020 AND 2025
+WHERE year BETWEEN 2023 AND 2025
   AND parameter_code IN ('44201', '42401', '42101', '42602', '88101', '81102');
 
 -- 2. Tong hop theo gio va tram (nhom theo parameter_code + units_of_measure, khong tron don vi)

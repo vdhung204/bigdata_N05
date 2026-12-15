@@ -2,7 +2,7 @@
 
 Đồ án môn Big Data của Nhóm 05 xây dựng pipeline xử lý dữ liệu quan trắc chất lượng không khí theo giờ của US EPA giai đoạn **2020–2025**. Nhóm sẽ kiểm định dữ liệu đầu vào, lưu trữ và làm sạch trên Hadoop, phân tích bằng Hive và hiển thị kết quả trên dashboard.
 
-**Trạng thái ngày 09/12/2026:** TV1 đã công bố manifest; TV2 đã nạp 36 CSV Hourly, 8 CSV bổ trợ, xuất 3 CSV qua Java JDBC và kiểm tra HDFS HEALTHY. TV3–TV5 đang triển khai theo kế hoạch; thay thế công cụ bắt buộc (JDBC/Sqoop, Airflow/Oozie) cần giảng viên xác nhận. Xem [README lưu trữ TV2](README_storage.md) và [Data Contract](00_Docs/DATA_CONTRACT.md).
+**Trạng thái cập nhật 15/12/2026:** TV1/TV2 đã bàn giao dữ liệu và lưu trữ; TV3 đã tạo mẫu curated/reject/quality và log; TV4 đã nghiệm thu Hive 4.0.1 bằng Docker Compose trên JDBC + Daily AQI và mẫu PM2.5 năm 2020 (7.528.605 dòng, 6 bộ Parquet). TV5 còn cần tích hợp Dashboard/DAG. TV4 hiện dùng named volume Docker tại `/air_quality` (URI log `file:/air_quality`), chưa chứng minh kết nối trực tiếp HDFS. Thay thế công cụ bắt buộc (JDBC/Sqoop, Airflow/Oozie) cần giảng viên xác nhận. Xem [README lưu trữ TV2](README_storage.md), [hướng dẫn Hive Docker TV4](07_Hive/docker/README.md) và [Data Contract](00_Docs/DATA_CONTRACT.md).
 
 ## Dữ liệu
 
@@ -25,7 +25,8 @@ TV1 lập `manifest_hourly.csv` với tên tệp, nguồn, dung lượng thực 
 EPA AirData → kiểm định ZIP và giải nén → HDFS raw → Pig
                                                      ├→ curated → Hive → Streamlit
                                                      └→ reject
-Site/Monitor/Daily AQI → MySQL → Java JDBC (Connector/J) → HDFS jdbc → Hive
+Site/Monitor/Daily AQI → MySQL → Java JDBC → HDFS jdbc → gói JDBC đã xác minh → Docker volume `/air_quality/jdbc/` → Hive 4.0.1
+TV3 curated/reject/quality/logs → gói bàn giao đã xác minh → Docker volume `/air_quality/` → Hive → 6 Parquet → TV5
 Log từ các job → Flume → HDFS logs
 ```
 
@@ -35,7 +36,7 @@ Log từ các job → Flume → HDFS logs
 | Lưu trữ | CSV hourly tại `/air_quality/raw/hourly/year=<năm>/parameter_code=<mã>/`. Ba bảng `aqs_sites`, `aqs_monitors`, `daily_aqi_by_county` được xuất từ MySQL vào `/air_quality/jdbc/` bằng Java JDBC; metadata raw ở `/air_quality/metadata/` |
 | Thu thập log | Flume chuyển log vận hành đã ghi xong vào `/air_quality/logs/flume/` |
 | Làm sạch | Pig ghi bản ghi hợp lệ vào `/air_quality/curated/measurements/` và bản ghi lỗi kèm `reject_reason` vào `/air_quality/reject/hourly/` |
-| Phân tích | Hive phân vùng dữ liệu theo năm và mã thông số, tạo bảng và view tổng hợp cho dashboard |
+| Phân tích | TV4 chạy Hive 4.0.1 trong Docker Compose; dữ liệu đầu vào được stage vào named volume `/air_quality`, tạo bảng/view và 6 bộ Parquet. Hiện chưa xác nhận Hive đọc trực tiếp HDFS |
 | Điều phối | DAG dự kiến kiểm định đầu vào, nạp HDFS và metadata, xác minh log Flume, chạy Pig và Hive, kiểm tra kết quả rồi xuất dữ liệu. Flume agent chạy độc lập |
 
 ### Quy ước dữ liệu
@@ -63,14 +64,14 @@ Hai trang **Xu hướng** và **AQI và sự kiện** dự kiến hỗ trợ t�
 
 ## Môi trường triển khai
 
-Nhóm dùng môi trường Linux tương thích **Ubuntu 24.04 LTS**; từng thành viên tái tạo dữ liệu local hoặc nhận output phù hợp. Máy tích hợp/demo cần đủ công cụ thực thi; không phụ thuộc laptop TV2 luôn bật.
+Nhóm dùng **Ubuntu 24.04 LTS/WSL2** cho Hadoop, TV2 và các thành phần chạy Linux native. Riêng TV4 dùng **Docker Desktop + Docker Compose v2** với image Hive 4.0.1; không yêu cầu cài Hive/Tez native trên host. Máy tích hợp/demo cần đủ công cụ thực thi; không phụ thuộc laptop TV2 luôn bật. Lưu ý volume `/air_quality` hiện là filesystem Docker local, không phải HDFS trực tiếp.
 
 | Thành phần | Phiên bản mục tiêu theo tài liệu nhóm |
 | --- | --- |
 | Java và Hadoop | Java 8 (ưu tiên 8u514), Hadoop 3.3.6 |
 | Metadata | MySQL 8.0.46, Java JDBC + Connector/J 8.0.33 |
 | Log và ETL | Flume 1.11.0, Pig 0.18.0 |
-| Phân tích | Hive 4.0.1, Tez 0.10.4 |
+| Phân tích | Hive 4.0.1 trong Docker image `apache/hive:4.0.1`; Tez runtime bên trong image (cần capture phiên bản container nếu báo cáo yêu cầu) |
 | Điều phối và giao diện | Python 3.11, Airflow 3.4.0 theo đề xuất, Streamlit, Plotly, Folium |
 
 Java JDBC đã chạy trên TV2; TV3 kiểm tra Flume HDFS Sink trên môi trường thực tế. Dùng môi trường ảo Python cho Airflow và dashboard, sau đó lưu phiên bản phụ thuộc đã chạy được vào tệp khóa.

@@ -1,0 +1,2153 @@
+{
+  "run_id": "20261215T162455Z",
+  "created_utc": "2026-12-15T16:30:56.998794+00:00",
+  "source_fs_default": "hdfs://localhost:9000",
+  "years": [
+    2023,
+    2024,
+    2025
+  ],
+  "parameter_codes": [
+    "44201",
+    "42401",
+    "42101",
+    "42602",
+    "88101",
+    "81102"
+  ],
+  "curated_partitions": 18,
+  "curated_part_files": 229,
+  "curated_reused_from_manifest": "/air_quality/tv3_full_handoff_manifest_20261215T071220Z.json",
+  "quality_files": 18,
+  "flume_files": 18,
+  "reject_part_files": 0,
+  "reject_zero_byte_files_skipped": 229,
+  "quality_input_rows": 89363969,
+  "quality_valid_rows": 89363969,
+  "quality_reject_rows": 0,
+  "total_bytes": 19224877343,
+  "transferred_bytes": 15955,
+  "files": [
+    {
+      "source": "/air_quality/curated/measurements/year=2023/parameter_code=42101/part-m-00000",
+      "target": "air_quality/curated/measurements/year=2023/parameter_code=42101/part-m-00000",
+      "bytes": 88468400,
+      "kind": "curated",
+      "sha256": "abb3d836f3e1b956e99f698f21099444be68f4f10424105d167a06680e16ad56",
+      "staged_target": null
+    },
+    {
+      "source": "/air_quality/curated/measurements/year=2023/parameter_code=42101/part-m-00001",
+      "target": "air_quality/curated/measurements/year=2023/parameter_code=42101/part-m-00001",
+      "bytes": 89397277,
+      "kind": "curated",
+      "sha256": "c4fa141f426aa14a933332bf88706961360ea7e3d8b86a2b7a17a40b233f3fce",
+      "staged_target": null
+    },
+    {
+      "source": "/air_quality/curated/measurements/year=2023/parameter_code=42101/part-m-00002",
+      "target": "air_quality/curated/measurements/year=2023/parameter_code=42101/part-m-00002",
+      "bytes": 89180243,
+      "kind": "curated",
+      "sha256": "2e83dd75fbbeef183e3da272245c69fb1e3f7570a7715d065e94eebaead28dc3",
+      "staged_target": null
+    },
+    {
+      "source": "/air_quality/curated/measurements/year=2023/parameter_code=42101/part-m-00003",
+      "target": "air_quality/curated/measurements/year=2023/parameter_code=42101/part-m-00003",
+      "bytes": 82867113,
+      "kind": "curated",
+      "sha256": "de8df4034335c02840a14f219e60cd2a91fab785c70b3db69f7033f219baca92",
+      "staged_target": null
+    },
+    {
+      "source": "/air_quality/curated/measurements/year=2023/parameter_code=42101/part-m-00004",
+      "target": "air_quality/curated/measurements/year=2023/parameter_code=42101/part-m-00004",
+      "bytes": 44276542,
+      "kind": "curated",
+      "sha256": "14689568460ac37b8caa8f7bf1a070621e31ca59f3e3138e17580b04d5e319be",
+      "staged_target": null
+    },
+    {
+      "source": "/air_quality/curated/measurements/year=2023/parameter_code=42401/part-m-00000",
+      "target": "air_quality/curated/measurements/year=2023/parameter_code=42401/part-m-00000",
+      "bytes": 87565107,
+      "kind": "curated",
+      "sha256": "b5b386cf37e485efe81322546e7f2dd74ecdff7875e5cefa00ec51ffc88f1678",
+      "staged_target": null
+    },
+    {
+      "source": "/air_quality/curated/measurements/year=2023/parameter_code=42401/part-m-00001",
+      "target": "air_quality/curated/measurements/year=2023/parameter_code=42401/part-m-00001",
+      "bytes": 86153450,
+      "kind": "curated",
+      "sha256": "2c6b45fe9296eb59662fdae1b0d9815348348708e9eca1e23ab8fd649b256045",
+      "staged_target": null
+    },
+    {
+      "source": "/air_quality/curated/measurements/year=2023/parameter_code=42401/part-m-00002",
+      "target": "air_quality/curated/measurements/year=2023/parameter_code=42401/part-m-00002",
+      "bytes": 87112400,
+      "kind": "curated",
+      "sha256": "bb117942902afc1ebb0f39bb67e6d316ae6fc9b000b45e1ba26ff5201cf0cced",
+      "staged_target": null
+    },
+    {
+      "source": "/air_quality/curated/measurements/year=2023/parameter_code=42401/part-m-00003",
+      "target": "air_quality/curated/measurements/year=2023/parameter_code=42401/part-m-00003",
+      "bytes": 87107671,
+      "kind": "curated",
+      "sha256": "7ca61c3b3d10775c6915b7a17b7576727fa606c50cdd74367566c9d01a605b8b",
+      "staged_target": null
+    },
+    {
+      "source": "/air_quality/curated/measurements/year=2023/parameter_code=42401/part-m-00004",
+      "target": "air_quality/curated/measurements/year=2023/parameter_code=42401/part-m-00004",
+      "bytes": 87148784,
+      "kind": "curated",
+      "sha256": "d3963d2d877611637bea7e7f500ad97ead53e8cc215e8ab7c46e8646ec2a98f5",
+      "staged_target": null
+    },
+    {
+      "source": "/air_quality/curated/measurements/year=2023/parameter_code=42401/part-m-00005",
+      "target": "air_quality/curated/measurements/year=2023/parameter_code=42401/part-m-00005",
+      "bytes": 86602760,
+      "kind": "curated",
+      "sha256": "4626678ef866f0a5d165d086081ac341def69a750287542c9c75b6f38f61bad8",
+      "staged_target": null
+    },
+    {
+      "source": "/air_quality/curated/measurements/year=2023/parameter_code=42401/part-m-00006",
+      "target": "air_quality/curated/measurements/year=2023/parameter_code=42401/part-m-00006",
+      "bytes": 80657092,
+      "kind": "curated",
+      "sha256": "93e2cc6c214ae24c7960729f03f40bc5b6ce587d8a1aa2de419172dedc4104c5",
+      "staged_target": null
+    },
+    {
+      "source": "/air_quality/curated/measurements/year=2023/parameter_code=42401/part-m-00007",
+      "target": "air_quality/curated/measurements/year=2023/parameter_code=42401/part-m-00007",
+      "bytes": 46104321,
+      "kind": "curated",
+      "sha256": "5c263e981dfcdfc3e9bead53b68ffd0d64ce85fc60d06540fce4a66dee9af70e",
+      "staged_target": null
+    },
+    {
+      "source": "/air_quality/curated/measurements/year=2023/parameter_code=42602/part-m-00000",
+      "target": "air_quality/curated/measurements/year=2023/parameter_code=42602/part-m-00000",
+      "bytes": 94367995,
+      "kind": "curated",
+      "sha256": "453b7162dc80a157ce19ab6a1d35f4f13bea80055c0cb6c028d0503e0284b9de",
+      "staged_target": null
+    },
+    {
+      "source": "/air_quality/curated/measurements/year=2023/parameter_code=42602/part-m-00001",
+      "target": "air_quality/curated/measurements/year=2023/parameter_code=42602/part-m-00001",
+      "bytes": 88579076,
+      "kind": "curated",
+      "sha256": "e32bc66ebd479521c2f6396e642e17fd5fb53bc11e538bfee432118d36d6a816",
+      "staged_target": null
+    },
+    {
+      "source": "/air_quality/curated/measurements/year=2023/parameter_code=42602/part-m-00002",
+      "target": "air_quality/curated/measurements/year=2023/parameter_code=42602/part-m-00002",
+      "bytes": 89559257,
+      "kind": "curated",
+      "sha256": "ed99417202005878a668671a53ff2a570b8912ae6cceca432f726c2c0be5d80a",
+      "staged_target": null
+    },
+    {
+      "source": "/air_quality/curated/measurements/year=2023/parameter_code=42602/part-m-00003",
+      "target": "air_quality/curated/measurements/year=2023/parameter_code=42602/part-m-00003",
+      "bytes": 89772564,
+      "kind": "curated",
+      "sha256": "55fe6d6bcdbac2485c1c0c11521b4cd379085aba048e9edd5aeede3f0110b8bd",
+      "staged_target": null
+    },
+    {
+      "source": "/air_quality/curated/measurements/year=2023/parameter_code=42602/part-m-00004",
+      "target": "air_quality/curated/measurements/year=2023/parameter_code=42602/part-m-00004",
+      "bytes": 89463608,
+      "kind": "curated",
+      "sha256": "124f65781fca03721e919fd04727e12b7eddd2c63de2c05615e1dfb4d096bb29",
+      "staged_target": null
+    },
+    {
+      "source": "/air_quality/curated/measurements/year=2023/parameter_code=42602/part-m-00005",
+      "target": "air_quality/curated/measurements/year=2023/parameter_code=42602/part-m-00005",
+      "bytes": 90462145,
+      "kind": "curated",
+      "sha256": "bd5ff44ea6ead8449fc9af428f94e08379069f1fcf21255976d64daf3781d164",
+      "staged_target": null
+    },
+    {
+      "source": "/air_quality/curated/measurements/year=2023/parameter_code=42602/part-m-00006",
+      "target": "air_quality/curated/measurements/year=2023/parameter_code=42602/part-m-00006",
+      "bytes": 87719917,
+      "kind": "curated",
+      "sha256": "ac10f2dc208fd4effc3311e96fbc6bd03dac8746c5c1a6083d9c7f24435ddb6f",
+      "staged_target": null
+    },
+    {
+      "source": "/air_quality/curated/measurements/year=2023/parameter_code=42602/part-m-00007",
+      "target": "air_quality/curated/measurements/year=2023/parameter_code=42602/part-m-00007",
+      "bytes": 67874236,
+      "kind": "curated",
+      "sha256": "d5567d8590223b64042384629ae09ec649821ec030be75fcc9dd6b1b173dd5f2",
+      "staged_target": null
+    },
+    {
+      "source": "/air_quality/curated/measurements/year=2023/parameter_code=42602/part-m-00008",
+      "target": "air_quality/curated/measurements/year=2023/parameter_code=42602/part-m-00008",
+      "bytes": 66613629,
+      "kind": "curated",
+      "sha256": "1e1f2bae02ca766fc1fec5b722a2dfb91a2228fde1baf3cd4be88b5a5157393b",
+      "staged_target": null
+    },
+    {
+      "source": "/air_quality/curated/measurements/year=2023/parameter_code=44201/part-m-00000",
+      "target": "air_quality/curated/measurements/year=2023/parameter_code=44201/part-m-00000",
+      "bytes": 84401691,
+      "kind": "curated",
+      "sha256": "0b73070ade0a4759e26144130c555f29e67d7f5ee95d85598aee22027570461f",
+      "staged_target": null
+    },
+    {
+      "source": "/air_quality/curated/measurements/year=2023/parameter_code=44201/part-m-00001",
+      "target": "air_quality/curated/measurements/year=2023/parameter_code=44201/part-m-00001",
+      "bytes": 85741372,
+      "kind": "curated",
+      "sha256": "2c485ad1e2741d3c21ba76fb00ec3d8b66e5c4bdb1e12b255d43143fb201736c",
+      "staged_target": null
+    },
+    {
+      "source": "/air_quality/curated/measurements/year=2023/parameter_code=44201/part-m-00002",
+      "target": "air_quality/curated/measurements/year=2023/parameter_code=44201/part-m-00002",
+      "bytes": 85755532,
+      "kind": "curated",
+      "sha256": "fa5a9c8c047920a693b5a469d2d9806cd193820e65e3dcc721d38683573487af",
+      "staged_target": null
+    },
+    {
+      "source": "/air_quality/curated/measurements/year=2023/parameter_code=44201/part-m-00003",
+      "target": "air_quality/curated/measurements/year=2023/parameter_code=44201/part-m-00003",
+      "bytes": 85394130,
+      "kind": "curated",
+      "sha256": "afcfe99fd1ede2b4915c7525a6aeb5efc15551aa308d8f178cf2ba6dffb50bed",
+      "staged_target": null
+    },
+    {
+      "source": "/air_quality/curated/measurements/year=2023/parameter_code=44201/part-m-00004",
+      "target": "air_quality/curated/measurements/year=2023/parameter_code=44201/part-m-00004",
+      "bytes": 83628936,
+      "kind": "curated",
+      "sha256": "9657fa1f4211d37f3fbdfd98b217f042d732a4735f24d583489cd4a79f990524",
+      "staged_target": null
+    },
+    {
+      "source": "/air_quality/curated/measurements/year=2023/parameter_code=44201/part-m-00005",
+      "target": "air_quality/curated/measurements/year=2023/parameter_code=44201/part-m-00005",
+      "bytes": 84118543,
+      "kind": "curated",
+      "sha256": "43ab64ea1dee1278c0c41cf1f6c62168a0355059f13a278aa791440e773fa0a5",
+      "staged_target": null
+    },
+    {
+      "source": "/air_quality/curated/measurements/year=2023/parameter_code=44201/part-m-00006",
+      "target": "air_quality/curated/measurements/year=2023/parameter_code=44201/part-m-00006",
+      "bytes": 84202873,
+      "kind": "curated",
+      "sha256": "aec1e991a1a936b132c6dd55d574a9972e2e20c990a83f16a8b1dd352b35a638",
+      "staged_target": null
+    },
+    {
+      "source": "/air_quality/curated/measurements/year=2023/parameter_code=44201/part-m-00007",
+      "target": "air_quality/curated/measurements/year=2023/parameter_code=44201/part-m-00007",
+      "bytes": 84990218,
+      "kind": "curated",
+      "sha256": "6b59dd937d823b8e205021bd34b81912fab4c5cd1c27f0bbe21329716d85c41c",
+      "staged_target": null
+    },
+    {
+      "source": "/air_quality/curated/measurements/year=2023/parameter_code=44201/part-m-00008",
+      "target": "air_quality/curated/measurements/year=2023/parameter_code=44201/part-m-00008",
+      "bytes": 84148853,
+      "kind": "curated",
+      "sha256": "d84e826cebe10d7e15f313091517ac6bb66aa9822ba78a1c55aeef342496eb6f",
+      "staged_target": null
+    },
+    {
+      "source": "/air_quality/curated/measurements/year=2023/parameter_code=44201/part-m-00009",
+      "target": "air_quality/curated/measurements/year=2023/parameter_code=44201/part-m-00009",
+      "bytes": 84791118,
+      "kind": "curated",
+      "sha256": "a5866f866ae4bcbe388604ee081652677ef7f9bfde2065624f5f01f3a8041ab8",
+      "staged_target": null
+    },
+    {
+      "source": "/air_quality/curated/measurements/year=2023/parameter_code=44201/part-m-00010",
+      "target": "air_quality/curated/measurements/year=2023/parameter_code=44201/part-m-00010",
+      "bytes": 84279276,
+      "kind": "curated",
+      "sha256": "a939195df893a697d3deaa20eaa8a67768d2ff0855da5cb85398c44d317d95f6",
+      "staged_target": null
+    },
+    {
+      "source": "/air_quality/curated/measurements/year=2023/parameter_code=44201/part-m-00011",
+      "target": "air_quality/curated/measurements/year=2023/parameter_code=44201/part-m-00011",
+      "bytes": 84378875,
+      "kind": "curated",
+      "sha256": "f85c57a5f68f583c2db6c2b1b1b04799da5dc75e4fcecf2d5028a68c1699c49f",
+      "staged_target": null
+    },
+    {
+      "source": "/air_quality/curated/measurements/year=2023/parameter_code=44201/part-m-00012",
+      "target": "air_quality/curated/measurements/year=2023/parameter_code=44201/part-m-00012",
+      "bytes": 85109408,
+      "kind": "curated",
+      "sha256": "fc30b0341533c296d66138aacadae1194eb935630a021aea863a5ea65a3705ab",
+      "staged_target": null
+    },
+    {
+      "source": "/air_quality/curated/measurements/year=2023/parameter_code=44201/part-m-00013",
+      "target": "air_quality/curated/measurements/year=2023/parameter_code=44201/part-m-00013",
+      "bytes": 84211198,
+      "kind": "curated",
+      "sha256": "9d035f0b45e181e10e69de6437de0134c0f53ef620c50f08f9b5947754ed61d4",
+      "staged_target": null
+    },
+    {
+      "source": "/air_quality/curated/measurements/year=2023/parameter_code=44201/part-m-00014",
+      "target": "air_quality/curated/measurements/year=2023/parameter_code=44201/part-m-00014",
+      "bytes": 84354584,
+      "kind": "curated",
+      "sha256": "da2f073f386fbf95c9ec142cf2ef5f659321dd69b1b1a3af24f7753b70cb442c",
+      "staged_target": null
+    },
+    {
+      "source": "/air_quality/curated/measurements/year=2023/parameter_code=44201/part-m-00015",
+      "target": "air_quality/curated/measurements/year=2023/parameter_code=44201/part-m-00015",
+      "bytes": 84336002,
+      "kind": "curated",
+      "sha256": "11c18e0ff20f14c334dfd657d704a30414079cbf3087a42bdaef0a219782f472",
+      "staged_target": null
+    },
+    {
+      "source": "/air_quality/curated/measurements/year=2023/parameter_code=44201/part-m-00016",
+      "target": "air_quality/curated/measurements/year=2023/parameter_code=44201/part-m-00016",
+      "bytes": 71493326,
+      "kind": "curated",
+      "sha256": "d3706ddcc2abe968dc1f86621e93df3af23c35b75cc43b662eb81730f170bde3",
+      "staged_target": null
+    },
+    {
+      "source": "/air_quality/curated/measurements/year=2023/parameter_code=44201/part-m-00017",
+      "target": "air_quality/curated/measurements/year=2023/parameter_code=44201/part-m-00017",
+      "bytes": 71585827,
+      "kind": "curated",
+      "sha256": "3aa26eedbbed4ecbb1151734a465467ec382b11a01ab9d96fe853d446c60601b",
+      "staged_target": null
+    },
+    {
+      "source": "/air_quality/curated/measurements/year=2023/parameter_code=44201/part-m-00018",
+      "target": "air_quality/curated/measurements/year=2023/parameter_code=44201/part-m-00018",
+      "bytes": 71201819,
+      "kind": "curated",
+      "sha256": "9e283fdac9889b6d735b58b9f9666c124f56d9e3bfa0da0c9971eae1235be0af",
+      "staged_target": null
+    },
+    {
+      "source": "/air_quality/curated/measurements/year=2023/parameter_code=44201/part-m-00019",
+      "target": "air_quality/curated/measurements/year=2023/parameter_code=44201/part-m-00019",
+      "bytes": 70338532,
+      "kind": "curated",
+      "sha256": "3225178110f61a651499000127d3a81becd50970f8f1dd648f6ec65f48232c4e",
+      "staged_target": null
+    },
+    {
+      "source": "/air_quality/curated/measurements/year=2023/parameter_code=44201/part-m-00020",
+      "target": "air_quality/curated/measurements/year=2023/parameter_code=44201/part-m-00020",
+      "bytes": 23322187,
+      "kind": "curated",
+      "sha256": "bfa73cbbb9bf145f4e7b9e0527cf2dca378e2fcb474c7720b970cb95ab63b897",
+      "staged_target": null
+    },
+    {
+      "source": "/air_quality/curated/measurements/year=2023/parameter_code=81102/part-m-00000",
+      "target": "air_quality/curated/measurements/year=2023/parameter_code=81102/part-m-00000",
+      "bytes": 91737459,
+      "kind": "curated",
+      "sha256": "44fc1ebc6cb1d05f0a27c208fdf47cab67576376196b11b314a06bce26a6547e",
+      "staged_target": null
+    },
+    {
+      "source": "/air_quality/curated/measurements/year=2023/parameter_code=81102/part-m-00001",
+      "target": "air_quality/curated/measurements/year=2023/parameter_code=81102/part-m-00001",
+      "bytes": 91550116,
+      "kind": "curated",
+      "sha256": "f461d814a5f403d81de981eccdbbe0920501eec415afc61bdbc9c910d062851d",
+      "staged_target": null
+    },
+    {
+      "source": "/air_quality/curated/measurements/year=2023/parameter_code=81102/part-m-00002",
+      "target": "air_quality/curated/measurements/year=2023/parameter_code=81102/part-m-00002",
+      "bytes": 92608870,
+      "kind": "curated",
+      "sha256": "19d1129cdd87885fee5174f209b2f3ee44a74a97c5ca9254a53d2865ec4a9b68",
+      "staged_target": null
+    },
+    {
+      "source": "/air_quality/curated/measurements/year=2023/parameter_code=81102/part-m-00003",
+      "target": "air_quality/curated/measurements/year=2023/parameter_code=81102/part-m-00003",
+      "bytes": 91863895,
+      "kind": "curated",
+      "sha256": "2937e4b678d48e51a8c49426c090d4633747f1054c0f10947e9765f0bc503b44",
+      "staged_target": null
+    },
+    {
+      "source": "/air_quality/curated/measurements/year=2023/parameter_code=81102/part-m-00004",
+      "target": "air_quality/curated/measurements/year=2023/parameter_code=81102/part-m-00004",
+      "bytes": 92246099,
+      "kind": "curated",
+      "sha256": "f6c9d0f1ffd5f350d08310809c3bc7d8c1c3ff0a1e0108e945325f8a6afd9f91",
+      "staged_target": null
+    },
+    {
+      "source": "/air_quality/curated/measurements/year=2023/parameter_code=81102/part-m-00005",
+      "target": "air_quality/curated/measurements/year=2023/parameter_code=81102/part-m-00005",
+      "bytes": 92707883,
+      "kind": "curated",
+      "sha256": "9480cab4a74d5606b7da963a5c6bd9880c0d321c8a156d9de8893578300b2378",
+      "staged_target": null
+    },
+    {
+      "source": "/air_quality/curated/measurements/year=2023/parameter_code=81102/part-m-00006",
+      "target": "air_quality/curated/measurements/year=2023/parameter_code=81102/part-m-00006",
+      "bytes": 92542723,
+      "kind": "curated",
+      "sha256": "412a2ca2e8ed93519ce9eab12b309de5e28f2e818acd3b224379ffbf73a6e5ef",
+      "staged_target": null
+    },
+    {
+      "source": "/air_quality/curated/measurements/year=2023/parameter_code=81102/part-m-00007",
+      "target": "air_quality/curated/measurements/year=2023/parameter_code=81102/part-m-00007",
+      "bytes": 90857611,
+      "kind": "curated",
+      "sha256": "11bde64c2e7b37467812ff2d5f6d184d348f66766bb2fb4b7e863429d4c8dacb",
+      "staged_target": null
+    },
+    {
+      "source": "/air_quality/curated/measurements/year=2023/parameter_code=81102/part-m-00008",
+      "target": "air_quality/curated/measurements/year=2023/parameter_code=81102/part-m-00008",
+      "bytes": 86002401,
+      "kind": "curated",
+      "sha256": "42520b9d618948ca3ac06cc3290cdfcc1006d538dd7bdf4b10680f0c3fb2bad0",
+      "staged_target": null
+    },
+    {
+      "source": "/air_quality/curated/measurements/year=2023/parameter_code=88101/part-m-00000",
+      "target": "air_quality/curated/measurements/year=2023/parameter_code=88101/part-m-00000",
+      "bytes": 92686032,
+      "kind": "curated",
+      "sha256": "0589d43ebea1a444c34e33d9a03b34f64214dce8c13d77a1c7f30170be37e910",
+      "staged_target": null
+    },
+    {
+      "source": "/air_quality/curated/measurements/year=2023/parameter_code=88101/part-m-00001",
+      "target": "air_quality/curated/measurements/year=2023/parameter_code=88101/part-m-00001",
+      "bytes": 92731380,
+      "kind": "curated",
+      "sha256": "da64e0cbaf59bd22aca00654b86feec5df8baea517a71217a37878ba0a006d61",
+      "staged_target": null
+    },
+    {
+      "source": "/air_quality/curated/measurements/year=2023/parameter_code=88101/part-m-00002",
+      "target": "air_quality/curated/measurements/year=2023/parameter_code=88101/part-m-00002",
+      "bytes": 93039922,
+      "kind": "curated",
+      "sha256": "2376b8d036ea1fa38064eb82783d58c8bf146024f88c5ecb19fbdd4c7b11a2ad",
+      "staged_target": null
+    },
+    {
+      "source": "/air_quality/curated/measurements/year=2023/parameter_code=88101/part-m-00003",
+      "target": "air_quality/curated/measurements/year=2023/parameter_code=88101/part-m-00003",
+      "bytes": 92703030,
+      "kind": "curated",
+      "sha256": "72d794d817054fc72519785ddd70365db1f729e4bb4197af4472b83e337cf774",
+      "staged_target": null
+    },
+    {
+      "source": "/air_quality/curated/measurements/year=2023/parameter_code=88101/part-m-00004",
+      "target": "air_quality/curated/measurements/year=2023/parameter_code=88101/part-m-00004",
+      "bytes": 92068783,
+      "kind": "curated",
+      "sha256": "daafdd1afd1712adeed8bc6931a8a9478f7008e5edac3cfb8e490d7561da9259",
+      "staged_target": null
+    },
+    {
+      "source": "/air_quality/curated/measurements/year=2023/parameter_code=88101/part-m-00005",
+      "target": "air_quality/curated/measurements/year=2023/parameter_code=88101/part-m-00005",
+      "bytes": 92220725,
+      "kind": "curated",
+      "sha256": "9eef9ff67eb74eaac1ff97d1871bdbe9474df5c7f7e2c919ca8cb7f89e68c8b3",
+      "staged_target": null
+    },
+    {
+      "source": "/air_quality/curated/measurements/year=2023/parameter_code=88101/part-m-00006",
+      "target": "air_quality/curated/measurements/year=2023/parameter_code=88101/part-m-00006",
+      "bytes": 91856187,
+      "kind": "curated",
+      "sha256": "7504921b6dfd001584a62a6c341fe9f0030935faef8de390950334aac2382a38",
+      "staged_target": null
+    },
+    {
+      "source": "/air_quality/curated/measurements/year=2023/parameter_code=88101/part-m-00007",
+      "target": "air_quality/curated/measurements/year=2023/parameter_code=88101/part-m-00007",
+      "bytes": 92209140,
+      "kind": "curated",
+      "sha256": "b663cd76d9a42fb4a62a80e42384c4f87a6d92c8476b63e6162c7cad38e01085",
+      "staged_target": null
+    },
+    {
+      "source": "/air_quality/curated/measurements/year=2023/parameter_code=88101/part-m-00008",
+      "target": "air_quality/curated/measurements/year=2023/parameter_code=88101/part-m-00008",
+      "bytes": 93014887,
+      "kind": "curated",
+      "sha256": "b953ede319ba17cb97be45a7b5c24e7cd5b91c11b8b187679177391309c6eb2a",
+      "staged_target": null
+    },
+    {
+      "source": "/air_quality/curated/measurements/year=2023/parameter_code=88101/part-m-00009",
+      "target": "air_quality/curated/measurements/year=2023/parameter_code=88101/part-m-00009",
+      "bytes": 92049845,
+      "kind": "curated",
+      "sha256": "13ab095530bf1ba2fabb8c13fcfdb504503c72016f9494f03d8e553df42dba5b",
+      "staged_target": null
+    },
+    {
+      "source": "/air_quality/curated/measurements/year=2023/parameter_code=88101/part-m-00010",
+      "target": "air_quality/curated/measurements/year=2023/parameter_code=88101/part-m-00010",
+      "bytes": 92794850,
+      "kind": "curated",
+      "sha256": "acb4d37222f3b5ffae625560fae3c1f9644fffb06763ec4c025b841e8fb59165",
+      "staged_target": null
+    },
+    {
+      "source": "/air_quality/curated/measurements/year=2023/parameter_code=88101/part-m-00011",
+      "target": "air_quality/curated/measurements/year=2023/parameter_code=88101/part-m-00011",
+      "bytes": 93174729,
+      "kind": "curated",
+      "sha256": "0f986b01a9b9fd7e89b8e5f3aa24d6c5c4f84eef06a122c0f1ab3309434358d9",
+      "staged_target": null
+    },
+    {
+      "source": "/air_quality/curated/measurements/year=2023/parameter_code=88101/part-m-00012",
+      "target": "air_quality/curated/measurements/year=2023/parameter_code=88101/part-m-00012",
+      "bytes": 93422055,
+      "kind": "curated",
+      "sha256": "ed1da28a2b9b19e27f6a69adc45bbd163ff0f02aca76d0af3aa2014a987037bf",
+      "staged_target": null
+    },
+    {
+      "source": "/air_quality/curated/measurements/year=2023/parameter_code=88101/part-m-00013",
+      "target": "air_quality/curated/measurements/year=2023/parameter_code=88101/part-m-00013",
+      "bytes": 92420025,
+      "kind": "curated",
+      "sha256": "20edbdc23ecb8c73123fea9a502e689b0a814acc1370b2aa0a0363fa66053ebb",
+      "staged_target": null
+    },
+    {
+      "source": "/air_quality/curated/measurements/year=2023/parameter_code=88101/part-m-00014",
+      "target": "air_quality/curated/measurements/year=2023/parameter_code=88101/part-m-00014",
+      "bytes": 93106533,
+      "kind": "curated",
+      "sha256": "86d6fa34d7b4fd8785f70921d6022a172aac865ddcaa9a6e6e88c613f4880424",
+      "staged_target": null
+    },
+    {
+      "source": "/air_quality/curated/measurements/year=2023/parameter_code=88101/part-m-00015",
+      "target": "air_quality/curated/measurements/year=2023/parameter_code=88101/part-m-00015",
+      "bytes": 93481922,
+      "kind": "curated",
+      "sha256": "7b05ea41bacd602e1565070e8bf3dd626aab7fa4bc79331268791fb4928ca08e",
+      "staged_target": null
+    },
+    {
+      "source": "/air_quality/curated/measurements/year=2023/parameter_code=88101/part-m-00016",
+      "target": "air_quality/curated/measurements/year=2023/parameter_code=88101/part-m-00016",
+      "bytes": 93235405,
+      "kind": "curated",
+      "sha256": "9bfedf45634ad7515a39a725eedfc3910345e502cec1d42499b67d621036092c",
+      "staged_target": null
+    },
+    {
+      "source": "/air_quality/curated/measurements/year=2023/parameter_code=88101/part-m-00017",
+      "target": "air_quality/curated/measurements/year=2023/parameter_code=88101/part-m-00017",
+      "bytes": 92933652,
+      "kind": "curated",
+      "sha256": "64050d6bf74a3e43ec0eb6326c9d1b11119a62b1b5d1fbd874e1fd9074eba19b",
+      "staged_target": null
+    },
+    {
+      "source": "/air_quality/curated/measurements/year=2023/parameter_code=88101/part-m-00018",
+      "target": "air_quality/curated/measurements/year=2023/parameter_code=88101/part-m-00018",
+      "bytes": 92574934,
+      "kind": "curated",
+      "sha256": "dc9c7dc7fdec0601158321f8d68bf4eaccd5974ca484343690f280281c3315f7",
+      "staged_target": null
+    },
+    {
+      "source": "/air_quality/curated/measurements/year=2023/parameter_code=88101/part-m-00019",
+      "target": "air_quality/curated/measurements/year=2023/parameter_code=88101/part-m-00019",
+      "bytes": 85618098,
+      "kind": "curated",
+      "sha256": "91f84a6de8b162914622435df5a1f73046c3ef6c2dc893aa20018cf34162d68e",
+      "staged_target": null
+    },
+    {
+      "source": "/air_quality/curated/measurements/year=2023/parameter_code=88101/part-m-00020",
+      "target": "air_quality/curated/measurements/year=2023/parameter_code=88101/part-m-00020",
+      "bytes": 85051678,
+      "kind": "curated",
+      "sha256": "670b97ac49f6e4997ed46fffdb5ed48dd72f9016cc9fcca2b458bcab2b3e54b9",
+      "staged_target": null
+    },
+    {
+      "source": "/air_quality/curated/measurements/year=2023/parameter_code=88101/part-m-00021",
+      "target": "air_quality/curated/measurements/year=2023/parameter_code=88101/part-m-00021",
+      "bytes": 85134518,
+      "kind": "curated",
+      "sha256": "6da3905d993374100327446bcc01423143aec83ed798867558f88339ef1b7e73",
+      "staged_target": null
+    },
+    {
+      "source": "/air_quality/curated/measurements/year=2023/parameter_code=88101/part-m-00022",
+      "target": "air_quality/curated/measurements/year=2023/parameter_code=88101/part-m-00022",
+      "bytes": 84608597,
+      "kind": "curated",
+      "sha256": "d3ad3e8653f3a34c338687366e67036a682cce4cf5eff39f7c13de9dad3ea85f",
+      "staged_target": null
+    },
+    {
+      "source": "/air_quality/curated/measurements/year=2023/parameter_code=88101/part-m-00023",
+      "target": "air_quality/curated/measurements/year=2023/parameter_code=88101/part-m-00023",
+      "bytes": 83574009,
+      "kind": "curated",
+      "sha256": "ec87b3345fba34bde65241538d57774e6c478c4db6f2538ae546349697f53b10",
+      "staged_target": null
+    },
+    {
+      "source": "/air_quality/curated/measurements/year=2023/parameter_code=88101/part-m-00024",
+      "target": "air_quality/curated/measurements/year=2023/parameter_code=88101/part-m-00024",
+      "bytes": 41468266,
+      "kind": "curated",
+      "sha256": "1d2829c6e5078ece2eb064c4e4b9b1ac0187de8fa510e9da603b96fdf070892b",
+      "staged_target": null
+    },
+    {
+      "source": "/air_quality/curated/measurements/year=2024/parameter_code=42101/part-m-00000",
+      "target": "air_quality/curated/measurements/year=2024/parameter_code=42101/part-m-00000",
+      "bytes": 88895207,
+      "kind": "curated",
+      "sha256": "6dc27a81c170a788c5e7757ff9003831a5f2cdecd8f4365ccf17b815ce1192d3",
+      "staged_target": null
+    },
+    {
+      "source": "/air_quality/curated/measurements/year=2024/parameter_code=42101/part-m-00001",
+      "target": "air_quality/curated/measurements/year=2024/parameter_code=42101/part-m-00001",
+      "bytes": 88999239,
+      "kind": "curated",
+      "sha256": "18273802bb6b2da2cff5ae934a2346ccb22c6358e60312a4918ad5e17e201d3f",
+      "staged_target": null
+    },
+    {
+      "source": "/air_quality/curated/measurements/year=2024/parameter_code=42101/part-m-00002",
+      "target": "air_quality/curated/measurements/year=2024/parameter_code=42101/part-m-00002",
+      "bytes": 89588966,
+      "kind": "curated",
+      "sha256": "b5e44ffa91a3f4636b6a5143f4ce6966d9eda10fc7aafc986144855d0aa3f6f2",
+      "staged_target": null
+    },
+    {
+      "source": "/air_quality/curated/measurements/year=2024/parameter_code=42101/part-m-00003",
+      "target": "air_quality/curated/measurements/year=2024/parameter_code=42101/part-m-00003",
+      "bytes": 76364993,
+      "kind": "curated",
+      "sha256": "d2d22f3d1f257c3a6199461749e40f0af55dc4df7b0930af55c45882d7cee7fd",
+      "staged_target": null
+    },
+    {
+      "source": "/air_quality/curated/measurements/year=2024/parameter_code=42101/part-m-00004",
+      "target": "air_quality/curated/measurements/year=2024/parameter_code=42101/part-m-00004",
+      "bytes": 21844965,
+      "kind": "curated",
+      "sha256": "4029c290eec700bb9eedddad27aa86e5a4b36ad0704231fb690b22adb6912059",
+      "staged_target": null
+    },
+    {
+      "source": "/air_quality/curated/measurements/year=2024/parameter_code=42401/part-m-00000",
+      "target": "air_quality/curated/measurements/year=2024/parameter_code=42401/part-m-00000",
+      "bytes": 87427922,
+      "kind": "curated",
+      "sha256": "b9ac92abe8f4281bdd5c4f89563f6aeba8a555400cce9ca27f2ea304627404c7",
+      "staged_target": null
+    },
+    {
+      "source": "/air_quality/curated/measurements/year=2024/parameter_code=42401/part-m-00001",
+      "target": "air_quality/curated/measurements/year=2024/parameter_code=42401/part-m-00001",
+      "bytes": 86238795,
+      "kind": "curated",
+      "sha256": "a0ccd04972b3cd05fce955fd0c5122030ee9b2c65b8ba1118392dcb13698c179",
+      "staged_target": null
+    },
+    {
+      "source": "/air_quality/curated/measurements/year=2024/parameter_code=42401/part-m-00002",
+      "target": "air_quality/curated/measurements/year=2024/parameter_code=42401/part-m-00002",
+      "bytes": 86998669,
+      "kind": "curated",
+      "sha256": "ee42a7482963263da0da3f494a5b20888841e31f328088441cd46173b3f7fa45",
+      "staged_target": null
+    },
+    {
+      "source": "/air_quality/curated/measurements/year=2024/parameter_code=42401/part-m-00003",
+      "target": "air_quality/curated/measurements/year=2024/parameter_code=42401/part-m-00003",
+      "bytes": 86752462,
+      "kind": "curated",
+      "sha256": "fb6615199ae30c67d32f94e2b0c2dcd30eff46eda78246aa8e3ef3498022b483",
+      "staged_target": null
+    },
+    {
+      "source": "/air_quality/curated/measurements/year=2024/parameter_code=42401/part-m-00004",
+      "target": "air_quality/curated/measurements/year=2024/parameter_code=42401/part-m-00004",
+      "bytes": 86789654,
+      "kind": "curated",
+      "sha256": "b7fe64d7081fea301ffc9092cfa33d2091e31ffa41692e2fa83bb2ad0e7eb3bc",
+      "staged_target": null
+    },
+    {
+      "source": "/air_quality/curated/measurements/year=2024/parameter_code=42401/part-m-00005",
+      "target": "air_quality/curated/measurements/year=2024/parameter_code=42401/part-m-00005",
+      "bytes": 80328151,
+      "kind": "curated",
+      "sha256": "6efeffaaebccc7b484f05ee783ebffb84e82cd40e2a153e4fa1124f1ac5da64a",
+      "staged_target": null
+    },
+    {
+      "source": "/air_quality/curated/measurements/year=2024/parameter_code=42401/part-m-00006",
+      "target": "air_quality/curated/measurements/year=2024/parameter_code=42401/part-m-00006",
+      "bytes": 70059287,
+      "kind": "curated",
+      "sha256": "c925b4feb1f72c6d3f0211145b9b30275b7900eb0d0775f1ada00b6886741e3a",
+      "staged_target": null
+    },
+    {
+      "source": "/air_quality/curated/measurements/year=2024/parameter_code=42401/part-m-00007",
+      "target": "air_quality/curated/measurements/year=2024/parameter_code=42401/part-m-00007",
+      "bytes": 22879239,
+      "kind": "curated",
+      "sha256": "97dce3585ae7de0424cfcff9a2c8938252ec9779188ea1c05afa023c1782b2ad",
+      "staged_target": null
+    },
+    {
+      "source": "/air_quality/curated/measurements/year=2024/parameter_code=42602/part-m-00000",
+      "target": "air_quality/curated/measurements/year=2024/parameter_code=42602/part-m-00000",
+      "bytes": 90367826,
+      "kind": "curated",
+      "sha256": "dd5baefc42820eb9de2b9e450241e0587d273b1c138597c8c5d016f768b061dc",
+      "staged_target": null
+    },
+    {
+      "source": "/air_quality/curated/measurements/year=2024/parameter_code=42602/part-m-00001",
+      "target": "air_quality/curated/measurements/year=2024/parameter_code=42602/part-m-00001",
+      "bytes": 88669493,
+      "kind": "curated",
+      "sha256": "3337d2bb1a8ae5c8475c9ee396f921869935f34020fc24e214ca6bb6d16437e8",
+      "staged_target": null
+    },
+    {
+      "source": "/air_quality/curated/measurements/year=2024/parameter_code=42602/part-m-00002",
+      "target": "air_quality/curated/measurements/year=2024/parameter_code=42602/part-m-00002",
+      "bytes": 90083497,
+      "kind": "curated",
+      "sha256": "988e3b7beb080334842e302b820d74a0242315a1f300237aae81af97afe005ec",
+      "staged_target": null
+    },
+    {
+      "source": "/air_quality/curated/measurements/year=2024/parameter_code=42602/part-m-00003",
+      "target": "air_quality/curated/measurements/year=2024/parameter_code=42602/part-m-00003",
+      "bytes": 89664400,
+      "kind": "curated",
+      "sha256": "69309bbd2ef3675fb540a4ad76e11f05bafd7f3b425eac8d34670770cdcfd21a",
+      "staged_target": null
+    },
+    {
+      "source": "/air_quality/curated/measurements/year=2024/parameter_code=42602/part-m-00004",
+      "target": "air_quality/curated/measurements/year=2024/parameter_code=42602/part-m-00004",
+      "bytes": 89286125,
+      "kind": "curated",
+      "sha256": "e48973b02a2814d137d6f2b168521c97f2f1393f095f43fe5a86ecc24488f21e",
+      "staged_target": null
+    },
+    {
+      "source": "/air_quality/curated/measurements/year=2024/parameter_code=42602/part-m-00005",
+      "target": "air_quality/curated/measurements/year=2024/parameter_code=42602/part-m-00005",
+      "bytes": 90964326,
+      "kind": "curated",
+      "sha256": "039e936ef078f3a739729391f2fe19a9c47010af5d84e98c120e12cf7579fcae",
+      "staged_target": null
+    },
+    {
+      "source": "/air_quality/curated/measurements/year=2024/parameter_code=42602/part-m-00006",
+      "target": "air_quality/curated/measurements/year=2024/parameter_code=42602/part-m-00006",
+      "bytes": 87595223,
+      "kind": "curated",
+      "sha256": "1a08c6dd191ff602b793db60c7c52cda12acb35af41295011dfc9bea6eeebe61",
+      "staged_target": null
+    },
+    {
+      "source": "/air_quality/curated/measurements/year=2024/parameter_code=42602/part-m-00007",
+      "target": "air_quality/curated/measurements/year=2024/parameter_code=42602/part-m-00007",
+      "bytes": 68434197,
+      "kind": "curated",
+      "sha256": "08d50e539240b10c5830a8ae18b70a9887f085ee9a3554267e250bd5919d9e00",
+      "staged_target": null
+    },
+    {
+      "source": "/air_quality/curated/measurements/year=2024/parameter_code=42602/part-m-00008",
+      "target": "air_quality/curated/measurements/year=2024/parameter_code=42602/part-m-00008",
+      "bytes": 65882323,
+      "kind": "curated",
+      "sha256": "bfbab3c595ad619f457c5232ad0600d8306b0f4f510dd35f12c03646048eccd0",
+      "staged_target": null
+    },
+    {
+      "source": "/air_quality/curated/measurements/year=2024/parameter_code=44201/part-m-00000",
+      "target": "air_quality/curated/measurements/year=2024/parameter_code=44201/part-m-00000",
+      "bytes": 84479090,
+      "kind": "curated",
+      "sha256": "0787337e6f1a1cb9b49547e003876a9e98397ba01026365525d91b8a6867fb6b",
+      "staged_target": null
+    },
+    {
+      "source": "/air_quality/curated/measurements/year=2024/parameter_code=44201/part-m-00001",
+      "target": "air_quality/curated/measurements/year=2024/parameter_code=44201/part-m-00001",
+      "bytes": 85837426,
+      "kind": "curated",
+      "sha256": "433e5233696ca08c261e14d2eaa81cf67c966a4deca7a4d76faf0638e1b0707a",
+      "staged_target": null
+    },
+    {
+      "source": "/air_quality/curated/measurements/year=2024/parameter_code=44201/part-m-00002",
+      "target": "air_quality/curated/measurements/year=2024/parameter_code=44201/part-m-00002",
+      "bytes": 85692129,
+      "kind": "curated",
+      "sha256": "fac1b82df2ebc2cbff6c81f37bcc343ce202bae351636bfe7ea95225ae9e5faa",
+      "staged_target": null
+    },
+    {
+      "source": "/air_quality/curated/measurements/year=2024/parameter_code=44201/part-m-00003",
+      "target": "air_quality/curated/measurements/year=2024/parameter_code=44201/part-m-00003",
+      "bytes": 85334381,
+      "kind": "curated",
+      "sha256": "6e03bef24fe7492d551bc4c2157f3b844dbc9aca5d7c029eee6ccb092245d055",
+      "staged_target": null
+    },
+    {
+      "source": "/air_quality/curated/measurements/year=2024/parameter_code=44201/part-m-00004",
+      "target": "air_quality/curated/measurements/year=2024/parameter_code=44201/part-m-00004",
+      "bytes": 83370300,
+      "kind": "curated",
+      "sha256": "7037ff95c6c7a9363db09097988b2d29322ea416f3131b4dce92eaf53018e7c1",
+      "staged_target": null
+    },
+    {
+      "source": "/air_quality/curated/measurements/year=2024/parameter_code=44201/part-m-00005",
+      "target": "air_quality/curated/measurements/year=2024/parameter_code=44201/part-m-00005",
+      "bytes": 84118537,
+      "kind": "curated",
+      "sha256": "c5ece660f4bf166521f7fc153114aca1b36abdbb41636f848dcc6157bbc113b5",
+      "staged_target": null
+    },
+    {
+      "source": "/air_quality/curated/measurements/year=2024/parameter_code=44201/part-m-00006",
+      "target": "air_quality/curated/measurements/year=2024/parameter_code=44201/part-m-00006",
+      "bytes": 84915362,
+      "kind": "curated",
+      "sha256": "e386f353d79063d694b4dcf65304e33b8b02e4a9dcc917932423af0001af71c4",
+      "staged_target": null
+    },
+    {
+      "source": "/air_quality/curated/measurements/year=2024/parameter_code=44201/part-m-00007",
+      "target": "air_quality/curated/measurements/year=2024/parameter_code=44201/part-m-00007",
+      "bytes": 85319052,
+      "kind": "curated",
+      "sha256": "a918d857abc6466104addcc6ba66c3e8165a568e6cda955c1900a5f9f238d04d",
+      "staged_target": null
+    },
+    {
+      "source": "/air_quality/curated/measurements/year=2024/parameter_code=44201/part-m-00008",
+      "target": "air_quality/curated/measurements/year=2024/parameter_code=44201/part-m-00008",
+      "bytes": 83862046,
+      "kind": "curated",
+      "sha256": "d3fd428d247d75b9b9b046e7837d07e791d1584401161bc83df83fb1214a5455",
+      "staged_target": null
+    },
+    {
+      "source": "/air_quality/curated/measurements/year=2024/parameter_code=44201/part-m-00009",
+      "target": "air_quality/curated/measurements/year=2024/parameter_code=44201/part-m-00009",
+      "bytes": 84640100,
+      "kind": "curated",
+      "sha256": "64a90603234b979ec7b19afe3a7deeca76b9df995e0e8df4fc9c055fce272222",
+      "staged_target": null
+    },
+    {
+      "source": "/air_quality/curated/measurements/year=2024/parameter_code=44201/part-m-00010",
+      "target": "air_quality/curated/measurements/year=2024/parameter_code=44201/part-m-00010",
+      "bytes": 84210268,
+      "kind": "curated",
+      "sha256": "00bacbd1810b2c61d70b8b983088df9b60a399dd19b6914fbc58d6909d1cd365",
+      "staged_target": null
+    },
+    {
+      "source": "/air_quality/curated/measurements/year=2024/parameter_code=44201/part-m-00011",
+      "target": "air_quality/curated/measurements/year=2024/parameter_code=44201/part-m-00011",
+      "bytes": 85034388,
+      "kind": "curated",
+      "sha256": "14a6ddea6a4b0a32fa1edb8f57d8bcd595e6dc9ed98a3bc580311d315bbc60b1",
+      "staged_target": null
+    },
+    {
+      "source": "/air_quality/curated/measurements/year=2024/parameter_code=44201/part-m-00012",
+      "target": "air_quality/curated/measurements/year=2024/parameter_code=44201/part-m-00012",
+      "bytes": 85014595,
+      "kind": "curated",
+      "sha256": "c21d6040479227faf61dba99f4a0e02a3eabfaa7b788384fc068510f79ff0062",
+      "staged_target": null
+    },
+    {
+      "source": "/air_quality/curated/measurements/year=2024/parameter_code=44201/part-m-00013",
+      "target": "air_quality/curated/measurements/year=2024/parameter_code=44201/part-m-00013",
+      "bytes": 84389491,
+      "kind": "curated",
+      "sha256": "4f0a51966046621f66f415c020b5a7e205c134f84247a10c9381bf7d4bb78fc3",
+      "staged_target": null
+    },
+    {
+      "source": "/air_quality/curated/measurements/year=2024/parameter_code=44201/part-m-00014",
+      "target": "air_quality/curated/measurements/year=2024/parameter_code=44201/part-m-00014",
+      "bytes": 84402461,
+      "kind": "curated",
+      "sha256": "bb6445a47f8f886a3c3a4a3fbad33a6e9044f9775d9f39766c94aadca399bd50",
+      "staged_target": null
+    },
+    {
+      "source": "/air_quality/curated/measurements/year=2024/parameter_code=44201/part-m-00015",
+      "target": "air_quality/curated/measurements/year=2024/parameter_code=44201/part-m-00015",
+      "bytes": 80931750,
+      "kind": "curated",
+      "sha256": "8ed2269e30ac2ed7d5da72db10eea65f72705be3397cc9a266a113412bc0f801",
+      "staged_target": null
+    },
+    {
+      "source": "/air_quality/curated/measurements/year=2024/parameter_code=44201/part-m-00016",
+      "target": "air_quality/curated/measurements/year=2024/parameter_code=44201/part-m-00016",
+      "bytes": 71557857,
+      "kind": "curated",
+      "sha256": "da92748b0af490a7d1f2b75034f9d0d1c1759c1e5d2f3a5ac830359f7a1c0f57",
+      "staged_target": null
+    },
+    {
+      "source": "/air_quality/curated/measurements/year=2024/parameter_code=44201/part-m-00017",
+      "target": "air_quality/curated/measurements/year=2024/parameter_code=44201/part-m-00017",
+      "bytes": 71532813,
+      "kind": "curated",
+      "sha256": "c59516d170d419fe4c1ad7e07cdb8f1fa8f1e84add8e0253e0d1ae16a250abf5",
+      "staged_target": null
+    },
+    {
+      "source": "/air_quality/curated/measurements/year=2024/parameter_code=44201/part-m-00018",
+      "target": "air_quality/curated/measurements/year=2024/parameter_code=44201/part-m-00018",
+      "bytes": 70381248,
+      "kind": "curated",
+      "sha256": "7d211ab42d2a0f51e8bd25e60a4b370e1bb42b3f09226686f1fc7f97eba677ef",
+      "staged_target": null
+    },
+    {
+      "source": "/air_quality/curated/measurements/year=2024/parameter_code=44201/part-m-00019",
+      "target": "air_quality/curated/measurements/year=2024/parameter_code=44201/part-m-00019",
+      "bytes": 70629466,
+      "kind": "curated",
+      "sha256": "8a0de806598cac3bff7b27696b787a6836f4ea9d4a0bb33399bc798cc237b486",
+      "staged_target": null
+    },
+    {
+      "source": "/air_quality/curated/measurements/year=2024/parameter_code=44201/part-m-00020",
+      "target": "air_quality/curated/measurements/year=2024/parameter_code=44201/part-m-00020",
+      "bytes": 23406316,
+      "kind": "curated",
+      "sha256": "b88ad1a93b65a2877f4d2dc257ca757311b6eeca8b7a96e8e0f759e2475eb9e0",
+      "staged_target": null
+    },
+    {
+      "source": "/air_quality/curated/measurements/year=2024/parameter_code=81102/part-m-00000",
+      "target": "air_quality/curated/measurements/year=2024/parameter_code=81102/part-m-00000",
+      "bytes": 92070163,
+      "kind": "curated",
+      "sha256": "05322c04490a9c090eab528c3989eb14af14346cd62d61a15720dc5c48a014f4",
+      "staged_target": null
+    },
+    {
+      "source": "/air_quality/curated/measurements/year=2024/parameter_code=81102/part-m-00001",
+      "target": "air_quality/curated/measurements/year=2024/parameter_code=81102/part-m-00001",
+      "bytes": 91584611,
+      "kind": "curated",
+      "sha256": "f025c49adba2c4a9d92439a39fd490ce1b6808d1c697d0e72e596d0a88d74f01",
+      "staged_target": null
+    },
+    {
+      "source": "/air_quality/curated/measurements/year=2024/parameter_code=81102/part-m-00002",
+      "target": "air_quality/curated/measurements/year=2024/parameter_code=81102/part-m-00002",
+      "bytes": 93098097,
+      "kind": "curated",
+      "sha256": "9e434e2e9a97b3756ea291c593b3a428471efd72d949aa9bcfc34f492c6ec524",
+      "staged_target": null
+    },
+    {
+      "source": "/air_quality/curated/measurements/year=2024/parameter_code=81102/part-m-00003",
+      "target": "air_quality/curated/measurements/year=2024/parameter_code=81102/part-m-00003",
+      "bytes": 93913358,
+      "kind": "curated",
+      "sha256": "107513a1f53b2dc3eaf9c64a0d753aec9b3e14ad3d3dcf477bc359a478668767",
+      "staged_target": null
+    },
+    {
+      "source": "/air_quality/curated/measurements/year=2024/parameter_code=81102/part-m-00004",
+      "target": "air_quality/curated/measurements/year=2024/parameter_code=81102/part-m-00004",
+      "bytes": 93960522,
+      "kind": "curated",
+      "sha256": "86137e5e40b453b9f5c9b991076b15f9a31b400b6ac3491d81bd3ed98cc8da56",
+      "staged_target": null
+    },
+    {
+      "source": "/air_quality/curated/measurements/year=2024/parameter_code=81102/part-m-00005",
+      "target": "air_quality/curated/measurements/year=2024/parameter_code=81102/part-m-00005",
+      "bytes": 93783741,
+      "kind": "curated",
+      "sha256": "2c93625e98fb22cc73c6078be599c8f0560a95c46baf3c54d32e46e6d2f59ca6",
+      "staged_target": null
+    },
+    {
+      "source": "/air_quality/curated/measurements/year=2024/parameter_code=81102/part-m-00006",
+      "target": "air_quality/curated/measurements/year=2024/parameter_code=81102/part-m-00006",
+      "bytes": 94685792,
+      "kind": "curated",
+      "sha256": "49776941defc25a45e2fefb2f4e4f985f2854d3f9f062ea942b1a2f3d0cf75a1",
+      "staged_target": null
+    },
+    {
+      "source": "/air_quality/curated/measurements/year=2024/parameter_code=81102/part-m-00007",
+      "target": "air_quality/curated/measurements/year=2024/parameter_code=81102/part-m-00007",
+      "bytes": 93455684,
+      "kind": "curated",
+      "sha256": "fd60f575ae635b4b87aac4defe81698a2df66035675c177da0ac6f336fbeb419",
+      "staged_target": null
+    },
+    {
+      "source": "/air_quality/curated/measurements/year=2024/parameter_code=81102/part-m-00008",
+      "target": "air_quality/curated/measurements/year=2024/parameter_code=81102/part-m-00008",
+      "bytes": 86293872,
+      "kind": "curated",
+      "sha256": "6fc405244cdcd018181f417fb67c892391fa154efdf5bf5b351c475e161895c5",
+      "staged_target": null
+    },
+    {
+      "source": "/air_quality/curated/measurements/year=2024/parameter_code=81102/part-m-00009",
+      "target": "air_quality/curated/measurements/year=2024/parameter_code=81102/part-m-00009",
+      "bytes": 82233713,
+      "kind": "curated",
+      "sha256": "21a8b6ed014eb9d2e87fae6a6323fb7825b03b9d3dbaa30983bfe7d2ccb78f28",
+      "staged_target": null
+    },
+    {
+      "source": "/air_quality/curated/measurements/year=2024/parameter_code=81102/part-m-00010",
+      "target": "air_quality/curated/measurements/year=2024/parameter_code=81102/part-m-00010",
+      "bytes": 13404966,
+      "kind": "curated",
+      "sha256": "5f6b0b70322969fa25fc3afd7949b861e1f4e5fc64b5e7192b749150cb7a7172",
+      "staged_target": null
+    },
+    {
+      "source": "/air_quality/curated/measurements/year=2024/parameter_code=88101/part-m-00000",
+      "target": "air_quality/curated/measurements/year=2024/parameter_code=88101/part-m-00000",
+      "bytes": 93088347,
+      "kind": "curated",
+      "sha256": "3db70d6c90b102d41d7ca3ec0c4e5d0443c3110da62219c62e0f0b81a17783d8",
+      "staged_target": null
+    },
+    {
+      "source": "/air_quality/curated/measurements/year=2024/parameter_code=88101/part-m-00001",
+      "target": "air_quality/curated/measurements/year=2024/parameter_code=88101/part-m-00001",
+      "bytes": 92889361,
+      "kind": "curated",
+      "sha256": "d86d42c849bafe38189fc64c78972956369c78a8c154b2fbefa0e62daa2a3b7c",
+      "staged_target": null
+    },
+    {
+      "source": "/air_quality/curated/measurements/year=2024/parameter_code=88101/part-m-00002",
+      "target": "air_quality/curated/measurements/year=2024/parameter_code=88101/part-m-00002",
+      "bytes": 93405881,
+      "kind": "curated",
+      "sha256": "4132fe1c5564331243299f6ee5bbc2b780d127b92b9fe29aced21aeb2e1df696",
+      "staged_target": null
+    },
+    {
+      "source": "/air_quality/curated/measurements/year=2024/parameter_code=88101/part-m-00003",
+      "target": "air_quality/curated/measurements/year=2024/parameter_code=88101/part-m-00003",
+      "bytes": 94625457,
+      "kind": "curated",
+      "sha256": "0dbd96f0d23e5db1e3311f364c370200a4a837a84e3d786672ebe965426d2906",
+      "staged_target": null
+    },
+    {
+      "source": "/air_quality/curated/measurements/year=2024/parameter_code=88101/part-m-00004",
+      "target": "air_quality/curated/measurements/year=2024/parameter_code=88101/part-m-00004",
+      "bytes": 94021287,
+      "kind": "curated",
+      "sha256": "0f8a344a8d1da152663d3420b5dda6ead94158618ec412e84046ff3ecb244e3d",
+      "staged_target": null
+    },
+    {
+      "source": "/air_quality/curated/measurements/year=2024/parameter_code=88101/part-m-00005",
+      "target": "air_quality/curated/measurements/year=2024/parameter_code=88101/part-m-00005",
+      "bytes": 94031332,
+      "kind": "curated",
+      "sha256": "49c612de4123c2dd01f9d93fc9568c932527215910742374ec3f1f0da00fd2d2",
+      "staged_target": null
+    },
+    {
+      "source": "/air_quality/curated/measurements/year=2024/parameter_code=88101/part-m-00006",
+      "target": "air_quality/curated/measurements/year=2024/parameter_code=88101/part-m-00006",
+      "bytes": 94479967,
+      "kind": "curated",
+      "sha256": "056fced5d3ce74f3a29ae09a8ba2b678869e28103a9341b7d17ce8ade1f6c552",
+      "staged_target": null
+    },
+    {
+      "source": "/air_quality/curated/measurements/year=2024/parameter_code=88101/part-m-00007",
+      "target": "air_quality/curated/measurements/year=2024/parameter_code=88101/part-m-00007",
+      "bytes": 93996773,
+      "kind": "curated",
+      "sha256": "61a2b22b8947c409e224ccfc40da19c2ebaaff6cbe03a1275a659bb23b2f6e8d",
+      "staged_target": null
+    },
+    {
+      "source": "/air_quality/curated/measurements/year=2024/parameter_code=88101/part-m-00008",
+      "target": "air_quality/curated/measurements/year=2024/parameter_code=88101/part-m-00008",
+      "bytes": 94205415,
+      "kind": "curated",
+      "sha256": "8968a27b50a146407c9fec61ecd992ef7d9ac17fd9e8ddf3bed07d33f0cf7cf3",
+      "staged_target": null
+    },
+    {
+      "source": "/air_quality/curated/measurements/year=2024/parameter_code=88101/part-m-00009",
+      "target": "air_quality/curated/measurements/year=2024/parameter_code=88101/part-m-00009",
+      "bytes": 93372892,
+      "kind": "curated",
+      "sha256": "3affc8ad524ba3b4edeaedd0e98706c8598ec7a92d204ad0c86f5ad2dcf35bc9",
+      "staged_target": null
+    },
+    {
+      "source": "/air_quality/curated/measurements/year=2024/parameter_code=88101/part-m-00010",
+      "target": "air_quality/curated/measurements/year=2024/parameter_code=88101/part-m-00010",
+      "bytes": 94161123,
+      "kind": "curated",
+      "sha256": "709590cf40074dbf76365ccc3ed91e778af90737e5da9a19831afbc7942018a7",
+      "staged_target": null
+    },
+    {
+      "source": "/air_quality/curated/measurements/year=2024/parameter_code=88101/part-m-00011",
+      "target": "air_quality/curated/measurements/year=2024/parameter_code=88101/part-m-00011",
+      "bytes": 94534380,
+      "kind": "curated",
+      "sha256": "8e686a932d5c83efdccdf298ee877588ebd3959bc0337357a5ac96b2c5989edc",
+      "staged_target": null
+    },
+    {
+      "source": "/air_quality/curated/measurements/year=2024/parameter_code=88101/part-m-00012",
+      "target": "air_quality/curated/measurements/year=2024/parameter_code=88101/part-m-00012",
+      "bytes": 93881652,
+      "kind": "curated",
+      "sha256": "b9eea0788c65fb009e7e2037732399ccbedf7829b5d60835fa4d948c7946af17",
+      "staged_target": null
+    },
+    {
+      "source": "/air_quality/curated/measurements/year=2024/parameter_code=88101/part-m-00013",
+      "target": "air_quality/curated/measurements/year=2024/parameter_code=88101/part-m-00013",
+      "bytes": 95146354,
+      "kind": "curated",
+      "sha256": "20bc0e1fa526e451dc304fc75d2b4711265ef68c2fd618fbe9347361d1df8dc9",
+      "staged_target": null
+    },
+    {
+      "source": "/air_quality/curated/measurements/year=2024/parameter_code=88101/part-m-00014",
+      "target": "air_quality/curated/measurements/year=2024/parameter_code=88101/part-m-00014",
+      "bytes": 93879131,
+      "kind": "curated",
+      "sha256": "e454c69075f4f8f60c8b5eae84fb6fc47d412db5a69e42c075742df21ce84eeb",
+      "staged_target": null
+    },
+    {
+      "source": "/air_quality/curated/measurements/year=2024/parameter_code=88101/part-m-00015",
+      "target": "air_quality/curated/measurements/year=2024/parameter_code=88101/part-m-00015",
+      "bytes": 93316046,
+      "kind": "curated",
+      "sha256": "0f51506883ffa26cf00fde60ee4e6a07e89fcc55294a170b935d1a2c58f60052",
+      "staged_target": null
+    },
+    {
+      "source": "/air_quality/curated/measurements/year=2024/parameter_code=88101/part-m-00016",
+      "target": "air_quality/curated/measurements/year=2024/parameter_code=88101/part-m-00016",
+      "bytes": 93363327,
+      "kind": "curated",
+      "sha256": "f7bd2032c94f9aa3957c6d348a68b9db6bd7ac55649376ea034147cde6471cb5",
+      "staged_target": null
+    },
+    {
+      "source": "/air_quality/curated/measurements/year=2024/parameter_code=88101/part-m-00017",
+      "target": "air_quality/curated/measurements/year=2024/parameter_code=88101/part-m-00017",
+      "bytes": 92850619,
+      "kind": "curated",
+      "sha256": "93c2e6c1b3e09443ee4dc612e19f3fef1a99aedc758d68ebe367d62306558adb",
+      "staged_target": null
+    },
+    {
+      "source": "/air_quality/curated/measurements/year=2024/parameter_code=88101/part-m-00018",
+      "target": "air_quality/curated/measurements/year=2024/parameter_code=88101/part-m-00018",
+      "bytes": 84826024,
+      "kind": "curated",
+      "sha256": "5441659103f64bc607737ce0d7f7c2fe8a96882bc8dbe566c557682e015f9ebc",
+      "staged_target": null
+    },
+    {
+      "source": "/air_quality/curated/measurements/year=2024/parameter_code=88101/part-m-00019",
+      "target": "air_quality/curated/measurements/year=2024/parameter_code=88101/part-m-00019",
+      "bytes": 83038990,
+      "kind": "curated",
+      "sha256": "3437fb1d4939aeca14340a5a9091531b62467c71e6ea9ba8615b52c88ec43a12",
+      "staged_target": null
+    },
+    {
+      "source": "/air_quality/curated/measurements/year=2024/parameter_code=88101/part-m-00020",
+      "target": "air_quality/curated/measurements/year=2024/parameter_code=88101/part-m-00020",
+      "bytes": 82081297,
+      "kind": "curated",
+      "sha256": "8bb546d318eaa56f042472219fd136ba16e0c13d2fc8c7df94dc76db0ee05af0",
+      "staged_target": null
+    },
+    {
+      "source": "/air_quality/curated/measurements/year=2024/parameter_code=88101/part-m-00021",
+      "target": "air_quality/curated/measurements/year=2024/parameter_code=88101/part-m-00021",
+      "bytes": 80490296,
+      "kind": "curated",
+      "sha256": "f7f4e5500a73ab19abfbdd602a48f8ec9cd35d4e91a3948005c5088e46b595bc",
+      "staged_target": null
+    },
+    {
+      "source": "/air_quality/curated/measurements/year=2025/parameter_code=42101/part-m-00000",
+      "target": "air_quality/curated/measurements/year=2025/parameter_code=42101/part-m-00000",
+      "bytes": 88937141,
+      "kind": "curated",
+      "sha256": "b0c293c6001fc366a015b1ae7505f510948100ae47190b61764b170e449eacf3",
+      "staged_target": null
+    },
+    {
+      "source": "/air_quality/curated/measurements/year=2025/parameter_code=42101/part-m-00001",
+      "target": "air_quality/curated/measurements/year=2025/parameter_code=42101/part-m-00001",
+      "bytes": 88959208,
+      "kind": "curated",
+      "sha256": "70534829e94a84aab0b7861feef8bdbc6de086b7e14b8449ac7498fe97e25f30",
+      "staged_target": null
+    },
+    {
+      "source": "/air_quality/curated/measurements/year=2025/parameter_code=42101/part-m-00002",
+      "target": "air_quality/curated/measurements/year=2025/parameter_code=42101/part-m-00002",
+      "bytes": 89418621,
+      "kind": "curated",
+      "sha256": "e638463014ff3fb80080015580476f1499f2c59c6ec3758f2f088c9eef70a7be",
+      "staged_target": null
+    },
+    {
+      "source": "/air_quality/curated/measurements/year=2025/parameter_code=42101/part-m-00003",
+      "target": "air_quality/curated/measurements/year=2025/parameter_code=42101/part-m-00003",
+      "bytes": 67031288,
+      "kind": "curated",
+      "sha256": "c8ca86e87b2f0d2234a883cc8cacb2035cc80db2dd6ce1d3ac409ee53669967c",
+      "staged_target": null
+    },
+    {
+      "source": "/air_quality/curated/measurements/year=2025/parameter_code=42101/part-m-00004",
+      "target": "air_quality/curated/measurements/year=2025/parameter_code=42101/part-m-00004",
+      "bytes": 22424846,
+      "kind": "curated",
+      "sha256": "619ff5df1e66f1f527e00609fc24912f40b5b4db94bc6ac5b3d54e0b3869348e",
+      "staged_target": null
+    },
+    {
+      "source": "/air_quality/curated/measurements/year=2025/parameter_code=42401/part-m-00000",
+      "target": "air_quality/curated/measurements/year=2025/parameter_code=42401/part-m-00000",
+      "bytes": 87231609,
+      "kind": "curated",
+      "sha256": "2fd8ecb7836cecff2f01b0369348faa352563f481066775ddfec1bc7e7997ffe",
+      "staged_target": null
+    },
+    {
+      "source": "/air_quality/curated/measurements/year=2025/parameter_code=42401/part-m-00001",
+      "target": "air_quality/curated/measurements/year=2025/parameter_code=42401/part-m-00001",
+      "bytes": 86416062,
+      "kind": "curated",
+      "sha256": "9d487a4789e2b77e501e31b329f0b5d3115aca7c62bd4a01c52c98ea68ac8453",
+      "staged_target": null
+    },
+    {
+      "source": "/air_quality/curated/measurements/year=2025/parameter_code=42401/part-m-00002",
+      "target": "air_quality/curated/measurements/year=2025/parameter_code=42401/part-m-00002",
+      "bytes": 86892687,
+      "kind": "curated",
+      "sha256": "8af325ee65097f52beddffea08322a4e89af08bc422ae1506b87dc625552e826",
+      "staged_target": null
+    },
+    {
+      "source": "/air_quality/curated/measurements/year=2025/parameter_code=42401/part-m-00003",
+      "target": "air_quality/curated/measurements/year=2025/parameter_code=42401/part-m-00003",
+      "bytes": 86736457,
+      "kind": "curated",
+      "sha256": "e131bfcaa3ee23da21caac9ec4c3994eee11e118bc658a8e263410acd2ec1f1a",
+      "staged_target": null
+    },
+    {
+      "source": "/air_quality/curated/measurements/year=2025/parameter_code=42401/part-m-00004",
+      "target": "air_quality/curated/measurements/year=2025/parameter_code=42401/part-m-00004",
+      "bytes": 86559266,
+      "kind": "curated",
+      "sha256": "19326ec5c45ffe9992af3330a30358c44635350758c7e6fc761fa1f45da0ed40",
+      "staged_target": null
+    },
+    {
+      "source": "/air_quality/curated/measurements/year=2025/parameter_code=42401/part-m-00005",
+      "target": "air_quality/curated/measurements/year=2025/parameter_code=42401/part-m-00005",
+      "bytes": 70721869,
+      "kind": "curated",
+      "sha256": "0b2a3588f4802c282455804c21b9c9ba5953146f0657ce40995a90c132dc3d82",
+      "staged_target": null
+    },
+    {
+      "source": "/air_quality/curated/measurements/year=2025/parameter_code=42401/part-m-00006",
+      "target": "air_quality/curated/measurements/year=2025/parameter_code=42401/part-m-00006",
+      "bytes": 69983383,
+      "kind": "curated",
+      "sha256": "d6616f98d9c8fd10f214819a758299b404db514bf2f35ee38ed97f514849a5d1",
+      "staged_target": null
+    },
+    {
+      "source": "/air_quality/curated/measurements/year=2025/parameter_code=42602/part-m-00000",
+      "target": "air_quality/curated/measurements/year=2025/parameter_code=42602/part-m-00000",
+      "bytes": 88869580,
+      "kind": "curated",
+      "sha256": "fb52aca442d2d0fdb7692b86de3bea338463b946a26b71f8308fbaecb5ae299d",
+      "staged_target": null
+    },
+    {
+      "source": "/air_quality/curated/measurements/year=2025/parameter_code=42602/part-m-00001",
+      "target": "air_quality/curated/measurements/year=2025/parameter_code=42602/part-m-00001",
+      "bytes": 90595873,
+      "kind": "curated",
+      "sha256": "4a8f40320ebf309212ea9c0b830532c73bfcf5785aaa19b5027baa70d4bd5de4",
+      "staged_target": null
+    },
+    {
+      "source": "/air_quality/curated/measurements/year=2025/parameter_code=42602/part-m-00002",
+      "target": "air_quality/curated/measurements/year=2025/parameter_code=42602/part-m-00002",
+      "bytes": 89713644,
+      "kind": "curated",
+      "sha256": "23149566689b36a5cb4ec5d9bcd9463c5f4b32660ddc2f7314e6b2f325e18d6c",
+      "staged_target": null
+    },
+    {
+      "source": "/air_quality/curated/measurements/year=2025/parameter_code=42602/part-m-00003",
+      "target": "air_quality/curated/measurements/year=2025/parameter_code=42602/part-m-00003",
+      "bytes": 89575193,
+      "kind": "curated",
+      "sha256": "9295d2e8b7a96d4ebcb3c014496b7f2dc0e035c194c498eabff57c08adf5afd5",
+      "staged_target": null
+    },
+    {
+      "source": "/air_quality/curated/measurements/year=2025/parameter_code=42602/part-m-00004",
+      "target": "air_quality/curated/measurements/year=2025/parameter_code=42602/part-m-00004",
+      "bytes": 90339907,
+      "kind": "curated",
+      "sha256": "7d1b08d5b0b55e3e73753e6cb823ce33e4f2f3c0bc962b4afb8bf86942f2d12e",
+      "staged_target": null
+    },
+    {
+      "source": "/air_quality/curated/measurements/year=2025/parameter_code=42602/part-m-00005",
+      "target": "air_quality/curated/measurements/year=2025/parameter_code=42602/part-m-00005",
+      "bytes": 87757833,
+      "kind": "curated",
+      "sha256": "bdf76a254d11819ed8452d32f9270316f94797e8b51db30e5c4920efbf4fce01",
+      "staged_target": null
+    },
+    {
+      "source": "/air_quality/curated/measurements/year=2025/parameter_code=42602/part-m-00006",
+      "target": "air_quality/curated/measurements/year=2025/parameter_code=42602/part-m-00006",
+      "bytes": 89567866,
+      "kind": "curated",
+      "sha256": "a5eb438d4e76c3a7b1b82931c15e89ff7a3e8607a31128f19d397448a6f0a47b",
+      "staged_target": null
+    },
+    {
+      "source": "/air_quality/curated/measurements/year=2025/parameter_code=42602/part-m-00007",
+      "target": "air_quality/curated/measurements/year=2025/parameter_code=42602/part-m-00007",
+      "bytes": 81316704,
+      "kind": "curated",
+      "sha256": "4d7302b4973b80b13cafc21e84aa925ecafd9b3ea8507b4930e54222485326c1",
+      "staged_target": null
+    },
+    {
+      "source": "/air_quality/curated/measurements/year=2025/parameter_code=42602/part-m-00008",
+      "target": "air_quality/curated/measurements/year=2025/parameter_code=42602/part-m-00008",
+      "bytes": 44584363,
+      "kind": "curated",
+      "sha256": "b5992a3e95cbd248c8b6699a46075794d8d36e9db44073975988c42d3b450615",
+      "staged_target": null
+    },
+    {
+      "source": "/air_quality/curated/measurements/year=2025/parameter_code=44201/part-m-00000",
+      "target": "air_quality/curated/measurements/year=2025/parameter_code=44201/part-m-00000",
+      "bytes": 84719871,
+      "kind": "curated",
+      "sha256": "aa68b965a35887085a00fd5f2744e34f2edab4f54ac26883d8d079d5ae62c91f",
+      "staged_target": null
+    },
+    {
+      "source": "/air_quality/curated/measurements/year=2025/parameter_code=44201/part-m-00001",
+      "target": "air_quality/curated/measurements/year=2025/parameter_code=44201/part-m-00001",
+      "bytes": 86136101,
+      "kind": "curated",
+      "sha256": "52bfbca814784cc8a84736c6f32da4cb2e5e39080ecd0e7dc51f4ca7f4e98027",
+      "staged_target": null
+    },
+    {
+      "source": "/air_quality/curated/measurements/year=2025/parameter_code=44201/part-m-00002",
+      "target": "air_quality/curated/measurements/year=2025/parameter_code=44201/part-m-00002",
+      "bytes": 86004578,
+      "kind": "curated",
+      "sha256": "93d4f75fdc675e7ba6ab071e2a379bce333dba710579014483e7643dc5df4d86",
+      "staged_target": null
+    },
+    {
+      "source": "/air_quality/curated/measurements/year=2025/parameter_code=44201/part-m-00003",
+      "target": "air_quality/curated/measurements/year=2025/parameter_code=44201/part-m-00003",
+      "bytes": 85800598,
+      "kind": "curated",
+      "sha256": "8a1cbc1c51de8bf8373df0d3a89cebdca703fc500156f271ca777cef1ef342a9",
+      "staged_target": null
+    },
+    {
+      "source": "/air_quality/curated/measurements/year=2025/parameter_code=44201/part-m-00004",
+      "target": "air_quality/curated/measurements/year=2025/parameter_code=44201/part-m-00004",
+      "bytes": 83714887,
+      "kind": "curated",
+      "sha256": "4c8f1496ebe6355b3d662a093d11258133c43a026cfcb3ab1c975e77e0dc32f2",
+      "staged_target": null
+    },
+    {
+      "source": "/air_quality/curated/measurements/year=2025/parameter_code=44201/part-m-00005",
+      "target": "air_quality/curated/measurements/year=2025/parameter_code=44201/part-m-00005",
+      "bytes": 84034544,
+      "kind": "curated",
+      "sha256": "ab4d5158287a3f08f2f4895aab12de8913a0f47948dd0b03d9a3e51e648ec201",
+      "staged_target": null
+    },
+    {
+      "source": "/air_quality/curated/measurements/year=2025/parameter_code=44201/part-m-00006",
+      "target": "air_quality/curated/measurements/year=2025/parameter_code=44201/part-m-00006",
+      "bytes": 85164532,
+      "kind": "curated",
+      "sha256": "a42d384c3169bbdd6435e43208f665bf62745bf3db076d1283d0eba7ae7b183f",
+      "staged_target": null
+    },
+    {
+      "source": "/air_quality/curated/measurements/year=2025/parameter_code=44201/part-m-00007",
+      "target": "air_quality/curated/measurements/year=2025/parameter_code=44201/part-m-00007",
+      "bytes": 85392819,
+      "kind": "curated",
+      "sha256": "506df6fcfe43947d96cfcfcf57a01ba242637c2abe1f4d65eb9f32c63bc6eb8a",
+      "staged_target": null
+    },
+    {
+      "source": "/air_quality/curated/measurements/year=2025/parameter_code=44201/part-m-00008",
+      "target": "air_quality/curated/measurements/year=2025/parameter_code=44201/part-m-00008",
+      "bytes": 84079421,
+      "kind": "curated",
+      "sha256": "f5be042d9a9a2e3bbe0db229a4fefb47fcfeb285bf03bc21b1f57010a575a778",
+      "staged_target": null
+    },
+    {
+      "source": "/air_quality/curated/measurements/year=2025/parameter_code=44201/part-m-00009",
+      "target": "air_quality/curated/measurements/year=2025/parameter_code=44201/part-m-00009",
+      "bytes": 84759883,
+      "kind": "curated",
+      "sha256": "0b45ea62f1f5ade728905be9787879a758afb3e07f8e4d75e50a3cfd4808fa4d",
+      "staged_target": null
+    },
+    {
+      "source": "/air_quality/curated/measurements/year=2025/parameter_code=44201/part-m-00010",
+      "target": "air_quality/curated/measurements/year=2025/parameter_code=44201/part-m-00010",
+      "bytes": 84200016,
+      "kind": "curated",
+      "sha256": "c02402c5fcfd634bc081a606b9a52fc88f42838885ca6ce6cc9f535eeb385ec7",
+      "staged_target": null
+    },
+    {
+      "source": "/air_quality/curated/measurements/year=2025/parameter_code=44201/part-m-00011",
+      "target": "air_quality/curated/measurements/year=2025/parameter_code=44201/part-m-00011",
+      "bytes": 85373228,
+      "kind": "curated",
+      "sha256": "13332c18c52740684d3b16200f5e2422384a245f465b8dab217189eb8647e1d3",
+      "staged_target": null
+    },
+    {
+      "source": "/air_quality/curated/measurements/year=2025/parameter_code=44201/part-m-00012",
+      "target": "air_quality/curated/measurements/year=2025/parameter_code=44201/part-m-00012",
+      "bytes": 85004882,
+      "kind": "curated",
+      "sha256": "90f1d4cc83538b85c31b9865615da33b10d8e207046feed397e8521fc72360d9",
+      "staged_target": null
+    },
+    {
+      "source": "/air_quality/curated/measurements/year=2025/parameter_code=44201/part-m-00013",
+      "target": "air_quality/curated/measurements/year=2025/parameter_code=44201/part-m-00013",
+      "bytes": 84666881,
+      "kind": "curated",
+      "sha256": "11fb47ea8f2cacc25af13e7056e184c5e59254b2f7ebdf0222a6a0ca6936b949",
+      "staged_target": null
+    },
+    {
+      "source": "/air_quality/curated/measurements/year=2025/parameter_code=44201/part-m-00014",
+      "target": "air_quality/curated/measurements/year=2025/parameter_code=44201/part-m-00014",
+      "bytes": 84617599,
+      "kind": "curated",
+      "sha256": "2384c0198accbd285225fd7cea15121a66b292e8e8fb945cbe1cbae22bb7dcd5",
+      "staged_target": null
+    },
+    {
+      "source": "/air_quality/curated/measurements/year=2025/parameter_code=44201/part-m-00015",
+      "target": "air_quality/curated/measurements/year=2025/parameter_code=44201/part-m-00015",
+      "bytes": 71673123,
+      "kind": "curated",
+      "sha256": "d7eda723d7116762efcd5505811510dfa257105247772d5c8f43067f6e0f2151",
+      "staged_target": null
+    },
+    {
+      "source": "/air_quality/curated/measurements/year=2025/parameter_code=44201/part-m-00016",
+      "target": "air_quality/curated/measurements/year=2025/parameter_code=44201/part-m-00016",
+      "bytes": 71564136,
+      "kind": "curated",
+      "sha256": "c6c582b0cbb0191d5dfbc70763263f31cc8154a209ba3f23c8a97be1c3c723bd",
+      "staged_target": null
+    },
+    {
+      "source": "/air_quality/curated/measurements/year=2025/parameter_code=44201/part-m-00017",
+      "target": "air_quality/curated/measurements/year=2025/parameter_code=44201/part-m-00017",
+      "bytes": 70861212,
+      "kind": "curated",
+      "sha256": "6a764398b3ff4dabe14dd49cfcaef4b70420af0fe601cfa5c414bf6081632b1e",
+      "staged_target": null
+    },
+    {
+      "source": "/air_quality/curated/measurements/year=2025/parameter_code=44201/part-m-00018",
+      "target": "air_quality/curated/measurements/year=2025/parameter_code=44201/part-m-00018",
+      "bytes": 69857249,
+      "kind": "curated",
+      "sha256": "921849d7995f30a9c5e6acf5ac1a9efdfab347974f921df865dfa4d27a5314ba",
+      "staged_target": null
+    },
+    {
+      "source": "/air_quality/curated/measurements/year=2025/parameter_code=44201/part-m-00019",
+      "target": "air_quality/curated/measurements/year=2025/parameter_code=44201/part-m-00019",
+      "bytes": 70143810,
+      "kind": "curated",
+      "sha256": "7129e2f9fa2cde6d661d5d8f6b54a4f53e12a50170648b81f8c66ec749a10ec8",
+      "staged_target": null
+    },
+    {
+      "source": "/air_quality/curated/measurements/year=2025/parameter_code=44201/part-m-00020",
+      "target": "air_quality/curated/measurements/year=2025/parameter_code=44201/part-m-00020",
+      "bytes": 16164804,
+      "kind": "curated",
+      "sha256": "1b759c6b8ae65db0b503bc543daa53da8e673ca897c5911c79f3ad7d49df238d",
+      "staged_target": null
+    },
+    {
+      "source": "/air_quality/curated/measurements/year=2025/parameter_code=81102/part-m-00000",
+      "target": "air_quality/curated/measurements/year=2025/parameter_code=81102/part-m-00000",
+      "bytes": 92330342,
+      "kind": "curated",
+      "sha256": "4daf11b7c8100479f5e71c371061ae00c6f891b58507bcdd015ee49c30f2f95d",
+      "staged_target": null
+    },
+    {
+      "source": "/air_quality/curated/measurements/year=2025/parameter_code=81102/part-m-00001",
+      "target": "air_quality/curated/measurements/year=2025/parameter_code=81102/part-m-00001",
+      "bytes": 91705412,
+      "kind": "curated",
+      "sha256": "217b1f844980b3f1f521e3d8fc640ef26fdb179fc9237d6bce25d5b2da9ab750",
+      "staged_target": null
+    },
+    {
+      "source": "/air_quality/curated/measurements/year=2025/parameter_code=81102/part-m-00002",
+      "target": "air_quality/curated/measurements/year=2025/parameter_code=81102/part-m-00002",
+      "bytes": 92868194,
+      "kind": "curated",
+      "sha256": "3082f5ff32a192c3c293211123e00ce8e6a75fdfc6e658b657ae122b93ec7948",
+      "staged_target": null
+    },
+    {
+      "source": "/air_quality/curated/measurements/year=2025/parameter_code=81102/part-m-00003",
+      "target": "air_quality/curated/measurements/year=2025/parameter_code=81102/part-m-00003",
+      "bytes": 94108927,
+      "kind": "curated",
+      "sha256": "24a746a82314f4c1b78edfa6869c87d119341f4f24af33549b7f6937b8e3a264",
+      "staged_target": null
+    },
+    {
+      "source": "/air_quality/curated/measurements/year=2025/parameter_code=81102/part-m-00004",
+      "target": "air_quality/curated/measurements/year=2025/parameter_code=81102/part-m-00004",
+      "bytes": 94594100,
+      "kind": "curated",
+      "sha256": "7d10e807043eebaa0d15d01b719355a19d9272ec32c4e708f2a66cbcb51c9519",
+      "staged_target": null
+    },
+    {
+      "source": "/air_quality/curated/measurements/year=2025/parameter_code=81102/part-m-00005",
+      "target": "air_quality/curated/measurements/year=2025/parameter_code=81102/part-m-00005",
+      "bytes": 93867640,
+      "kind": "curated",
+      "sha256": "6c80d48a6c3f4688a8cf75fc24f1572467753a2af368d58ad6ec90a8e3cbcc1e",
+      "staged_target": null
+    },
+    {
+      "source": "/air_quality/curated/measurements/year=2025/parameter_code=81102/part-m-00006",
+      "target": "air_quality/curated/measurements/year=2025/parameter_code=81102/part-m-00006",
+      "bytes": 94436704,
+      "kind": "curated",
+      "sha256": "cdc9601ce6e16c9727533b49af5af7b5f6fa66c51ec12f5959f9d5d4cd0b941d",
+      "staged_target": null
+    },
+    {
+      "source": "/air_quality/curated/measurements/year=2025/parameter_code=81102/part-m-00007",
+      "target": "air_quality/curated/measurements/year=2025/parameter_code=81102/part-m-00007",
+      "bytes": 93335040,
+      "kind": "curated",
+      "sha256": "d0c8414767d40b248952689e1ffe11127aae112a6334eb8ec26ebe5ba353a3f9",
+      "staged_target": null
+    },
+    {
+      "source": "/air_quality/curated/measurements/year=2025/parameter_code=81102/part-m-00008",
+      "target": "air_quality/curated/measurements/year=2025/parameter_code=81102/part-m-00008",
+      "bytes": 81850394,
+      "kind": "curated",
+      "sha256": "702ae624724e6f9363bf9ee0ae0172b3250526031c4128b51d74b25a5860325c",
+      "staged_target": null
+    },
+    {
+      "source": "/air_quality/curated/measurements/year=2025/parameter_code=81102/part-m-00009",
+      "target": "air_quality/curated/measurements/year=2025/parameter_code=81102/part-m-00009",
+      "bytes": 84025264,
+      "kind": "curated",
+      "sha256": "af31fa91fb80c8d312ee78d78cb8f0b1cd347178d7161937334d8bda2466d576",
+      "staged_target": null
+    },
+    {
+      "source": "/air_quality/curated/measurements/year=2025/parameter_code=81102/part-m-00010",
+      "target": "air_quality/curated/measurements/year=2025/parameter_code=81102/part-m-00010",
+      "bytes": 40745408,
+      "kind": "curated",
+      "sha256": "748fffd3a204988f7c602528a49b98f02dd53888bfecc645f3fadb2ac4503e1d",
+      "staged_target": null
+    },
+    {
+      "source": "/air_quality/curated/measurements/year=2025/parameter_code=88101/part-m-00000",
+      "target": "air_quality/curated/measurements/year=2025/parameter_code=88101/part-m-00000",
+      "bytes": 93278103,
+      "kind": "curated",
+      "sha256": "a61f8826281a51f0edde6041bada99bf9ce5a1eae741ca46cbbec5aa4b40b4c7",
+      "staged_target": null
+    },
+    {
+      "source": "/air_quality/curated/measurements/year=2025/parameter_code=88101/part-m-00001",
+      "target": "air_quality/curated/measurements/year=2025/parameter_code=88101/part-m-00001",
+      "bytes": 92911441,
+      "kind": "curated",
+      "sha256": "b01879447b43f1e9bd2c298b1f7bbafa60b4dd6729473598c1e9cdf10d3c019a",
+      "staged_target": null
+    },
+    {
+      "source": "/air_quality/curated/measurements/year=2025/parameter_code=88101/part-m-00002",
+      "target": "air_quality/curated/measurements/year=2025/parameter_code=88101/part-m-00002",
+      "bytes": 93384478,
+      "kind": "curated",
+      "sha256": "eb6d23ddbf9649ab7a98aa6861dcc341721726cc9757425b71d95bf5ebc03778",
+      "staged_target": null
+    },
+    {
+      "source": "/air_quality/curated/measurements/year=2025/parameter_code=88101/part-m-00003",
+      "target": "air_quality/curated/measurements/year=2025/parameter_code=88101/part-m-00003",
+      "bytes": 94948836,
+      "kind": "curated",
+      "sha256": "954b7db5efd5dfb3dba358d62a322f3e6bce39b4f474fb019f23b9561a04e589",
+      "staged_target": null
+    },
+    {
+      "source": "/air_quality/curated/measurements/year=2025/parameter_code=88101/part-m-00004",
+      "target": "air_quality/curated/measurements/year=2025/parameter_code=88101/part-m-00004",
+      "bytes": 94241167,
+      "kind": "curated",
+      "sha256": "34828aea9550142b42e6b34aaffed495b4399028e43ea4d8dbfc591c6f0ec2c2",
+      "staged_target": null
+    },
+    {
+      "source": "/air_quality/curated/measurements/year=2025/parameter_code=88101/part-m-00005",
+      "target": "air_quality/curated/measurements/year=2025/parameter_code=88101/part-m-00005",
+      "bytes": 94135742,
+      "kind": "curated",
+      "sha256": "2a54fa1cce0fe6d870856d4f4b8a0f53d41dba0d3ddaedbbdcadd5b557e8db72",
+      "staged_target": null
+    },
+    {
+      "source": "/air_quality/curated/measurements/year=2025/parameter_code=88101/part-m-00006",
+      "target": "air_quality/curated/measurements/year=2025/parameter_code=88101/part-m-00006",
+      "bytes": 94347625,
+      "kind": "curated",
+      "sha256": "2392026ba4dcd9473eed7ed5b90e64ebbcd42b3f1653e9524e21384ccc161321",
+      "staged_target": null
+    },
+    {
+      "source": "/air_quality/curated/measurements/year=2025/parameter_code=88101/part-m-00007",
+      "target": "air_quality/curated/measurements/year=2025/parameter_code=88101/part-m-00007",
+      "bytes": 94005264,
+      "kind": "curated",
+      "sha256": "12f3d2496fb3c4cfba32ffef530b1d9986df8e0afbdceb0f0c6a8816c320ba9e",
+      "staged_target": null
+    },
+    {
+      "source": "/air_quality/curated/measurements/year=2025/parameter_code=88101/part-m-00008",
+      "target": "air_quality/curated/measurements/year=2025/parameter_code=88101/part-m-00008",
+      "bytes": 94320729,
+      "kind": "curated",
+      "sha256": "606db44629dbcacc14b6ae63e27c85b59e7e70410b6d71b472cd9ff94bebbc11",
+      "staged_target": null
+    },
+    {
+      "source": "/air_quality/curated/measurements/year=2025/parameter_code=88101/part-m-00009",
+      "target": "air_quality/curated/measurements/year=2025/parameter_code=88101/part-m-00009",
+      "bytes": 93045739,
+      "kind": "curated",
+      "sha256": "e3660466beeda41abab69eb634a8ff4d5c6381ff169ca18c45cde29649f5696e",
+      "staged_target": null
+    },
+    {
+      "source": "/air_quality/curated/measurements/year=2025/parameter_code=88101/part-m-00010",
+      "target": "air_quality/curated/measurements/year=2025/parameter_code=88101/part-m-00010",
+      "bytes": 94112866,
+      "kind": "curated",
+      "sha256": "526ce221211164bd0ba74aa09debbda339f763546c3c2ea85aa3e56282bc7c1c",
+      "staged_target": null
+    },
+    {
+      "source": "/air_quality/curated/measurements/year=2025/parameter_code=88101/part-m-00011",
+      "target": "air_quality/curated/measurements/year=2025/parameter_code=88101/part-m-00011",
+      "bytes": 94641762,
+      "kind": "curated",
+      "sha256": "2debed134db547d58c16e3ce0e19bfd074b9f20f12a72ca662280b968060f172",
+      "staged_target": null
+    },
+    {
+      "source": "/air_quality/curated/measurements/year=2025/parameter_code=88101/part-m-00012",
+      "target": "air_quality/curated/measurements/year=2025/parameter_code=88101/part-m-00012",
+      "bytes": 94178914,
+      "kind": "curated",
+      "sha256": "849c02fb934c648e0af519bf701b22a4feb610fce852ddb7f084df91ee556d88",
+      "staged_target": null
+    },
+    {
+      "source": "/air_quality/curated/measurements/year=2025/parameter_code=88101/part-m-00013",
+      "target": "air_quality/curated/measurements/year=2025/parameter_code=88101/part-m-00013",
+      "bytes": 94526376,
+      "kind": "curated",
+      "sha256": "35c053f21ba743fdc154f128d034411bd049c19092311136a83df0b5dd7d47fe",
+      "staged_target": null
+    },
+    {
+      "source": "/air_quality/curated/measurements/year=2025/parameter_code=88101/part-m-00014",
+      "target": "air_quality/curated/measurements/year=2025/parameter_code=88101/part-m-00014",
+      "bytes": 94467586,
+      "kind": "curated",
+      "sha256": "6444ab270557c8f18497be0736f3a5b4054e4b3429d93e6962a9ed9a2d3882c1",
+      "staged_target": null
+    },
+    {
+      "source": "/air_quality/curated/measurements/year=2025/parameter_code=88101/part-m-00015",
+      "target": "air_quality/curated/measurements/year=2025/parameter_code=88101/part-m-00015",
+      "bytes": 93695577,
+      "kind": "curated",
+      "sha256": "7ba1e09896f65b76f13b919c45e58bfd0b16211bebc49c9e9cada8771449a8ce",
+      "staged_target": null
+    },
+    {
+      "source": "/air_quality/curated/measurements/year=2025/parameter_code=88101/part-m-00016",
+      "target": "air_quality/curated/measurements/year=2025/parameter_code=88101/part-m-00016",
+      "bytes": 92885602,
+      "kind": "curated",
+      "sha256": "c3628ba5bd7698c76bda256872826e76d6b129384984b9213b6d1733af8159a1",
+      "staged_target": null
+    },
+    {
+      "source": "/air_quality/curated/measurements/year=2025/parameter_code=88101/part-m-00017",
+      "target": "air_quality/curated/measurements/year=2025/parameter_code=88101/part-m-00017",
+      "bytes": 93656245,
+      "kind": "curated",
+      "sha256": "f641a859372649d698172a7200a529365ed274a4b7800a7a55c5697c5a259174",
+      "staged_target": null
+    },
+    {
+      "source": "/air_quality/curated/measurements/year=2025/parameter_code=88101/part-m-00018",
+      "target": "air_quality/curated/measurements/year=2025/parameter_code=88101/part-m-00018",
+      "bytes": 84861814,
+      "kind": "curated",
+      "sha256": "61473cac2ad2f84b47b6614d1e7a0aa27a1f3e9a48b441c6b7040fdfa440cb53",
+      "staged_target": null
+    },
+    {
+      "source": "/air_quality/curated/measurements/year=2025/parameter_code=88101/part-m-00019",
+      "target": "air_quality/curated/measurements/year=2025/parameter_code=88101/part-m-00019",
+      "bytes": 84294677,
+      "kind": "curated",
+      "sha256": "5bbec9f531ee586dacf503b0b320a13bdd066d9d8a3e54900ec272802df62976",
+      "staged_target": null
+    },
+    {
+      "source": "/air_quality/curated/measurements/year=2025/parameter_code=88101/part-m-00020",
+      "target": "air_quality/curated/measurements/year=2025/parameter_code=88101/part-m-00020",
+      "bytes": 82021664,
+      "kind": "curated",
+      "sha256": "fa24e27c2dd34c04fa96a404976700b1c0a34116da9046c9e6b99ca557d51647",
+      "staged_target": null
+    },
+    {
+      "source": "/air_quality/curated/measurements/year=2025/parameter_code=88101/part-m-00021",
+      "target": "air_quality/curated/measurements/year=2025/parameter_code=88101/part-m-00021",
+      "bytes": 81336633,
+      "kind": "curated",
+      "sha256": "a729d04ea35ec8451e740b42e9b1acfb0f1d942e8f5a73be36fadc58fc38b78a",
+      "staged_target": null
+    },
+    {
+      "source": "/air_quality/curated/measurements/year=2025/parameter_code=88101/part-m-00022",
+      "target": "air_quality/curated/measurements/year=2025/parameter_code=88101/part-m-00022",
+      "bytes": 60648898,
+      "kind": "curated",
+      "sha256": "331e576caacc6b689f04ec85f1afc14dde739724918f668a5ff6e98c1b4c88c5",
+      "staged_target": null
+    },
+    {
+      "source": "/air_quality/output/pig/quality_summary/quality_2023_42101_tv3_tv2_2023_42101_20261214T105206Z_e336ea8b.csv",
+      "target": "air_quality/output/pig/quality_summary/quality_2023_42101_tv3_tv2_2023_42101_20261214T105206Z_e336ea8b.csv",
+      "staged_target": "air_quality/.tv3_three_year_stage_20261215T162455Z/output/pig/quality_summary/quality_2023_42101_tv3_tv2_2023_42101_20261214T105206Z_e336ea8b.csv",
+      "bytes": 359,
+      "kind": "quality",
+      "sha256": "c4c8fc4ffd42cb6407110700e852e97e82ec334c005d28be41478dc73ab4dd50"
+    },
+    {
+      "source": "/air_quality/output/pig/quality_summary/quality_2023_42401_tv3_tv2_2023_42401_20261214T120737Z_c469fba1.csv",
+      "target": "air_quality/output/pig/quality_summary/quality_2023_42401_tv3_tv2_2023_42401_20261214T120737Z_c469fba1.csv",
+      "staged_target": "air_quality/.tv3_three_year_stage_20261215T162455Z/output/pig/quality_summary/quality_2023_42401_tv3_tv2_2023_42401_20261214T120737Z_c469fba1.csv",
+      "bytes": 347,
+      "kind": "quality",
+      "sha256": "ab571118edc7cac8d833b81811b3845366f7e63d8fa71668f5ddfc7fe308bdd7"
+    },
+    {
+      "source": "/air_quality/output/pig/quality_summary/quality_2023_42602_tv3_tv2_2023_42602_20261214T145606Z_26fef095.csv",
+      "target": "air_quality/output/pig/quality_summary/quality_2023_42602_tv3_tv2_2023_42602_20261214T145606Z_26fef095.csv",
+      "staged_target": "air_quality/.tv3_three_year_stage_20261215T162455Z/output/pig/quality_summary/quality_2023_42602_tv3_tv2_2023_42602_20261214T145606Z_26fef095.csv",
+      "bytes": 382,
+      "kind": "quality",
+      "sha256": "fc796ba66ccc985101e73c3aa19da5efb01e618acccd18af2657dfe0f4f5b745"
+    },
+    {
+      "source": "/air_quality/output/pig/quality_summary/quality_2023_44201_tv3_tv2_2023_44201_20261214T200811Z_95ff1884.csv",
+      "target": "air_quality/output/pig/quality_summary/quality_2023_44201_tv3_tv2_2023_44201_20261214T200811Z_95ff1884.csv",
+      "staged_target": "air_quality/.tv3_three_year_stage_20261215T162455Z/output/pig/quality_summary/quality_2023_44201_tv3_tv2_2023_44201_20261214T200811Z_95ff1884.csv",
+      "bytes": 443,
+      "kind": "quality",
+      "sha256": "085ac49b7c3507e56aa588692f5b3c022696d30ea0febded1a84f2289129bd5f"
+    },
+    {
+      "source": "/air_quality/output/pig/quality_summary/quality_2023_81102_tv3_tv2_2023_81102_20261214T155007Z_9cc8d436.csv",
+      "target": "air_quality/output/pig/quality_summary/quality_2023_81102_tv3_tv2_2023_81102_20261214T155007Z_9cc8d436.csv",
+      "staged_target": "air_quality/.tv3_three_year_stage_20261215T162455Z/output/pig/quality_summary/quality_2023_81102_tv3_tv2_2023_81102_20261214T155007Z_9cc8d436.csv",
+      "bytes": 480,
+      "kind": "quality",
+      "sha256": "05a0b2299956e949eaec274eae2f2d5cd2548990b120faf1f4c1b0acc74408c2"
+    },
+    {
+      "source": "/air_quality/output/pig/quality_summary/quality_2023_88101_tv3_tv2_2023_88101_20261215T014244Z_ffa1bc2f.csv",
+      "target": "air_quality/output/pig/quality_summary/quality_2023_88101_tv3_tv2_2023_88101_20261215T014244Z_ffa1bc2f.csv",
+      "staged_target": "air_quality/.tv3_three_year_stage_20261215T162455Z/output/pig/quality_summary/quality_2023_88101_tv3_tv2_2023_88101_20261215T014244Z_ffa1bc2f.csv",
+      "bytes": 526,
+      "kind": "quality",
+      "sha256": "96fb485852fd997bd79d8648231697c73602bbfeea85ad4578df563fc94b7763"
+    },
+    {
+      "source": "/air_quality/output/pig/quality_summary/quality_2024_42101_tv3_tv2_2024_42101_20261214T104052Z_011ce916.csv",
+      "target": "air_quality/output/pig/quality_summary/quality_2024_42101_tv3_tv2_2024_42101_20261214T104052Z_011ce916.csv",
+      "staged_target": "air_quality/.tv3_three_year_stage_20261215T162455Z/output/pig/quality_summary/quality_2024_42101_tv3_tv2_2024_42101_20261214T104052Z_011ce916.csv",
+      "bytes": 344,
+      "kind": "quality",
+      "sha256": "4a17dc84046b4aed35bb961bb9b9c8933244b32881ef0cd577e2f2a8ad182f67"
+    },
+    {
+      "source": "/air_quality/output/pig/quality_summary/quality_2024_42401_tv3_tv2_2024_42401_20261214T115208Z_8dbe9a30.csv",
+      "target": "air_quality/output/pig/quality_summary/quality_2024_42401_tv3_tv2_2024_42401_20261214T115208Z_8dbe9a30.csv",
+      "staged_target": "air_quality/.tv3_three_year_stage_20261215T162455Z/output/pig/quality_summary/quality_2024_42401_tv3_tv2_2024_42401_20261214T115208Z_8dbe9a30.csv",
+      "bytes": 367,
+      "kind": "quality",
+      "sha256": "5d0a842f189dc1742a0ad8ca3d7c5e9bc177f55fabfafe85c0c9d5671b11037a"
+    },
+    {
+      "source": "/air_quality/output/pig/quality_summary/quality_2024_42602_tv3_tv2_2024_42602_20261214T142108Z_94145543.csv",
+      "target": "air_quality/output/pig/quality_summary/quality_2024_42602_tv3_tv2_2024_42602_20261214T142108Z_94145543.csv",
+      "staged_target": "air_quality/.tv3_three_year_stage_20261215T162455Z/output/pig/quality_summary/quality_2024_42602_tv3_tv2_2024_42602_20261214T142108Z_94145543.csv",
+      "bytes": 374,
+      "kind": "quality",
+      "sha256": "a07103da3b009368e54f22e5a874542ba4a47d102b76ec1ef6077c550c17d029"
+    },
+    {
+      "source": "/air_quality/output/pig/quality_summary/quality_2024_44201_tv3_tv2_2024_44201_20261214T181725Z_ceada706.csv",
+      "target": "air_quality/output/pig/quality_summary/quality_2024_44201_tv3_tv2_2024_44201_20261214T181725Z_ceada706.csv",
+      "staged_target": "air_quality/.tv3_three_year_stage_20261215T162455Z/output/pig/quality_summary/quality_2024_44201_tv3_tv2_2024_44201_20261214T181725Z_ceada706.csv",
+      "bytes": 452,
+      "kind": "quality",
+      "sha256": "cdf90d1a11314a13943c696c1b85b6927437d8448a0d60cea95a776177b118bd"
+    },
+    {
+      "source": "/air_quality/output/pig/quality_summary/quality_2024_81102_tv3_tv2_2024_81102_20261214T164032Z_d9748556.csv",
+      "target": "air_quality/output/pig/quality_summary/quality_2024_81102_tv3_tv2_2024_81102_20261214T164032Z_d9748556.csv",
+      "staged_target": "air_quality/.tv3_three_year_stage_20261215T162455Z/output/pig/quality_summary/quality_2024_81102_tv3_tv2_2024_81102_20261214T164032Z_d9748556.csv",
+      "bytes": 488,
+      "kind": "quality",
+      "sha256": "deb1e4add5c07117c8233668d67d8e95f2fd3a4c7264b5f3831630fc7acbf914"
+    },
+    {
+      "source": "/air_quality/output/pig/quality_summary/quality_2024_88101_tv3_tv2_2024_88101_20261214T225649Z_79539331.csv",
+      "target": "air_quality/output/pig/quality_summary/quality_2024_88101_tv3_tv2_2024_88101_20261214T225649Z_79539331.csv",
+      "staged_target": "air_quality/.tv3_three_year_stage_20261215T162455Z/output/pig/quality_summary/quality_2024_88101_tv3_tv2_2024_88101_20261214T225649Z_79539331.csv",
+      "bytes": 522,
+      "kind": "quality",
+      "sha256": "db69e1455757b1b478b4015486fe31f755f02ade4377ac6cd361b6b348b936f4"
+    },
+    {
+      "source": "/air_quality/output/pig/quality_summary/quality_2025_42101_tv3_tv2_2025_42101_20261214T103017Z_300bd009.csv",
+      "target": "air_quality/output/pig/quality_summary/quality_2025_42101_tv3_tv2_2025_42101_20261214T103017Z_300bd009.csv",
+      "staged_target": "air_quality/.tv3_three_year_stage_20261215T162455Z/output/pig/quality_summary/quality_2025_42101_tv3_tv2_2025_42101_20261214T103017Z_300bd009.csv",
+      "bytes": 356,
+      "kind": "quality",
+      "sha256": "0c14aad389880394c5d325bfe8434fc7f418169965f9ccdded937e64487192df"
+    },
+    {
+      "source": "/air_quality/output/pig/quality_summary/quality_2025_42401_tv3_tv2_2025_42401_20261214T113748Z_7e69e63c.csv",
+      "target": "air_quality/output/pig/quality_summary/quality_2025_42401_tv3_tv2_2025_42401_20261214T113748Z_7e69e63c.csv",
+      "staged_target": "air_quality/.tv3_three_year_stage_20261215T162455Z/output/pig/quality_summary/quality_2025_42401_tv3_tv2_2025_42401_20261214T113748Z_7e69e63c.csv",
+      "bytes": 350,
+      "kind": "quality",
+      "sha256": "2c6bd1029be1186bab2dd4fcd32dd0405f5272ebd0e2a09eac3c9eb031c81aba"
+    },
+    {
+      "source": "/air_quality/output/pig/quality_summary/quality_2025_42602_tv3_tv2_2025_42602_20261214T134715Z_09baea30.csv",
+      "target": "air_quality/output/pig/quality_summary/quality_2025_42602_tv3_tv2_2025_42602_20261214T134715Z_09baea30.csv",
+      "staged_target": "air_quality/.tv3_three_year_stage_20261215T162455Z/output/pig/quality_summary/quality_2025_42602_tv3_tv2_2025_42602_20261214T134715Z_09baea30.csv",
+      "bytes": 379,
+      "kind": "quality",
+      "sha256": "741ef8366dae86cb3dbc34fe732945208aa67551b3b1429f68204f3810f853c7"
+    },
+    {
+      "source": "/air_quality/output/pig/quality_summary/quality_2025_44201_tv3_tv2_2025_44201_20261214T172226Z_85d80fd0.csv",
+      "target": "air_quality/output/pig/quality_summary/quality_2025_44201_tv3_tv2_2025_44201_20261214T172226Z_85d80fd0.csv",
+      "staged_target": "air_quality/.tv3_three_year_stage_20261215T162455Z/output/pig/quality_summary/quality_2025_44201_tv3_tv2_2025_44201_20261214T172226Z_85d80fd0.csv",
+      "bytes": 435,
+      "kind": "quality",
+      "sha256": "9f4ff794b94f4ba7ff114938fd9ae93039649413b7c163841750b6fbbacb7ccd"
+    },
+    {
+      "source": "/air_quality/output/pig/quality_summary/quality_2025_81102_tv3_tv2_2025_81102_20261214T170127Z_3dc526c7.csv",
+      "target": "air_quality/output/pig/quality_summary/quality_2025_81102_tv3_tv2_2025_81102_20261214T170127Z_3dc526c7.csv",
+      "staged_target": "air_quality/.tv3_three_year_stage_20261215T162455Z/output/pig/quality_summary/quality_2025_81102_tv3_tv2_2025_81102_20261214T170127Z_3dc526c7.csv",
+      "bytes": 453,
+      "kind": "quality",
+      "sha256": "1068b0f8b0f74fab96ca1811ee4e410b3129ebf1f7abda4bc6e58e2f66a554f9"
+    },
+    {
+      "source": "/air_quality/output/pig/quality_summary/quality_2025_88101_tv3_tv2_2025_88101_20261215T004840Z_210e36c2.csv",
+      "target": "air_quality/output/pig/quality_summary/quality_2025_88101_tv3_tv2_2025_88101_20261215T004840Z_210e36c2.csv",
+      "staged_target": "air_quality/.tv3_three_year_stage_20261215T162455Z/output/pig/quality_summary/quality_2025_88101_tv3_tv2_2025_88101_20261215T004840Z_210e36c2.csv",
+      "bytes": 534,
+      "kind": "quality",
+      "sha256": "65817bbf2fc47b77526d86b649d55acdca293d522d27163038ce724126207746"
+    },
+    {
+      "source": "/air_quality/logs/flume/processing_log_tv2_batch.1797246087462",
+      "target": "air_quality/logs/flume/processing_log_tv2_batch.1797246087462",
+      "staged_target": "air_quality/.tv3_three_year_stage_20261215T162455Z/logs/flume/processing_log_tv2_batch.1797246087462",
+      "bytes": 465,
+      "kind": "flume",
+      "sha256": "351a8123a94b797e0e581b4c28b0892a7e268c083f9c64fa39bf50c8082faecf"
+    },
+    {
+      "source": "/air_quality/logs/flume/processing_log_tv2_batch.1797250959395",
+      "target": "air_quality/logs/flume/processing_log_tv2_batch.1797250959395",
+      "staged_target": "air_quality/.tv3_three_year_stage_20261215T162455Z/logs/flume/processing_log_tv2_batch.1797250959395",
+      "bytes": 465,
+      "kind": "flume",
+      "sha256": "6ea3f683a9617c27f2e8a29497b3209068d0c883e17d0a7e6d2b0a0c492ec8d7"
+    },
+    {
+      "source": "/air_quality/logs/flume/processing_log_tv2_batch.1797261133862",
+      "target": "air_quality/logs/flume/processing_log_tv2_batch.1797261133862",
+      "staged_target": "air_quality/.tv3_three_year_stage_20261215T162455Z/logs/flume/processing_log_tv2_batch.1797261133862",
+      "bytes": 465,
+      "kind": "flume",
+      "sha256": "c9c7feeab1ac3ec31bcc5cfcbf04e042ba70ab842dbcfc91eb7a937d038a20dc"
+    },
+    {
+      "source": "/air_quality/logs/flume/processing_log_tv2_batch.1797282121619",
+      "target": "air_quality/logs/flume/processing_log_tv2_batch.1797282121619",
+      "staged_target": "air_quality/.tv3_three_year_stage_20261215T162455Z/logs/flume/processing_log_tv2_batch.1797282121619",
+      "bytes": 465,
+      "kind": "flume",
+      "sha256": "557389119335d15162132aad4ada8d94a3f16629c8051616fb638dcaa81b653e"
+    },
+    {
+      "source": "/air_quality/logs/flume/processing_log_tv2_batch.1797266129860",
+      "target": "air_quality/logs/flume/processing_log_tv2_batch.1797266129860",
+      "staged_target": "air_quality/.tv3_three_year_stage_20261215T162455Z/logs/flume/processing_log_tv2_batch.1797266129860",
+      "bytes": 459,
+      "kind": "flume",
+      "sha256": "a62e8e13d022451156f48c912b67503dde31f549e38c639f452e88634fb3b7af"
+    },
+    {
+      "source": "/air_quality/logs/flume/processing_log_tv2_batch.1797302365933",
+      "target": "air_quality/logs/flume/processing_log_tv2_batch.1797302365933",
+      "staged_target": "air_quality/.tv3_three_year_stage_20261215T162455Z/logs/flume/processing_log_tv2_batch.1797302365933",
+      "bytes": 465,
+      "kind": "flume",
+      "sha256": "20d9cf4fa4113bbf3f89d611e2f146c4025208d8a8cfbc0b784a144fedf9b671"
+    },
+    {
+      "source": "/air_quality/logs/flume/processing_log_tv2_batch.1797245447052",
+      "target": "air_quality/logs/flume/processing_log_tv2_batch.1797245447052",
+      "staged_target": "air_quality/.tv3_three_year_stage_20261215T162455Z/logs/flume/processing_log_tv2_batch.1797245447052",
+      "bytes": 465,
+      "kind": "flume",
+      "sha256": "7bacaf3dc6edbac42737190a677cec4aa31c335f06f0ab319b7e7f1fdfb4e361"
+    },
+    {
+      "source": "/air_quality/logs/flume/processing_log_tv2_batch.1797249984105",
+      "target": "air_quality/logs/flume/processing_log_tv2_batch.1797249984105",
+      "staged_target": "air_quality/.tv3_three_year_stage_20261215T162455Z/logs/flume/processing_log_tv2_batch.1797249984105",
+      "bytes": 465,
+      "kind": "flume",
+      "sha256": "1f15935bcc7b41964f347c695f68959933c1ccfc7a4e228d855825f680b3a524"
+    },
+    {
+      "source": "/air_quality/logs/flume/processing_log_tv2_batch.1797259033515",
+      "target": "air_quality/logs/flume/processing_log_tv2_batch.1797259033515",
+      "staged_target": "air_quality/.tv3_three_year_stage_20261215T162455Z/logs/flume/processing_log_tv2_batch.1797259033515",
+      "bytes": 465,
+      "kind": "flume",
+      "sha256": "bd8142944f26f0e053d6246ca4f65303698be2519331d3ff9206732249eb1e47"
+    },
+    {
+      "source": "/air_quality/logs/flume/processing_log_tv2_batch.1797275463551",
+      "target": "air_quality/logs/flume/processing_log_tv2_batch.1797275463551",
+      "staged_target": "air_quality/.tv3_three_year_stage_20261215T162455Z/logs/flume/processing_log_tv2_batch.1797275463551",
+      "bytes": 465,
+      "kind": "flume",
+      "sha256": "361626697c4175cde8dab06c5c99355884753dcf492550da03365b71b6c22f8c"
+    },
+    {
+      "source": "/air_quality/logs/flume/processing_log_tv2_batch.1797267601802",
+      "target": "air_quality/logs/flume/processing_log_tv2_batch.1797267601802",
+      "staged_target": "air_quality/.tv3_three_year_stage_20261215T162455Z/logs/flume/processing_log_tv2_batch.1797267601802",
+      "bytes": 465,
+      "kind": "flume",
+      "sha256": "da42304d7c8295b9283b2f574f80bd7c6c0b6eb7a2af96d371444c04a723271d"
+    },
+    {
+      "source": "/air_quality/logs/flume/processing_log_tv2_batch.1797292369026",
+      "target": "air_quality/logs/flume/processing_log_tv2_batch.1797292369026",
+      "staged_target": "air_quality/.tv3_three_year_stage_20261215T162455Z/logs/flume/processing_log_tv2_batch.1797292369026",
+      "bytes": 465,
+      "kind": "flume",
+      "sha256": "475bd28c6e80a1cf7fa951d47a09afa55bfb296190862dcd1a3ce703e3c9caaf"
+    },
+    {
+      "source": "/air_quality/logs/flume/processing_log_tv2_batch.1797244767774",
+      "target": "air_quality/logs/flume/processing_log_tv2_batch.1797244767774",
+      "staged_target": "air_quality/.tv3_three_year_stage_20261215T162455Z/logs/flume/processing_log_tv2_batch.1797244767774",
+      "bytes": 465,
+      "kind": "flume",
+      "sha256": "df50aeb0b0f6c05a42d1ffd884c77163049e6c65ca748e8facdc24b2fb1175c5"
+    },
+    {
+      "source": "/air_quality/logs/flume/processing_log_tv2_batch.1797249053752",
+      "target": "air_quality/logs/flume/processing_log_tv2_batch.1797249053752",
+      "staged_target": "air_quality/.tv3_three_year_stage_20261215T162455Z/logs/flume/processing_log_tv2_batch.1797249053752",
+      "bytes": 465,
+      "kind": "flume",
+      "sha256": "3274b12f02e275f5a4c64b21cb10cdd2a655a846cebb98fa9fc98b3d20e8f0ce"
+    },
+    {
+      "source": "/air_quality/logs/flume/processing_log_tv2_batch.1797256990531",
+      "target": "air_quality/logs/flume/processing_log_tv2_batch.1797256990531",
+      "staged_target": "air_quality/.tv3_three_year_stage_20261215T162455Z/logs/flume/processing_log_tv2_batch.1797256990531",
+      "bytes": 465,
+      "kind": "flume",
+      "sha256": "902079b68e73fec2dbb308ab4f75f68784dbdd6dc46625478af5d67a629f1e56"
+    },
+    {
+      "source": "/air_quality/logs/flume/processing_log_tv2_batch.1797272171312",
+      "target": "air_quality/logs/flume/processing_log_tv2_batch.1797272171312",
+      "staged_target": "air_quality/.tv3_three_year_stage_20261215T162455Z/logs/flume/processing_log_tv2_batch.1797272171312",
+      "bytes": 465,
+      "kind": "flume",
+      "sha256": "73f5f48449894ab1b77abb53143384586c5fdbc18e8b9faa345bfb752b865b15"
+    },
+    {
+      "source": "/air_quality/logs/flume/processing_log_tv2_batch.1797268852079",
+      "target": "air_quality/logs/flume/processing_log_tv2_batch.1797268852079",
+      "staged_target": "air_quality/.tv3_three_year_stage_20261215T162455Z/logs/flume/processing_log_tv2_batch.1797268852079",
+      "bytes": 465,
+      "kind": "flume",
+      "sha256": "819aca7effa90a476397c0467d4e5a1a881f1a4dd9506a4196ddeef533178746"
+    },
+    {
+      "source": "/air_quality/logs/flume/processing_log_tv2_batch.1797298894738",
+      "target": "air_quality/logs/flume/processing_log_tv2_batch.1797298894738",
+      "staged_target": "air_quality/.tv3_three_year_stage_20261215T162455Z/logs/flume/processing_log_tv2_batch.1797298894738",
+      "bytes": 465,
+      "kind": "flume",
+      "sha256": "d643d6eaa04841b09fa74357dcc29b0d82cbd569f0829c1b172f25e6aeb9124e"
+    }
+  ],
+  "staging_root": "/air_quality/.tv3_three_year_stage_20261215T162455Z"
+}

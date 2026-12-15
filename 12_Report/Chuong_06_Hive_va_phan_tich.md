@@ -1,27 +1,27 @@
 # Chương 6 — Lưu trữ phân tích trên Hive, truy vấn và phát hiện sự kiện AQI *(Bản nháp TV4)*
 
-> **Trạng thái tài liệu:** Bản nháp cấu trúc & thiết kế kỹ thuật (ngày 10/12/2026). Các mục ghi `[CHỜ CHẠY THẬT TRÊN HIVE]` sẽ được điền số liệu, thời gian thực thi và ảnh minh chứng sau khi chạy trên môi trường Hive 4.0.1 thực tế và tích hợp dữ liệu `curated` từ TV3.
+> **Trạng thái tài liệu:** Cập nhật theo kết quả chạy thật TV4 ngày 12–13/12/2026. Hive 4.0.1 được triển khai bằng Docker Compose. Kết quả đã nghiệm thu gồm 3 CSV JDBC/Daily AQI và mẫu PM2.5 năm 2020; chưa đại diện full 36 tệp. Các đường dẫn `/air_quality/...` trong lần chạy này là đường dẫn trong named volume Docker (`file:/air_quality`), chưa phải kết nối trực tiếp tới HDFS của TV2/TV3.
 
 ---
 
 ## 6.1 Mục tiêu và vai trò trong pipeline
 
 Tầng Apache Hive do TV4 phụ trách đóng vai trò kho dữ liệu phân tích (Data Warehouse) của đồ án:
-1. Chuẩn hóa dữ liệu đầu vào từ hai nguồn trên HDFS: dữ liệu danh mục & Daily AQI xuất qua Java JDBC (`/air_quality/jdbc/`) và dữ liệu quan trắc theo giờ đã làm sạch từ Pig (`/air_quality/curated/measurements/`), bảng thống kê chất lượng (`/air_quality/output/pig/quality_summary/`) và log vận hành từ Flume (`/air_quality/logs/flume/`).
+1. Chuẩn hóa dữ liệu đầu vào từ hai nguồn: dữ liệu danh mục & Daily AQI xuất qua Java JDBC và dữ liệu quan trắc theo giờ đã làm sạch từ Pig. TV4 stage các gói đã xác minh vào volume Docker tại `/air_quality/jdbc/`, `/air_quality/curated/measurements/`, `/air_quality/output/pig/quality_summary/` và `/air_quality/logs/flume/`. Đây là đường dẫn trong container, không mặc định là HDFS.
 2. Tổ chức mô hình bảng dimension/fact phân vùng theo `year` và `parameter_code`, giữ nguyên các mã định danh dạng chuỗi (`STRING`) và tách biệt đơn vị đo (`units_of_measure`).
 3. Thực hiện các truy vấn phân tích xu hướng theo giờ/tháng/năm, phân tích không gian theo trạm/hạt/bang, phát hiện các đợt sự kiện AQI cần chú ý và tổng hợp chất lượng dữ liệu.
-4. Công bố và xuất 6 bảng/view chuẩn hóa ra `/air_quality/output/dashboard/<view>/` theo [Hợp đồng dữ liệu Dashboard](../07_Hive/DASHBOARD_DATA_CONTRACT.md) để TV5 xây dựng ứng dụng Streamlit mà không phải quét lại dữ liệu thô 45,91 GB.
+4. Công bố và xuất 6 bảng/view chuẩn hóa ra `/air_quality/output/dashboard/<view>/` trong named volume Docker theo [Hợp đồng dữ liệu Dashboard](../07_Hive/DASHBOARD_DATA_CONTRACT.md). TV5 nhận gói Parquet đã copy/đóng gói; không quét lại dữ liệu thô 45,91 GB.
 
 ---
 
 ## 6.2 Đầu vào và quy ước dữ liệu
 
-| Nguồn | Đường dẫn HDFS | Cấu trúc / Quy mô | Phụ trách |
+| Nguồn | Đường dẫn trong container `/air_quality` | Cấu trúc / Quy mô | Phụ trách |
 |---|---|---|---|
 | Site Listing (JDBC) | `/air_quality/jdbc/aqs_sites.csv` | 28 cột `snake_case`, 20.994 dòng | TV2 |
 | Monitor Listing (JDBC) | `/air_quality/jdbc/aqs_monitors.csv` | 32 cột `snake_case`, 370.090 dòng | TV2 |
 | Daily AQI by County (JDBC) | `/air_quality/jdbc/daily_aqi_by_county.csv` | 10 cột `snake_case`, 1.955.380 dòng | TV2 |
-| Hourly Curated | `/air_quality/curated/measurements/year=YYYY/parameter_code=XXXXX/` | 24 cột (23 cột thân + partition), định dạng `[CHỜ TV3 CHỐT CSV/PARQUET]` | TV3 |
+| Hourly Curated | `/air_quality/curated/measurements/year=YYYY/parameter_code=XXXXX/` | 24 trường logic (23 cột vật lý + partition), CSV UTF-8 có header; Hive đọc bằng OpenCSVSerde | TV3 |
 | Quality Summary | `/air_quality/output/pig/quality_summary/` | Thống kê `input_rows`, `valid_rows`, `reject_rows`, `duplicate_candidates` | TV3 |
 | Flume Logs | `/air_quality/logs/flume/` | Bản ghi JSONL vận hành có `run_id`, `job_id`, `component`, `status` | TV3 |
 
@@ -34,9 +34,12 @@ Quy ước ánh xạ và bảo toàn ngữ nghĩa theo [DATA_CONTRACT.md](../00_
 
 ## 6.3 Môi trường và công cụ triển khai
 
-- Hệ điều hành: Ubuntu 24.04 LTS (WSL2 / Linux).
-- Java: OpenJDK 8; Hadoop: 3.3.6; Hive: 4.0.1; Tez: 0.10.4 (hoặc MR khi chạy cục bộ).
-- Phiên bản xác nhận thực tế trên máy chạy: `[CHỜ CHẠY THẬT TRÊN HIVE — dán đầu ra java/hadoop/hive --version]`.
+- Host chạy TV4: Windows với Docker Desktop và Docker Compose v2; lệnh chạy từ PowerShell tại gốc repository.
+- Image Hive: `apache/hive:4.0.1`, được build qua `07_Hive/docker/Dockerfile`; Dockerfile bổ sung Python 3.11 cho script kiểm chứng.
+- Service: `hive4`; HiveServer2 expose loopback cổng `10000` và cổng `10002`.
+- Named volumes: `hive_air_quality:/air_quality`, `hive_warehouse:/opt/hive/data/warehouse`, `hive_metastore:/var/lib/n05_hive`.
+- `HIVE_BEELINE_URL` hiện dùng Tez sorter `LEGACY` và giới hạn reducer 12 theo cấu hình Compose. Log truy vấn ghi nhận thực thi trên YARN/Tez; phiên bản Hadoop/Tez bên trong image chưa được capture độc lập, không lấy phiên bản cài native trên WSL2 TV2 để suy ra.
+- **Giới hạn quan trọng:** Compose không mount `core-site.xml` hay cấu hình NameNode WSL2. Hive log ghi URI `file:/air_quality/...`, vì vậy dữ liệu của lần nghiệm thu được đọc/ghi trong filesystem của named volume Docker, không phải bằng chứng Hive đọc trực tiếp HDFS.
 
 ---
 
@@ -44,7 +47,7 @@ Quy ước ánh xạ và bảo toàn ngữ nghĩa theo [DATA_CONTRACT.md](../00_
 
 Chi tiết DDL nằm tại [01_create_tables.hql](../07_Hive/ddl/01_create_tables.hql) và script nạp JDBC tại [02_load_jdbc_tables.hql](../07_Hive/ddl/02_load_jdbc_tables.hql):
 
-- **Nhóm bảng Staging (`stg_*`)**: đọc dữ liệu nguồn trên HDFS (`stg_aqs_sites`, `stg_aqs_monitors`, `stg_daily_aqi_by_county`, `stg_curated_hourly`, `stg_pig_quality_summary`, `stg_flume_logs`).
+- **Nhóm bảng Staging (`stg_*`)**: đọc các tệp đã stage trong volume Docker tại `/air_quality` (`stg_aqs_sites`, `stg_aqs_monitors`, `stg_daily_aqi_by_county`, `stg_curated_hourly`, `stg_pig_quality_summary`, `stg_flume_logs`).
 - **Nhóm Dimension & Daily Fact**:
   - `dim_site`: khóa trạm `(state_code, county_code, site_num)`.
   - `dim_monitor`: khóa monitor `(state_code, county_code, site_num, parameter_code, poc)`.
@@ -67,7 +70,7 @@ Chi tiết DDL nằm tại [01_create_tables.hql](../07_Hive/ddl/01_create_table
    - Gom các ngày liên tiếp có `AQI >= 101` theo từng `(state_code, county_code)` bằng kỹ thuật gaps-and-islands (`DATE_SUB(aqi_date, ROW_NUMBER() ...)`).
    - Áp dụng ngưỡng phân loại nội bộ (`101–150`, `151–200`, `> 200`) để phục vụ phân tích của đồ án (không thay thế cảnh báo chính thức).
    - Lưu `date_start`, `date_end`, `duration_days`, `max_aqi`, `avg_aqi`, và giữ `peak_defining_parameter`, `peak_defining_site` ở cấp ngày đạt đỉnh (`peak_date`), không quy gán cả đợt nhiều ngày cho một monitor duy nhất.
-4. **Chất lượng dữ liệu & 6 Dashboard Views** ([05_data_quality.hql](../07_Hive/queries/05_data_quality.hql), [06_dashboard_views.hql](../07_Hive/queries/06_dashboard_views.hql)): xuất 6 view dạng Parquet ra `/air_quality/output/dashboard/<view>/`.
+4. **Chất lượng dữ liệu & 6 Dashboard Views** ([05_data_quality.hql](../07_Hive/queries/05_data_quality.hql), [06_dashboard_views.hql](../07_Hive/queries/06_dashboard_views.hql)): xuất 6 view dạng Parquet ra `/air_quality/output/dashboard/<view>/` trong named volume Docker.
 
 ---
 
@@ -76,12 +79,13 @@ Chi tiết DDL nằm tại [01_create_tables.hql](../07_Hive/ddl/01_create_table
 - Ngày 12/12/2026, Hive 4.0.1 chạy trên Docker với ba CSV JDBC đã xác minh SHA-256. `dim_site` có **20.994** dòng, `dim_monitor` có **370.090** dòng và `fact_daily_summary` có **1.955.380** dòng. [Bảng kiểm đếm Hive](../10_Evidence/TV4/jdbc_aqi_20261212T090759Z/jdbc_aqi_counts.txt)
 - Hive xuất **14.326 đợt AQI**. Script Python đọc trực tiếp CSV Daily AQI và đối chiếu tất cả các đợt theo mã đợt, khoảng ngày, độ dài, AQI đỉnh, số ngày theo ngưỡng và thông tin ngày đỉnh. [Log đối chiếu](../10_Evidence/TV4/jdbc_aqi_20261212T090759Z/aqi_comparison.log)
 - Ngày 13/12/2026, TV4 đối chiếu SHA-256 của 20 tệp từ gói TV3 và nạp mẫu PM2.5 năm 2020 (`88101`). Bảng staging và fact đều có **7.528.605 dòng**. Truy vấn kiểm tra xác nhận dữ liệu ngày và giá trị đo có mặt, mã bang giữ số 0 đầu, báo cáo chất lượng ghi 0 reject và log Flume khớp lần chạy của TV3. [Log nghiệm thu mẫu](../10_Evidence/TV4/tv3_sample_20261213T081241Z/tv3_sample_checks.log)
-- Các truy vấn xu hướng và không gian đã chạy trên mẫu. Bảng xu hướng xuất **5.484 dòng tổng hợp** theo tháng, khu vực và đơn vị đo, với tổng `sample_count` khớp **7.528.605**. Bản đồ xuất **20.987** trạm có tọa độ, mỗi khóa trạm xuất hiện một lần. TV4 đã xuất đủ sáu bộ Parquet từ Hive. [Log tổng hợp và xuất Parquet](../10_Evidence/TV4/tv3_sample_20261213T081241Z/hive_resume.log)
+- Các truy vấn xu hướng và không gian đã chạy trên mẫu. Bảng xu hướng xuất **5.484 dòng tổng hợp** theo tháng, khu vực và đơn vị đo, với tổng `sample_count` khớp **7.528.605**. Bản đồ xuất **20.987** trạm có tọa độ, mỗi khóa trạm xuất hiện một lần. TV4 đã xuất đủ sáu bộ Parquet từ Hive. Các tệp nằm trong named volume Docker; gói mẫu chuyển cho TV5 được đóng tại `11_Results/TV4_DASHBOARD_PM25_2020.zip`. [Log tổng hợp và xuất Parquet](../10_Evidence/TV4/tv3_sample_20261213T081241Z/hive_resume.log)
 
 ---
 
 ## 6.7 Nhận xét và hạn chế
 
 - Phần Dimension (`dim_site`, `dim_monitor`) và `fact_daily_summary` / `aqi_attention_events` độc lập với dữ liệu Hourly nên có thể triển khai và kiểm chứng ngay trên gói `TV4_JDBC_DATA.zip`.
+- Phạm vi TV4 đã nghiệm thu hiện là Hive 4.0.1 trong Docker Compose, đọc/ghi trên named volume. Cần kiểm tra `hadoop getconf -confKey fs.defaultFS` trong container và thiết kế kết nối riêng trước khi tuyên bố Hive đọc trực tiếp HDFS của TV2/TV3.
 - `aqs_monitors` chứa cả dữ liệu lịch sử và các thông số ngoài 6 chất mục tiêu nên cần lọc phạm vi ở tầng truy vấn/view thay vì xóa khỏi bảng danh mục.
 - Lần chạy Docker giữ bảng fact đã nạp và tiếp tục từ bước tổng hợp với bộ sắp xếp Tez `LEGACY` cùng giới hạn 12 reducer. Kết quả Hourly hiện bao phủ mẫu PM2.5 năm 2020. Số liệu hiệu năng và chất lượng cho toàn bộ 36 tệp cần được đo ở lần chạy đủ dữ liệu curated.
