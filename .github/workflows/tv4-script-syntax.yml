@@ -4,6 +4,7 @@ on:
   push:
     branches:
       - feat/tv3-full-hive-verification-20261215
+      - docs/tv4-docker-alignment-20261215
     paths:
       - "07_Hive/docker/**"
       - "07_Hive/scripts/run_hive.sh"
