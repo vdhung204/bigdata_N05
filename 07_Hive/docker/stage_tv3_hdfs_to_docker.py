@@ -425,7 +425,7 @@ def main():
         raise RuntimeError("One or more HDFS curated partitions have no part files")
 
     previous_path, previous_manifest, previous_curated = load_previous_manifest(
-        args.container
+        args.container, args.evidence_root
     )
     curated_manifest = verify_live_curated(
         args.container, curated_files, previous_curated
