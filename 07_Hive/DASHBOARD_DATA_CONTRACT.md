@@ -10,7 +10,11 @@ Tài liệu này định nghĩa hợp đồng dữ liệu đầu ra từ Hive (T
 
 ---
 
-### Lưu ý về nơi lưu trữ hiện tại\n\nCác đường dẫn `/air_quality/...` trong hợp đồng là đường dẫn logic bên trong container Hive. Log nghiệm thu ghi URI `file:/air_quality/...`; Compose hiện không mount NameNode/HDFS của WSL2. Vì vậy, không coi các Parquet này là HDFS export trực tiếp. Khi TV4 chuyển sang HDFS thật, cần cấu hình và kiểm thử riêng rồi mới cập nhật hợp đồng.\n\n## 2. Đặc tả 6 View bàn giao
+### Lưu ý về nơi lưu trữ hiện tại
+
+Các đường dẫn `/air_quality/...` trong hợp đồng là đường dẫn logic bên trong container Hive. Log nghiệm thu ghi URI `file:/air_quality/...`; Compose hiện không mount NameNode/HDFS của WSL2. Vì vậy, không coi các Parquet này là HDFS export trực tiếp. Khi TV4 chuyển sang HDFS thật, cần cấu hình và kiểm thử riêng rồi mới cập nhật hợp đồng.
+
+## 2. Đặc tả 6 View bàn giao
 
 ### 2.1 `dashboard_kpi` — Trang Tổng quan
 - **Container path trong Docker volume**: `/air_quality/output/dashboard/dashboard_kpi/`
