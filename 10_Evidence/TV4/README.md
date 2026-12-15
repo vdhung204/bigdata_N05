@@ -1,6 +1,6 @@
-# TV4 — Minh chứng thực thi Hive & Phân tích
+# TV4 — Minh chứng Hive & Phân tích
 
-Thư mục này lưu minh chứng chạy thật của TV4. Các kết quả cũ được giữ để truy vết; phạm vi và kết luận hiện hành được ghi ở đầu tài liệu.
+Thư mục này lưu mã nguồn, DDL/HiveQL, cấu hình, kết quả mẫu và evidence phục vụ tích hợp Hive. **TV2 là người trực tiếp ghép cấu hình/đầu vào Hive với các phần TV2/TV3 và chạy lượt tích hợp trên máy SUN**; TV4 chịu trách nhiệm phát triển/giải thích DDL, truy vấn, logic phân tích và phối hợp xác nhận kết quả. Các file log mang tên `tv4_full_pipeline` là evidence của pipeline Hive tích hợp, không tự động có nghĩa TV4 là người vận hành trên máy SUN. Các kết quả cũ được giữ để truy vết; phạm vi và kết luận hiện hành được ghi ở đầu tài liệu.
 
 ## Kết quả nghiệm thu hiện hành — 15/12/2026
 
