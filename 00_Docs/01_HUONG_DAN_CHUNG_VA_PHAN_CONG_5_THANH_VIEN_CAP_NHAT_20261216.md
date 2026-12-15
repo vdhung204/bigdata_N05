@@ -32,7 +32,9 @@ Run staging: 20261215T162455Z.
 
 Curated SHA-256 đã được xác minh. Không có reject part file vì quality summary ghi nhận 0 reject; không diễn giải đây là thiếu bước reject.
 
-### 1.2 Kết quả TV4 bàn giao TV5
+### 1.2 Kết quả Hive/Parquet của lượt tích hợp TV2 trên SUN, theo thành phần TV4
+
+TV4 chuẩn bị DDL/HiveQL, cấu hình và hợp đồng dữ liệu; TV2 tiếp nhận, tích hợp và chạy Hive trên máy SUN. Host export được tạo từ lượt tích hợp này và bàn giao tiếp cho TV5:
 
 Host export: 11_Results/TV4_DASHBOARD_EXPORT_FULL_20261215T162455Z/
 
