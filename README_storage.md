@@ -5,13 +5,13 @@
 ## Chọn cách chạy
 
 - TV3: Ubuntu/Linux + Java/Hadoop; chạy chế độ mẫu để có PM2.5 năm 2020 và 8 CSV bổ trợ, rồi Flume/Pig. Chỉ full khi đủ dung lượng và đã chốt schema.
-- TV4: cần Hive/Hadoop/Tez tương thích; dùng raw Site/Monitor/Daily AQI nếu chưa có JDBC output, ánh xạ header theo contract; ưu tiên JDBC output khi tích hợp. Có thể nhận 3 CSV JDBC do TV2 xuất qua Drive/ổ dùng chung (chưa tạo link chia sẻ). Không cần cài MySQL nếu chỉ đọc file.
+- TV4: dùng Hive 4.0.1 trong Docker Compose theo [runbook TV4](07_Hive/docker/README.md); host cần Docker Desktop + Compose v2, không cần cài Hive/Tez/Java native. Nhận 3 CSV JDBC và gói curated/quality/log đã xác minh rồi stage vào named volume `/air_quality` trong container. Compose hiện không mount NameNode WSL2; log `file:/air_quality` cho thấy đây là filesystem volume Docker, chưa phải Hive đọc trực tiếp HDFS. Không cần cài MySQL nếu chỉ đọc file.
 - TV5: Airflow/Streamlit trong môi trường riêng; bắt đầu với export mẫu do TV4 cung cấp, không cần tải full raw nếu chỉ làm UI. Máy chạy DAG toàn tuyến cần các công cụ được gọi; không phụ thuộc laptop TV2 bật liên tục.
 - TV2: full đã chạy bằng mã cũ; không chạy lại chỉ để đóng gói. Bản portable này dành cho máy mới và kiểm thử tích hợp; không ghi đè raw. Các file đã tồn tại chỉ được kiểm tra kích thước đối với hourly, SHA-256 nội dung với bổ trợ; không đánh đồng skip với kiểm định sâu.
 
 ## Môi trường (Linux/WSL2)
 
-Windows CMD: `wsl -d Ubuntu-24.04` (hoặc distro thực tế). Các lệnh dưới đây chạy trong Ubuntu, từ gốc repo. Java 8 Temurin 8u514, Hadoop 3.3.6, MySQL 8.0.46, Connector/J 8.0.33 đã chạy trên TV2; Python 3.12 hệ thống Ubuntu cho script chuẩn thư viện, Python 3.11 riêng nếu TV5 cần. Flume 1.11.0 / Pig 0.18.0 / Hive 4.0.1 / Tez 0.10.4 / Airflow theo phiên bản TV3–TV5 kiểm thử, chưa xác nhận tương thích trên TV2.
+Windows CMD: `wsl -d Ubuntu-24.04` (hoặc distro thực tế). Các lệnh Hadoop/JDBC dưới đây chạy trong Ubuntu, từ gốc repo. Java 8 Temurin 8u514, Hadoop 3.3.6, MySQL 8.0.46, Connector/J 8.0.33 đã chạy trên TV2; Python 3.12 hệ thống Ubuntu cho script chuẩn thư viện, Python 3.11 riêng nếu TV5 cần. Flume 1.11.0/Pig 0.18.0 chạy theo môi trường TV3. **Hive TV4 chạy trong Docker Desktop/Compose**, không dùng Hive native trên TV2 làm chuẩn; xem `07_Hive/docker/README.md`.
 
 Cài wget/unzip/SSH/rsync/Python trên Ubuntu; cài Java và Hadoop theo phiên bản trên. Đặt JAVA_HOME, HADOOP_HOME, HADOOP_CONF_DIR và PATH; tạo SSH key cho localhost nếu dùng start-dfs.sh. Mẫu XML trong `02_Hadoop/conf/` dùng user.home, chỉ áp dụng cho cluster mới; không ghi đè cấu hình cluster đã chạy. Cài MySQL Server và JAR Connector/J theo phiên bản trên nếu thực hiện JDBC. Xem [hướng dẫn cài đặt chi tiết](02_Hadoop/INSTALLATION.md) và trang tải chính thức: https://hadoop.apache.org/releases.html ; https://adoptium.net/ ; https://dev.mysql.com/downloads/connector/j/ . Chỉ format NameNode khi tạo cluster mới, tuyệt đối không format cluster hiện có.
 
