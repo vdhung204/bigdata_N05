@@ -44,6 +44,8 @@ case "$step" in
         bash 02_Hadoop/scripts/run_ingestion.sh sample
         if [[ "$AQ_SCOPE" == sample_pm ]]; then
             python3 02_Hadoop/scripts/bootstrap_data.py --scope sample --year 2020 --code 81102
+            # Verify PM10 before Pig starts consuming the second parameter.
+            bash 02_Hadoop/scripts/verify_outputs.sh sample_pm
         fi
         ;;
     jdbc_import)
