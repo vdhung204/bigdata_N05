@@ -1,7 +1,7 @@
 """Read the latest DAG run and its task instances from the Airflow public API."""
 
 import os
-from urllib.parse import quote, urlsplit
+from urllib.parse import quote
 
 import requests
 import streamlit as st
