@@ -9,9 +9,11 @@
 | Hạng mục | Thay đổi | Cách kiểm tra |
 |---|---|---|
 | Preflight dịch vụ | Thêm task preflight sau validate_input, trước các task ghi dữ liệu. Kiểm tra Java/Javac, Hadoop CLI/HDFS, Pig, Beeline/HiveServer2, MySQL reader, Connector/J, Flume agent và spool. | Có bộ kiểm thử mock tại 08_Airflow/tests/test_preflight.py. |
-| PM10 trong sample_pm | verify_outputs.sh nhận sample_pm, kiểm tra tệp PM2.5 và PM10. Kích thước CSV PM10 được đọc từ ZIP nguồn đã tải và so sánh với HDFS. run_step.sh truyền đúng scope. | Đã kiểm tra cú pháp Bash và mô phỏng HDFS bằng stub: trường hợp kích thước khớp qua, trường hợp lệch bị từ chối. |
+| PM10 trong sample_pm | verify_outputs.sh nhận sample_pm, kiểm tra tệp PM2.5 và PM10. Kích thước CSV PM10 được đọc từ ZIP nguồn đã tải và so sánh với HDFS. run_step.sh truyền đúng scope. | Đã thêm test_verify_outputs.py để mô phỏng HDFS bằng stub: trường hợp kích thước khớp qua, trường hợp lệch bị từ chối. Đã chạy mô phỏng tương đương và kiểm tra cú pháp Bash. |
 | Token Airflow | Dashboard chỉ chấp nhận HTTP với loopback; Airflow ở hostname từ xa phải dùng HTTPS. URL có user/password, query hoặc fragment vẫn bị từ chối. | Có kiểm thử URL trong 09_Dashboard/tests/test_dashboard.py; đã kiểm tra các trường hợp HTTPS, HTTP remote và loopback. |
 | Tài liệu | Cập nhật DAG lên 10 task, mô tả preflight, phạm vi sample/sample_pm và giới hạn full. | Đối chiếu README, Chương 7 và tài liệu minh chứng. |
+
+Đã thêm GitHub Actions workflow tại .github/workflows/tv5-p1-hardening.yml để chạy hai bộ test, py_compile và bash -n khi có sự kiện phù hợp. Chưa thấy workflow run được trả về tại thời điểm cập nhật; không ghi nhận CI là PASS.
 
 ## 2. Các điều kiện chưa thể nghiệm thu từ repository
 
