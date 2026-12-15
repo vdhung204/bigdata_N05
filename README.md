@@ -7,7 +7,7 @@
 - Dataset nguồn: 36 ZIP Hourly, 2020–2025, sáu mã EPA; manifest TV1 ghi 1.397.053.515 byte.
 - TV2 đã nạp 36 Hourly raw lên HDFS, 8 CSV bổ trợ và 3 bảng MySQL/JDBC. TV2 cũng là đầu mối tích hợp/vận hành trên máy SUN: trực tiếp tiếp nhận, ghép, cấu hình và chạy các phần Flume/Pig của TV3 cùng Hive của TV4; TV3/TV4 cung cấp mã nguồn, cấu hình và lượt chạy mẫu, phối hợp xác nhận kết quả. Giai đoạn kế tiếp TV2 tiếp tục tích hợp và chạy Airflow/Dashboard của TV5 trên SUN, với TV5 hỗ trợ code và review.
 - Phạm vi Curated/Hive đã nghiệm thu: **18/18 partition**, 2023–2025 × sáu mã EPA; 89.363.969 input/valid, 0 reject, 0 duplicate candidates.
-- TV4 đã xuất sáu bộ Parquet cốt lõi cho TV5; 14 part files, 28/28 mục checksum đạt. Run ID: 20261215T162455Z.
+- TV4 cung cấp DDL/HiveQL, cấu hình và hợp đồng dữ liệu; TV2 tích hợp/chạy Hive trên SUN và tạo sáu bộ Parquet cốt lõi để bàn giao tiếp cho TV5; 14 part files, 28/28 mục checksum đạt. Run ID: 20261215T162455Z.
 - TV5 có Airflow DAG 10 task và Dashboard Streamlit sáu trang trong main. DAG hiện chỉ hỗ trợ sample/sample_pm; chưa nghiệm thu full end-to-end. Dashboard chưa có evidence chạy trên export 18 partition mới.
 - Hive 4.0.1 đang chạy trong Docker Compose; URI file:/air_quality cho thấy dữ liệu nằm trong Docker named volume. Chưa chứng minh Hive đọc trực tiếp HDFS TV2/TV3.
 
