@@ -2,6 +2,19 @@
 
 Thư mục này dùng để lưu **minh chứng chạy thật** trên máy TV4 hoặc máy tích hợp (không tạo log giả).
 
+## Giai đoạn 2 — JDBC load & Hive validation (15/12/2026)
+
+Run `20261215T054254Z` đã chạy Hive 4.0.1 trong Docker Compose. HiveServer2 sẵn sàng, container ở trạng thái running và không bị OOM. Ba CSV nguồn đã qua SHA-256 check, kiểm tra cấu trúc và được xác nhận giống với bản đã stage trong Docker volume.
+
+- [Biên bản Stage 2](jdbc_stage2_20261215T054254Z/README.md)
+- [Log thực thi](jdbc_stage2_20261215T054254Z/stage2_execution.log)
+- [Số dòng nguồn và cấu trúc CSV](jdbc_stage2_20261215T054254Z/stage2_source_validation.tsv)
+- [Đối chiếu sáu bảng Hive](jdbc_stage2_20261215T054254Z/stage2_counts.tsv)
+
+Kết quả: `stg_aqs_sites=20.994`, `stg_aqs_monitors=370.090`, `stg_daily_aqi_by_county=1.955.380`, `dim_site=20.994`, `dim_monitor=370.090`, `fact_daily_summary=1.955.380`. Cả sáu assertion đều PASS.
+
+**Giới hạn:** Stage 2 chỉ nạp JDBC và Daily Fact. Chưa tính `aqi_attention_events`, chưa đối chiếu 14.326 sự kiện, chưa tích hợp đủ 36 partition Hourly và chưa nghiệm thu sáu Parquet trên full data.
+
 ## Nghiệm thu mẫu PM2.5 ngày 13/12/2026
 
 Hive 4.0.1 chạy bằng Docker Compose đã đọc đủ 7.528.605 dòng từ gói TV3, ghi đủ vào bảng fact và xuất sáu bộ Parquet. Lần chạy giữ phân vùng fact đã ghi xong và tiếp tục từ bước tổng hợp sau khi điều chỉnh cấu hình Tez. Log Hive ghi URI `file:/air_quality/...`; Compose dùng named volume `hive_air_quality:/air_quality` và chưa mount NameNode WSL2. Do đó, kết quả này chứng minh Hive chạy trên Docker với dữ liệu được stage trong volume, không chứng minh kết nối HDFS trực tiếp.
