@@ -1,3 +1,5 @@
+> **Cập nhật trạng thái 16/12/2026:** Các số liệu và ảnh kiểm thử bên dưới là từ gói mẫu PM2.5 năm 2020 và các ca PM10/Daily AQI bổ sung ngày 13/12. TV4 đã bàn giao một export mới gồm sáu view cốt lõi cho 18 partition 2023–2025 vào ngày 15/12. Dashboard chưa được nghiệm thu lại trên export mới này. Không dùng ảnh/số liệu mẫu để tuyên bố Dashboard đã chạy trên toàn bộ 18 partition.
+>
 # Chương 8 Thiết kế, xây dựng và hướng dẫn Dashboard
 
 *Kết quả kiểm thử Dashboard ngày 13/12/2026 với bộ Parquet thật của TV4.*
