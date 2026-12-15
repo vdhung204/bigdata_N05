@@ -6,7 +6,7 @@ TV4 sử dụng dữ liệu Hourly đã được TV3 xử lý trong ba năm **20
 
 `44201`, `42401`, `42101`, `42602`, `88101`, `81102`.
 
-Phạm vi nghiệm thu là **18 partition** (3 năm × 6 parameter code). Dữ liệu 2020–2022 đã được loại khỏi HDFS RAW/CURATED và Docker CURATED theo quyết định thu gọn dữ liệu. Không chạy lại TV3/Pig và không nạp lại ba CSV JDBC.
+Phạm vi nghiệm thu là **18 partition** (3 năm × 6 parameter code). HDFS CURATED hiện còn phạm vi 2023–2025. Docker CURATED phải khớp chính xác phạm vi này; nếu còn file cũ 2020–2022 hoặc thiếu file, runner sẽ dừng và không tự xóa dữ liệu. Không chạy lại TV3/Pig và không nạp lại ba CSV JDBC.
 
 ## Môi trường
 
@@ -37,8 +37,8 @@ Không chuyển sang branch khác. Runner kiểm tra branch hiện tại, Docker
 ## Cách runner xử lý dữ liệu
 
 1. Kiểm tra HDFS có đúng 18 partition CURATED (2023–2025 × 6 parameter code).
-2. Đọc manifest bàn giao trước đó trong Docker volume. Từng file CURATED đang có trong volume phải khớp kích thước HDFS và SHA-256 từ manifest cũ. Nếu thiếu file, thừa file, sai kích thước hoặc sai checksum, runner dừng và không ghi đè dữ liệu.
-3. Giữ nguyên 229 file CURATED đã xác minh; không truyền lại khoảng 18 GB CURATED.
+2. Đọc manifest bàn giao trước đó trong Docker volume; nếu manifest cũ chỉ còn trong host evidence (định dạng stage_manifest.json từ lần chạy trước), runner dùng bản đó. Từng file CURATED phải khớp kích thước HDFS và SHA-256. Nếu thiếu manifest, thiếu/thừa file, sai kích thước hoặc sai checksum, runner dừng và không ghi đè dữ liệu.
+3. Giữ nguyên các file CURATED đã xác minh; không truyền lại payload CURATED.
 4. Lọc đúng 18 quality summary và 18 Flume log theo năm/parameter code; kiểm tra đủ cặp và đối chiếu `input_rows = valid_rows + reject_rows`.
 5. Truyền quality/Flume/reject vào thư mục staging tạm trong Docker volume, xác minh SHA-256, sau đó chỉ thay thư mục quality/Flume/reject. CURATED không bị thay thế.
 6. Chạy Hive full pipeline, tái sử dụng `dim_site`, `dim_monitor`, `fact_daily_summary`; không nạp lại CSV JDBC.
