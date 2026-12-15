@@ -50,6 +50,8 @@ Các kết quả dưới đây ghi nhận kiểm tra trên nhánh `feature/tv5-a
 
 ## P1 hardening sau đợt kiểm tra ban đầu
 
+Chi tiết các thay đổi mã nguồn và điều kiện nghiệm thu còn chờ: [P1_HARDENING_STATUS.md](P1_HARDENING_STATUS.md).
+
 Nhánh `feature/tv5-p1-hardening` bổ sung các thay đổi mã nguồn sau:
 
 - Thêm task `preflight` trước ingestion để kiểm tra executable, HDFS, MySQL reader và số dòng ba bảng, Connector/J, truy vấn HiveServer2, thư mục spool và tiến trình Flume agent.
