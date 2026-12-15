@@ -2,9 +2,9 @@
 set -Eeuo pipefail
 
 # Run on the WSL host from the repository root.
-# Reuses the verified 2023-2025 curated files already in the Docker volume,
-# stages 18 matching quality/Flume inputs, runs TV4 and exports six Parquet sets.
-# then pushes compact evidence (never the Parquet payloads).
+# Reuses verified 2023-2025 curated files already in the Docker volume,
+# stages 18 matching quality/Flume inputs, runs TV4, exports six Parquet sets,
+# and pushes compact evidence (never the Parquet payloads).
 
 ROOT="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/../.." && pwd)"
 cd "$ROOT"
