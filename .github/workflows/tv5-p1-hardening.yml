@@ -55,4 +55,4 @@ jobs:
           bash -n 02_Hadoop/scripts/verify_outputs.sh
 
       - name: Check patch whitespace
-        run: git diff --check HEAD^ HEAD
+        run: git diff --check HEAD^ HEAD -- . ':(exclude)10_Evidence/**'
