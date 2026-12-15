@@ -1,4 +1,4 @@
-> **Trạng thái TV3 cập nhật 16/12/2026:** Phạm vi bàn giao Curated/Hive đã được TV4 stage/kiểm tra là 18 partition (2023–2025 × sáu mã EPA), gồm 229 curated part files, 18 quality CSV và 18 Flume logs. Quality summary ghi 89.363.969 input = 89.363.969 valid, 0 reject, 0 duplicate candidates. Đây không phải toàn bộ 36 partition 2020–2025; 36 ZIP vẫn là dataset nguồn. Các ví dụ PM2.5 2020 phía dưới là run mẫu lịch sử, không thay thế kết quả 18 partition.
+> **Trạng thái TV3 cập nhật 16/12/2026:** TV3 chịu trách nhiệm phát triển script/logic Flume-Pig, fixture, schema và lượt chạy mẫu thành phần. TV2 tiếp nhận các thành phần này, tích hợp/cấu hình và trực tiếp chạy phạm vi mở rộng trên máy SUN. Kết quả tích hợp hiện tại gồm 18 partition (2023–2025 × sáu mã EPA), 229 curated part files, 18 quality CSV và 18 Flume logs; quality summary ghi 89.363.969 input = 89.363.969 valid, 0 reject, 0 duplicate candidates. Đây không phải toàn bộ 36 partition 2020–2025; 36 ZIP vẫn là dataset nguồn. Các ví dụ PM2.5 2020 phía dưới là run mẫu lịch sử, không thay thế kết quả 18 partition.
 >
 # Xử lý Hourly bằng Pig và thu thập log bằng Flume
 
@@ -20,6 +20,8 @@ Giới hạn còn lại: `NO_MULTILINE` không hỗ trợ newline nằm trong qu
 `02_clean_normalize.pig` ghi curated 23 cột vật lý, bỏ `parameter_code` khỏi CSV để Hive lấy từ partition; schema logic vẫn gồm 24 cột. Reject giữ 29 cột (24 cột gốc, cột dư thứ 25, source_file, source_year, source_parameter_code, reject_reason). Vì `CSVExcelStorage` chỉ bỏ một header khi đọc thư mục gồm nhiều part file, bước clean và quality còn lọc dòng header lặp bằng giá trị `state_code` (mã bang EPA thực là mã số). `03_quality_summary.pig` ghi `record_counts`, `missing_by_column`, `qualifier_counts` và `duplicate_summary`. `build_hive_quality.py` tạo thêm CSV 9 cột theo DDL TV4: `file_name,year,parameter_code,input_rows,valid_rows,reject_rows,duplicate_candidates,missing_by_column,qualifier_counts`. Hai trường thống kê chi tiết dùng chuỗi `tên=đếm;tên=đếm`, tên được percent-encode UTF-8 để tránh dấu phân cách; `(EMPTY)` thành `%28EMPTY%29`. Khóa nghi trùng là state + county + site + parameter + POC + ngày/giờ local + method code. `duplicate_candidate_rows` đếm số dòng vượt quá một trong mỗi nhóm nghi trùng; không loại dòng nào.
 
 ## Chạy và kiểm tra
+
+**Phân biệt chạy mẫu và chạy tích hợp:** các lệnh/script trong mục này mô tả thành phần TV3 và các lượt test mẫu. Khi đưa vào pipeline chung, TV2 là người tích hợp cấu hình, đường dẫn, run ID và chạy trên máy SUN; TV3 hỗ trợ giải thích logic, xác nhận output và sửa lỗi thuộc script Pig/Flume. Evidence của lượt tích hợp phải lấy từ đúng run ID trên máy SUN, không lấy dòng `Success!` của một lượt mẫu riêng để thay thế.
 
 Trong WSL với Java/Hadoop/Pig đã cấu hình, từ repo:
 
