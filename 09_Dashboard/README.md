@@ -1,59 +1,106 @@
-# Dashboard quan trắc không khí EPA AQS
+# Dashboard quan trắc không khí EPA AQS — TV5
 
-Dashboard đọc sáu export tổng hợp của Hive. File chưa có sẽ hiện trạng thái chờ dữ liệu. Xu hướng giữ riêng thông số, đơn vị và múi giờ. AQI theo hạt/ngày và các đợt AQI giữ phạm vi cấp hạt.
+Dashboard Streamlit đọc các Parquet/CSV export từ Hive. Sáu trang: Tổng quan, Bản đồ trạm, Xu hướng, AQI và sự kiện, Chất lượng dữ liệu, Trạng thái pipeline. Xu hướng giữ riêng thông số, đơn vị và múi giờ; AQI giữ grain hạt/ngày.
 
-## Chạy tại máy cá nhân
+## 1. Export TV4 hiện hành
 
-Windows PowerShell, từ gốc repo:
+Run TV4: 20261215T162455Z. Phạm vi: 18 partition, sáu mã EPA, ba năm 2023–2025.
 
-```powershell
-python -m venv 09_Dashboard/.venv
-python -m zipfile -e 11_Results/TV4_DASHBOARD_PM25_2020.zip 09_Dashboard/data/tv4_pm25_2020
+Thư mục export trên host TV2:
+11_Results/TV4_DASHBOARD_EXPORT_FULL_20261215T162455Z/
+
+Sáu view cốt lõi:
+- dashboard_kpi
+- dashboard_station_map
+- dashboard_trend
+- dashboard_aqi_events
+- dashboard_data_quality
+- dashboard_pipeline_status
+
+Export có 14 part files, trong đó station map có chín part. Dung lượng khoảng 3,6 MB; checksum 28/28 mục đạt. Xem [TV4 handoff](../11_Results/tv4_full_handoff/20261215T162455Z/README.md).
+
+**Hai view mở rộng chưa có trong gói này:** dashboard_trend_detail và dashboard_aqi_daily. Publisher Airflow hiện khai báo tám view; TV5 phải đồng bộ contract theo hướng sáu view cốt lõi bắt buộc + hai view optional, hoặc tạo hai export mở rộng trước khi yêu cầu bắt buộc. Không để thiếu view mở rộng làm fail sáu trang cốt lõi.
+
+Nếu TV5 chạy trên máy khác, chuyển đủ sáu thư mục Parquet qua kênh chia sẻ đã thống nhất, sau đó kiểm tra checksum. Không giả định máy TV5 đọc trực tiếp Docker named volume hay HDFS.
+
+## 2. Cài đặt trên Ubuntu/WSL2
+
+Lỗi Python 3.12.3 thiếu pandas chỉ có nghĩa là môi trường Python đang dùng chưa cài dependencies. Không cài package vào Python hệ thống bằng sudo. Từ gốc repo:
+
+~~~bash
+python3 -m venv 09_Dashboard/.venv-linux
+source 09_Dashboard/.venv-linux/bin/activate
+python -m pip install --upgrade pip
+python -m pip install -r 09_Dashboard/requirements-lock.txt
+python -m pip check
+python -c "import pandas, pyarrow, streamlit, plotly; print('DASHBOARD_DEPS_OK')"
+~~~
+
+Chạy kiểm thử với export TV4 mới:
+
+~~~bash
+export AQ_DASHBOARD_DATA_DIR="$PWD/11_Results/TV4_DASHBOARD_EXPORT_FULL_20261215T162455Z"
 cd 09_Dashboard
-.\.venv\Scripts\python.exe -m pip install -r requirements-lock.txt
-$env:AQ_DASHBOARD_DATA_DIR = (Resolve-Path data/tv4_pm25_2020).Path
-.\.venv\Scripts\python.exe -m streamlit run app.py
-```
-
-Ubuntu/WSL, từ gốc repo:
-
-```bash
-python3 -m zipfile -e 11_Results/TV4_DASHBOARD_PM25_2020.zip 09_Dashboard/data/tv4_pm25_2020
-cd 09_Dashboard
-python3.11 -m venv .venv-linux
-source .venv-linux/bin/activate
-python -m pip install -r requirements-lock.txt
-export AQ_DASHBOARD_DATA_DIR="$PWD/data/tv4_pm25_2020"
-python -m streamlit run app.py
-```
-
-Mặc định ứng dụng đọc `09_Dashboard/data/`. Khi dùng kết quả Airflow, lấy đường dẫn chính xác trong log task `export_dashboard`. Dùng thư mục của cùng một lượt chạy cho tất cả các view.
-
-## Giao diện export
-
-Dashboard đọc các thư mục Parquet do Hive xuất, gồm cả tệp phần không có đuôi, và hỗ trợ tệp đơn `<view>.csv` hoặc `<view>.parquet` cho các view cơ bản. Dùng một nguồn cho mỗi view trong một thư mục export. Giữ mã địa lý, mã thông số và POC dạng chuỗi để bảo toàn số 0 đầu. Có thể đặt `AQ_DASHBOARD_SCHEMA_FILE` để ánh xạ tên cột theo [file mẫu](schema.example.json). [Hợp đồng TV4](../07_Hive/DASHBOARD_DATA_CONTRACT.md)
-
-| View | Cột ứng dụng sử dụng |
-|---|---|
-| `dashboard_kpi` | KPI Hive gồm `active_hourly_sites`, `total_curated_hourly_rows`, `active_parameter_count`, `overall_valid_rate_pct` và khoảng ngày riêng cho Hourly và Daily AQI. Xu hướng tháng lấy từ `dashboard_trend`. |
-| `dashboard_station_map` | Bắt buộc `state_code`, `county_code`, `site_num`, `latitude`, `longitude`. Có thể thêm `local_site_name`, `scope`. Dùng hệ tọa độ WGS84. |
-| `dashboard_trend` | Hive dùng `year_month`, `parameter_code`, `units_of_measure`, `sample_count` và `min_measurement`, `mean_measurement`, `max_measurement`. Mỗi dòng là một hạt/tháng theo ngày địa phương. Biểu đồ tổng hợp các hạt đã lọc theo số mẫu. Tệp đơn kiểu cũ vẫn dùng `period_start`, `granularity`, `timezone` và `min`, `mean`, `max`, `count`. |
-| `dashboard_aqi_events` | Bắt buộc `state_code` và `county_code`. Dữ liệu ngày có `aqi_date`, `aqi`. Dữ liệu đợt có `date_start`, `date_end`, `duration_days`, `max_aqi`. Có thể thêm `scope`, `year`, `category`, `number_of_sites_reporting`, `defining_site`, ngưỡng hoặc quy tắc. Ngày dùng `YYYY-MM-DD`. |
-| `dashboard_data_quality` | Bảng có phạm vi `scope`, `year`, `parameter_code` nếu có. Bàn giao số missing, qualifier, reject và duplicate candidates theo từng phạm vi, có thể kèm cột `metric` để lọc chỉ tiêu. |
-| `dashboard_pipeline_status` | Hive dùng `event_timestamp`, `run_id`, `job_id`, `component`, `status` và `message`. Tệp đơn kiểu cũ vẫn dùng `timestamp`, `run_id`, `task_id`, `status` và có thể chứa `log_excerpt`. |
-
-Xu hướng và AQI cho tải CSV đúng các hàng đã lọc. Trang pipeline hiển thị ảnh chụp trạng thái tại thời điểm xuất dữ liệu. Khi theo dõi run đang chạy, xem Grid và task log trong Airflow.
-
-Hai thư mục bổ sung được mở sau khi có export mới. `dashboard_trend_detail/granularity=.../year=.../parameter_code=.../state_code=.../` hỗ trợ giờ, ngày và năm. Chọn năm, thông số và bang để chỉ đọc phân vùng tương ứng. Chế độ tháng vẫn dùng `dashboard_trend`. `dashboard_aqi_daily/year=.../` phục vụ chế độ AQI theo ngày, gồm cả ngày ngoài các đợt AQI.
-
-## Theo dõi Airflow
-
-Đặt `AQ_AIRFLOW_URL` là URL gốc của Airflow 3.4 và `AQ_AIRFLOW_TOKEN` là token có quyền đọc DAG run và task instance. Cấu hình hai biến trong môi trường tiến trình Streamlit. Khi mở trang Trạng thái pipeline, ứng dụng đọc lượt gần nhất của `epa_air_quality_pipeline` qua Airflow REST API v2 và hiển thị trạng thái, thời gian và số lần thử. Nút mở log dẫn đến Airflow, nơi người xem đăng nhập theo quyền được cấp. Sự kiện đã xuất từ Hive vẫn xuất hiện bên dưới. [Airflow REST API](https://airflow.apache.org/docs/apache-airflow/stable/stable-rest-api-ref.html)
-
-## Kiểm thử
-
-```text
 python -m unittest discover -s tests -v
-```
+~~~
 
-Lệnh trên kiểm tra dữ liệu mô phỏng và sáu trang với gói thật do TV4 cung cấp. Xem [kết quả và ảnh màn hình](../10_Evidence/TV5/README.md).
+Chạy ứng dụng:
+
+~~~bash
+python -m streamlit run app.py
+~~~
+
+Nếu chạy trên máy khác, đặt AQ_DASHBOARD_DATA_DIR thành đường dẫn local chứa sáu thư mục view đã chuyển và xác minh checksum.
+
+## 3. Cài đặt trên Windows PowerShell
+
+Từ gốc repo:
+
+~~~powershell
+python -m venv 09_Dashboard/.venv
+.\09_Dashboard\.venv\Scripts\python.exe -m pip install --upgrade pip
+.\09_Dashboard\.venv\Scripts\python.exe -m pip install -r 09_Dashboard/requirements-lock.txt
+.\09_Dashboard\.venv\Scripts\python.exe -m pip check
+$env:AQ_DASHBOARD_DATA_DIR = (Resolve-Path "11_Results/TV4_DASHBOARD_EXPORT_FULL_20261215T162455Z").Path
+cd 09_Dashboard
+.\.venv\Scripts\python.exe -m unittest discover -s tests -v
+.\.venv\Scripts\python.exe -m streamlit run app.py
+~~~
+
+## 4. Cách đọc export
+
+Dashboard đọc thư mục Parquet nhiều part, kể cả part file không có đuôi, và hỗ trợ tệp đơn CSV/Parquet cho các view tương ứng. Chỉ dùng một định dạng nguồn cho mỗi view trong một thư mục. Giữ mã địa lý, mã thông số và POC dạng chuỗi để bảo toàn số 0 đầu.
+
+Có thể đặt AQ_DASHBOARD_SCHEMA_FILE để ánh xạ tên cột theo [schema.example.json](schema.example.json). [Hợp đồng TV4](../07_Hive/DASHBOARD_DATA_CONTRACT.md).
+
+| View | Trường/cách dùng chính |
+|---|---|
+| dashboard_kpi | KPI tổng hợp, số trạm, số dòng Hourly, số thông số, tỷ lệ hợp lệ và khoảng ngày Hourly/Daily AQI |
+| dashboard_station_map | Bắt buộc state_code, county_code, site_num, latitude, longitude; hỗ trợ nhiều part files |
+| dashboard_trend | year_month, parameter_code, units_of_measure, sample_count, min/mean/max; không gộp khác đơn vị |
+| dashboard_aqi_events | Sự kiện theo hạt: state_code, county_code, date_start, date_end, duration_days, max_aqi |
+| dashboard_data_quality | File/năm/mã thông số, input/valid/reject, missing, qualifier, duplicate candidates |
+| dashboard_pipeline_status | event_timestamp, run_id, job_id, component, status, message; là snapshot tại lúc export |
+
+Xu hướng và AQI hỗ trợ tải CSV theo bộ lọc hiện tại. Trang Pipeline hiển thị snapshot trạng thái đã export; khi theo dõi DAG đang chạy phải xem Grid và task log Airflow.
+
+## 5. Theo dõi Airflow
+
+Đặt AQ_AIRFLOW_URL là URL gốc Airflow 3.4 và AQ_AIRFLOW_TOKEN là token có quyền đọc DAG run/task instance. Với hostname từ xa phải dùng HTTPS; HTTP chỉ được phép cho loopback/local development. Không ghi token vào Git hoặc log.
+
+DAG hiện có 10 task và chỉ hỗ trợ sample/sample_pm. Không ghi Dashboard đã nhận dữ liệu từ Airflow full 18 partition khi chưa có DAG run và export tương ứng.
+
+## 6. Kiểm thử nghiệm thu export 18 partition
+
+TV5 cần lưu bằng chứng mới dưới 10_Evidence/TV5, tối thiểu:
+1. Python version, pip check và import probe.
+2. Row count/schema của sáu view.
+3. Xác nhận đọc đủ chín part files station map.
+4. Ảnh sáu trang Dashboard.
+5. Filter test, đặc biệt mã địa lý có số 0 đầu và filter parameter/units.
+6. CSV download và số dòng sau khi đọc lại.
+7. Các view mở rộng nếu được bổ sung; nếu chưa có, ghi optional/not supplied.
+8. Run ID TV4 và checksum của đúng export.
+
+Ảnh cũ trong dashboard_tv4_pm25_2020 là minh chứng mẫu PM2.5 2020 ngày 13/12; không dùng ảnh đó làm bằng chứng Dashboard đã nghiệm thu export 18 partition mới.
+
