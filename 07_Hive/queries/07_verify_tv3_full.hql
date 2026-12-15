@@ -45,7 +45,7 @@ FROM (
 
 SELECT 'fact_partition_count' AS check_name,
        COUNT(*) AS actual_partitions,
-       ASSERT_TRUE(COUNT(*) = 36) AS assertion
+       ASSERT_TRUE(COUNT(*) = 18 AND COUNT(DISTINCT year) = 3 AND MIN(year) = 2023 AND MAX(year) = 2025 AND COUNT(DISTINCT parameter_code) = 6) AS assertion
 FROM (
     SELECT year, parameter_code
     FROM fact_hourly_measurement
