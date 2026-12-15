@@ -2,7 +2,9 @@
 
 Thư mục lưu kết quả Hive, export Parquet, bảng kiểm thử tổng hợp và các báo cáo đối chiếu dùng cho Chương 9. TV3/TV4 cung cấp mã nguồn, cấu hình và lượt chạy mẫu của thành phần; TV2 là người trực tiếp ghép và chạy lượt tích hợp TV3/TV4 trên máy SUN. TV2 quản lý evidence vận hành tích hợp; TV3/TV4 xác nhận logic và kết quả chuyên môn.
 
-## Bàn giao TV4 hiện hành — 15/12/2026
+## Kết quả Hive/Parquet của lượt tích hợp TV2 trên SUN — 15/12/2026
+
+TV4 cung cấp DDL/HiveQL, cấu hình và Data Contract. TV2 trực tiếp tích hợp và chạy Hive trên SUN; sáu view dưới đây là kết quả export của lượt tích hợp, sau đó được bàn giao cho TV5.
 
 - Run ID: 20261215T162455Z
 - Phạm vi: 18 partition (2023–2025 × sáu mã EPA), không phải 36 partition 2020–2025.
