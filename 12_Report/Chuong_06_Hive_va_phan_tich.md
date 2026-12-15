@@ -21,7 +21,7 @@ Tầng Apache Hive do TV4 phụ trách đóng vai trò kho dữ liệu phân tí
 | Site Listing (JDBC) | `/air_quality/jdbc/aqs_sites.csv` | 28 cột `snake_case`, 20.994 dòng | TV2 |
 | Monitor Listing (JDBC) | `/air_quality/jdbc/aqs_monitors.csv` | 32 cột `snake_case`, 370.090 dòng | TV2 |
 | Daily AQI by County (JDBC) | `/air_quality/jdbc/daily_aqi_by_county.csv` | 10 cột `snake_case`, 1.955.380 dòng | TV2 |
-| Hourly Curated | `/air_quality/curated/measurements/year=YYYY/parameter_code=XXXXX/` | 24 cột (23 cột thân + partition), định dạng `[CHỜ TV3 CHỐT CSV/PARQUET]` | TV3 |
+| Hourly Curated | `/air_quality/curated/measurements/year=YYYY/parameter_code=XXXXX/` | 24 trường logic (23 cột vật lý + partition), CSV UTF-8 có header; Hive đọc bằng OpenCSVSerde | TV3 |
 | Quality Summary | `/air_quality/output/pig/quality_summary/` | Thống kê `input_rows`, `valid_rows`, `reject_rows`, `duplicate_candidates` | TV3 |
 | Flume Logs | `/air_quality/logs/flume/` | Bản ghi JSONL vận hành có `run_id`, `job_id`, `component`, `status` | TV3 |
 
