@@ -1,3 +1,5 @@
+> **Trạng thái TV3 cập nhật 16/12/2026:** Phạm vi bàn giao Curated/Hive đã được TV4 stage/kiểm tra là 18 partition (2023–2025 × sáu mã EPA), gồm 229 curated part files, 18 quality CSV và 18 Flume logs. Quality summary ghi 89.363.969 input = 89.363.969 valid, 0 reject, 0 duplicate candidates. Đây không phải toàn bộ 36 partition 2020–2025; 36 ZIP vẫn là dataset nguồn. Các ví dụ PM2.5 2020 phía dưới là run mẫu lịch sử, không thay thế kết quả 18 partition.
+>
 # Xử lý Hourly bằng Pig và thu thập log bằng Flume
 
 Phiên bản kiểm thử: Pig 0.18.0, Hadoop 3.3.6, Flume 1.11.0 trên WSL Ubuntu 24.04. Run cũ nằm trong vùng `tv3_runs` để audit; quy ước tích hợp Hive là CSV UTF-8 với 23 cột vật lý trong curated, `year` và `parameter_code` lấy từ partition HDFS.
