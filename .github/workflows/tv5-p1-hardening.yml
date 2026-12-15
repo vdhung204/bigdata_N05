@@ -10,6 +10,7 @@ on:
     paths:
       - "08_Airflow/**"
       - "02_Hadoop/scripts/verify_outputs.sh"
+      - "02_Hadoop/tests/**"
       - "09_Dashboard/airflow_status.py"
       - "09_Dashboard/tests/test_dashboard.py"
       - ".github/workflows/tv5-p1-hardening.yml"
@@ -23,6 +24,8 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
 
       - name: Set up Python
         uses: actions/setup-python@v5
@@ -31,6 +34,9 @@ jobs:
 
       - name: Run Airflow preflight unit tests
         run: python -m unittest discover -s 08_Airflow/tests -v
+
+      - name: Test HDFS output verifier
+        run: python -m unittest discover -s 02_Hadoop/tests -v
 
       - name: Compile changed Python files
         run: |
@@ -47,4 +53,4 @@ jobs:
           bash -n 02_Hadoop/scripts/verify_outputs.sh
 
       - name: Check patch whitespace
-        run: git diff --check
+        run: git diff --check HEAD^ HEAD
