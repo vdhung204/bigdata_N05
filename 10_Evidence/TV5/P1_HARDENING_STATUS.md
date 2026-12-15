@@ -13,7 +13,7 @@
 | Token Airflow | Dashboard chỉ chấp nhận HTTP với loopback; Airflow ở hostname từ xa phải dùng HTTPS. URL có user/password, query hoặc fragment vẫn bị từ chối. | Có kiểm thử URL trong 09_Dashboard/tests/test_dashboard.py; đã kiểm tra các trường hợp HTTPS, HTTP remote và loopback. |
 | Tài liệu | Cập nhật DAG lên 10 task, mô tả preflight, phạm vi sample/sample_pm và giới hạn full. | Đối chiếu README, Chương 7 và tài liệu minh chứng. |
 
-Đã thêm GitHub Actions workflow tại .github/workflows/tv5-p1-hardening.yml để chạy hai bộ test, py_compile và bash -n khi có sự kiện phù hợp. Chưa thấy workflow run được trả về tại thời điểm cập nhật; không ghi nhận CI là PASS.
+GitHub Actions đã chạy thành công: [run #12](https://github.com/vdhung204/bigdata_N05/actions/runs/49425864683). Kết quả gồm 9 kiểm thử Airflow preflight/URL, 2 kiểm thử xác minh PM10, py_compile, bash -n và git diff --check đều PASS. Đây là kiểm thử tự động với mock/stub cho dịch vụ; không thay thế nghiệm thu HDFS, MySQL, HiveServer2, Pig và Flume thật.
 
 ## 2. Các điều kiện chưa thể nghiệm thu từ repository
 
