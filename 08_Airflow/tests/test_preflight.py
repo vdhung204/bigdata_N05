@@ -1,8 +1,10 @@
+import sys
 import tempfile
 import unittest
 from pathlib import Path
 from subprocess import CompletedProcess
 
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
 from preflight import run_preflight
 
 
