@@ -30,3 +30,8 @@ Export hourly mẫu bao phủ PM2.5 năm 2020 và dùng tháng địa phương c
 Hai export mới bổ sung xu hướng giờ/ngày/năm và AQI theo ngày. Đã chạy riêng phần xuất dữ liệu trên Hive 4.0.1 Docker với Hourly PM2.5 và PM10 tại Alabama năm 2020, cùng Daily AQI 2020–2025. Trang pipeline có khu vực đọc trạng thái DAG và task instance từ REST API của Airflow khi được cấu hình. Khu vực log Hive vẫn hiển thị dữ liệu do TV4 xuất. [Minh chứng kiểm thử bổ sung](../10_Evidence/TV5/README.md#kiểm-tra-các-tính-năng-bổ-sung-ngày-13122026)
 
 Phần trình bày có hai slide. Slide đầu trình bày chuỗi task và minh chứng run/retry. Slide thứ hai minh họa khi nào dùng từng trang Dashboard và số liệu được lấy từ đâu. Trong demo, mở lượt chạy mẫu trong Airflow, xem log bước export, mở đúng thư mục kết quả trên Dashboard, lọc một thông số ở trang Xu hướng rồi tải CSV. Tiếp theo chọn một hạt ở trang AQI và kiểm tra phạm vi ở trang Chất lượng dữ liệu.
+
+
+## 8.5 Phạm vi export hiện hành ngày 16/12/2026
+
+Run TV4 20261215T162455Z bàn giao sáu view cốt lõi cho 18 partition 2023–2025. Hai view dashboard_trend_detail và dashboard_aqi_daily không nằm trong gói export này; các ca kiểm thử mở rộng trước đó không được coi là bằng chứng hai view đã có trong handoff mới. Khi chạy demo trên export 18 partition, Dashboard phải hiển thị trạng thái chưa có dữ liệu cho phần mở rộng nếu chưa nhận được hai view đó. Việc nghiệm thu sáu trang trên export mới vẫn đang chờ TV5 thực hiện.
