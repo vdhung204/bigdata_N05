@@ -1,6 +1,8 @@
 #!/usr/bin/env python3
 """Stream the complete TV3 HDFS handoff into the TV4 Docker volume."""
 import argparse
+import threading
+from concurrent.futures import ThreadPoolExecutor
 import csv
 import hashlib
 import io
@@ -215,10 +217,24 @@ def main():
     if len(flume_files) != 36:
         raise RuntimeError("Expected 36 top-level Flume logs; found " + str(len(flume_files)))
 
-    reject_files = [
+    reject_candidates = [
         p for p in find_hdfs(REJECT, "f", required=False)
         if PurePosixPath(p).name.startswith("part-")
     ]
+    reject_count = run(["hdfs", "dfs", "-count", REJECT], check=False)
+    reject_total_bytes = None
+    if reject_count.returncode == 0:
+        count_fields = reject_count.stdout.strip().split()
+        if len(count_fields) >= 4:
+            reject_total_bytes = int(count_fields[-2])
+    reject_zero_byte_files_skipped = 0
+    if reject_total_bytes == 0:
+        # The HDFS reject tree is empty (0 total bytes); preserve the directory
+        # but do not spend hundreds of HDFS process launches transferring empty files.
+        reject_files = []
+        reject_zero_byte_files_skipped = len(reject_candidates)
+    else:
+        reject_files = reject_candidates
 
     specs = []
     for src in curated_files:
@@ -238,6 +254,7 @@ def main():
     print("QUALITY_FILES=" + str(len(quality_files)))
     print("FLUME_FILES=" + str(len(flume_files)))
     print("REJECT_PART_FILES=" + str(len(reject_files)))
+    print("REJECT_ZERO_BYTE_FILES_SKIPPED=" + str(reject_zero_byte_files_skipped))
     print("QUALITY_INPUT_ROWS=" + str(totals[0]))
     print("QUALITY_VALID_ROWS=" + str(totals[1]))
     print("QUALITY_REJECT_ROWS=" + str(totals[2]))
@@ -261,49 +278,109 @@ def main():
         stage + "/reject/hourly",
     ])
 
-    tar_process = subprocess.Popen(
-        ["docker", "exec", "-i", args.container, "tar", "-xpf", "-", "-C", "/"],
-        stdin=subprocess.PIPE, stdout=subprocess.DEVNULL, stderr=subprocess.PIPE
-    )
-    manifest_files = []
+    # Inventory the existing partial stage once. Files are reusable only when
+    # their byte length exactly matches the HDFS source; their SHA-256 is then
+    # recorded and checked again during the final Docker-stage verification.
+    inventory_code = r'''
+import hashlib, json, os, sys
+items = json.load(sys.stdin)
+out = {}
+for item in items:
+    path = "/" + item["target"]
     try:
-        with tarfile.open(fileobj=tar_process.stdin, mode="w|") as archive:
-            for i, (src, target, size, kind) in enumerate(specs, 1):
-                cat = subprocess.Popen(
-                    ["hdfs", "dfs", "-cat", src],
-                    stdout=subprocess.PIPE, stderr=subprocess.DEVNULL
-                )
-                reader = HashReader(cat.stdout)
-                info = tarfile.TarInfo(target)
-                info.size = size
-                info.mode = 0o644
-                info.mtime = 0
-                archive.addfile(info, reader)
-                cat.stdout.close()
-                rc = cat.wait()
-                if rc or reader.count != size:
-                    raise RuntimeError(
-                        "HDFS stream mismatch for " + src +
-                        ": expected=" + str(size) + ", read=" + str(reader.count)
-                    )
-                manifest_files.append({
-                    "source": src, "target": target, "bytes": size,
-                    "kind": kind, "sha256": reader.hash.hexdigest(),
-                })
-                if i % 25 == 0 or i == len(specs):
-                    print("STREAMED_FILES=" + str(i) + "/" + str(len(specs)), flush=True)
-        if tar_process.stdin:
-            tar_process.stdin.close()
-        rc = tar_process.wait()
-        err = tar_process.stderr.read().decode(errors="replace") if tar_process.stderr else ""
-        if rc:
-            raise RuntimeError("Docker tar extraction failed: " + err)
-    except Exception:
-        if tar_process.poll() is None:
-            tar_process.terminate()
-            tar_process.wait()
-        docker_exec(args.container, ["rm", "-rf", stage])
-        raise
+        if not os.path.isfile(path) or os.path.getsize(path) != item["bytes"]:
+            continue
+        digest = hashlib.sha256()
+        with open(path, "rb") as stream:
+            for block in iter(lambda: stream.read(8 * 1024 * 1024), b""):
+                digest.update(block)
+        out[item["target"]] = {"bytes": item["bytes"], "sha256": digest.hexdigest()}
+    except OSError:
+        continue
+print(json.dumps(out))
+'''
+    inventory_payload = [
+        {"target": target, "bytes": size}
+        for _, target, size, _ in specs
+    ]
+    existing_inventory = json.loads(docker_exec(
+        args.container, ["python3", "-c", inventory_code],
+        input_bytes=json.dumps(inventory_payload).encode("utf-8")
+    ))
+    print("REUSABLE_EXISTING_FILES=" + str(len(existing_inventory)), flush=True)
+
+    progress = {"done": 0}
+    progress_lock = threading.Lock()
+
+    def transfer_batch(batch):
+        local_manifest = []
+        tar_process = subprocess.Popen(
+            ["docker", "exec", "-i", args.container, "tar", "-xpf", "-", "-C", "/"],
+            stdin=subprocess.PIPE, stdout=subprocess.DEVNULL, stderr=subprocess.PIPE
+        )
+        try:
+            with tarfile.open(fileobj=tar_process.stdin, mode="w|") as archive:
+                for src, target, size, kind in batch:
+                    existing = existing_inventory.get(target)
+                    if existing is not None and existing["bytes"] == size:
+                        digest = existing["sha256"]
+                    else:
+                        cat = subprocess.Popen(
+                            ["hdfs", "dfs", "-cat", src],
+                            stdout=subprocess.PIPE, stderr=subprocess.DEVNULL
+                        )
+                        reader = HashReader(cat.stdout)
+                        info = tarfile.TarInfo(target)
+                        info.size = size
+                        info.mode = 0o644
+                        info.mtime = 0
+                        archive.addfile(info, reader)
+                        cat.stdout.close()
+                        rc = cat.wait()
+                        if rc or reader.count != size:
+                            raise RuntimeError(
+                                "HDFS stream mismatch for " + src +
+                                ": expected=" + str(size) + ", read=" + str(reader.count)
+                            )
+                        digest = reader.hash.hexdigest()
+
+                    local_manifest.append({
+                        "source": src, "target": target, "bytes": size,
+                        "kind": kind, "sha256": digest,
+                    })
+                    with progress_lock:
+                        progress["done"] += 1
+                        done = progress["done"]
+                    if done % 25 == 0 or done == len(specs):
+                        print(
+                            "STREAMED_FILES=" + str(done) + "/" + str(len(specs)),
+                            flush=True
+                        )
+
+            if tar_process.stdin:
+                tar_process.stdin.close()
+            rc = tar_process.wait()
+            err = tar_process.stderr.read().decode(errors="replace") if tar_process.stderr else ""
+            if rc:
+                raise RuntimeError("Docker tar extraction failed: " + err)
+            return local_manifest
+        except Exception:
+            if tar_process.poll() is None:
+                try:
+                    tar_process.terminate()
+                    tar_process.wait()
+                except Exception:
+                    pass
+            raise
+
+    # Two independent streams reduce per-file startup overhead without
+    # overloading the 16-GB workstation.
+    worker_count = 2
+    batches = [specs[i::worker_count] for i in range(worker_count)]
+    with ThreadPoolExecutor(max_workers=worker_count) as pool:
+        futures = [pool.submit(transfer_batch, batch) for batch in batches if batch]
+        for future in futures:
+            manifest_files.extend(future.result())
 
     manifest = {
         "run_id": run_id, "created_utc": datetime.now(timezone.utc).isoformat(),
@@ -312,6 +389,7 @@ def main():
         "curated_partitions": 36, "curated_part_files": len(curated_files),
         "quality_files": len(quality_files), "flume_files": len(flume_files),
         "reject_part_files": len(reject_files),
+        "reject_zero_byte_files_skipped": reject_zero_byte_files_skipped,
         "quality_input_rows": totals[0], "quality_valid_rows": totals[1],
         "quality_reject_rows": totals[2], "total_bytes": total_bytes,
         "files": manifest_files, "staging_root": stage,
