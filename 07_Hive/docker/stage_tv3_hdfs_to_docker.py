@@ -26,6 +26,9 @@ QUALITY_COLUMNS = (
     "reject_rows", "duplicate_candidates", "missing_by_column", "qualifier_counts",
 )
 
+# Populated from recursive HDFS listings, which already include file byte sizes.
+HDFS_SIZE_CACHE = {}
+
 
 def run(args, check=True, **kwargs):
     p = subprocess.run(args, text=True, capture_output=True, **kwargs)
@@ -69,12 +72,21 @@ def find_hdfs(root, kind, required=True):
             entry_kind = "f"
         else:
             continue
+        if entry_kind == "f":
+            try:
+                HDFS_SIZE_CACHE[path] = int(fields[4])
+            except (ValueError, IndexError):
+                raise RuntimeError("Cannot parse HDFS file size from listing: " + line)
         if entry_kind == kind:
             matches.append(path)
     return sorted(matches)
 
 
 def size_hdfs(path):
+    # dfs -ls -R already returned the byte size. Avoid one new JVM startup
+    # (hdfs dfs -stat) for every part file in the 38-GB curated dataset.
+    if path in HDFS_SIZE_CACHE:
+        return HDFS_SIZE_CACHE[path]
     return int(run(["hdfs", "dfs", "-stat", "%b", path]).stdout.strip())
 
 
