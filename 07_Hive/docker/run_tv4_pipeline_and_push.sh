@@ -15,6 +15,7 @@ SERVICE="hive4"
 EXPECTED_BRANCH="${TV4_EXPECTED_BRANCH:-feat/tv3-full-hive-verification-20261215}"
 BRANCH="$(git branch --show-current 2>/dev/null || true)"
 RUN_ID="$(date -u +%Y%m%dT%H%M%SZ)"
+STAGE_RUN_ID="${TV4_STAGE_RUN_ID:-$RUN_ID}"
 HOST_EVIDENCE_DIR="10_Evidence/TV4/host_runs"
 mkdir -p "$HOST_EVIDENCE_DIR"
 HOST_LOG="$HOST_EVIDENCE_DIR/tv4_full_pipeline_${RUN_ID}.log"
@@ -71,6 +72,7 @@ echo "=================================================="
 echo " TV4 FULL PIPELINE: 36 TV3 PARTITIONS -> HIVE -> TV5"
 echo "=================================================="
 echo "RUN_ID=$RUN_ID"
+echo "STAGE_RUN_ID=$STAGE_RUN_ID"
 echo "GIT_BRANCH=${BRANCH:-DETACHED_HEAD}"
 echo "HOST_LOG=$HOST_LOG"
 
@@ -102,7 +104,7 @@ echo "CONTAINER=$CID STATUS=$STATUS"
 # every transferred file passes SHA-256 and the 36/36 manifest checks.
 python3 07_Hive/docker/stage_tv3_hdfs_to_docker.py \
   --container "$CID" \
-  --run-id "$RUN_ID"
+  --run-id "$STAGE_RUN_ID"
 
 # Keep the sample Dashboard output as a rollback copy before full overwrite.
 docker exec "$CID" bash -lc '
