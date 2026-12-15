@@ -1,3 +1,5 @@
+> **Trạng thái TV2 cập nhật 16/12/2026:** 36 Hourly raw và 8 CSV bổ trợ đã được nạp trên HDFS; ba bảng MySQL và Java JDBC đã có minh chứng. Raw 36 file không đồng nghĩa Curated/Hive đã xử lý 36 partition. Phạm vi TV3/TV4 đã nghiệm thu là 18 partition trong các năm 2023–2025. Không nạp lại hoặc xóa target đã nghiệm thu chỉ để tạo log mới. HDFS audit là single DataNode; ghi rõ giới hạn này, không gọi là cluster HA.
+>
 # TV2 — HDFS, MySQL và Java JDBC (09/12/2026)
 
 Đọc [README Dataset TV1](README_dataset.md) và [Data contract](00_Docs/DATA_CONTRACT.md) trước. Đây là bộ chạy lại dựa trên kết quả TV2 đã thực hiện; bản portable mới chưa được kiểm thử end-to-end với Hadoop/MySQL. Không thay mã nguồn TV1 và không thay đổi dữ liệu raw. Mỗi người chạy trên máy mình; `localhost` là máy đang chạy, không phải laptop TV2.
