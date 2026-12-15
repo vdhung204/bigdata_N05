@@ -1,12 +1,8 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-# Chay ben trong container Hive:
-#   1. Copy 3 CSV JDBC tu /n05_jdbc_input vao /air_quality/jdbc/ (neu chua co)
-#   2. Chay Hive pipeline JDBC/AQI va analytics Hourly
-#   3. Tuy chon: kiem thu mau TV3 hoac nghiem thu full 36 partition
-#   4. Luu log chay va bang doi chieu vao 10_Evidence/TV4
-
+# Full mode reuses existing JDBC dimensions and Daily AQI fact; it does not re-import the CSVs.
+skip_jdbc_load=0
 case "${1:-}" in
     '')
         pipeline=run_jdbc_aqi.sh
@@ -22,6 +18,7 @@ case "${1:-}" in
         pipeline=run_hive.sh
         scope=tv3_full
         verify_query=07_verify_tv3_full.hql
+        skip_jdbc_load=1
         ;;
     *)
         echo "Usage: $0 [--tv3-sample|--tv3-full]" >&2
@@ -30,7 +27,6 @@ case "${1:-}" in
 esac
 
 mkdir -p /air_quality/jdbc /workspace/10_Evidence/TV4 /workspace/11_Results
-
 (cd /n05_jdbc_input && sha256sum -c SHA256SUMS)
 
 for f in aqs_sites.csv aqs_monitors.csv daily_aqi_by_county.csv; do
@@ -43,16 +39,20 @@ for f in aqs_sites.csv aqs_monitors.csv daily_aqi_by_county.csv; do
     if [[ ! -f "$dst" ]]; then
         cp "$src" "$dst"
         echo "Copied $dst"
-    else
-        if ! cmp -s "$src" "$dst"; then
-            echo "Existing JDBC input differs from the verified source: $dst" >&2
-            exit 1
-        fi
+    elif ! cmp -s "$src" "$dst"; then
+        echo "Existing JDBC input differs from the verified source: $dst" >&2
+        exit 1
     fi
 done
 
 RUN_DIR="/workspace/10_Evidence/TV4/${scope}_$(date -u +%Y%m%dT%H%M%SZ)"
 mkdir "$RUN_DIR"
+
+if [[ "$skip_jdbc_load" == "1" ]]; then
+    export TV4_SKIP_JDBC_LOAD=1
+    echo "TV4_SKIP_JDBC_LOAD=1 (reuse existing dim_site, dim_monitor, fact_daily_summary)"
+fi
+
 bash "/workspace/07_Hive/scripts/$pipeline" 2>&1 | tee "$RUN_DIR/hive_run.log"
 
 beeline -u "${HIVE_BEELINE_URL:-jdbc:hive2://localhost:10000/default}" --silent=true -e "
