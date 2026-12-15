@@ -1,0 +1,7 @@
+table_name	row_count	expected_row_count	result
+stg_aqs_sites	20994	20994	PASS
+stg_aqs_monitors	370090	370090	PASS
+stg_daily_aqi_by_county	1955380	1955380	PASS
+dim_site	20994	20994	PASS
+dim_monitor	370090	370090	PASS
+fact_daily_summary	1955380	1955380	PASS
