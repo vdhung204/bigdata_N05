@@ -3,17 +3,21 @@
 Tài liệu này định nghĩa hợp đồng dữ liệu đầu ra từ Hive (TV4) bàn giao cho Streamlit Dashboard (TV5), tuân thủ [DATA_CONTRACT.md](../00_Docs/DATA_CONTRACT.md).
 
 ## 1. Quy ước chung cho TV5
-- **Định dạng export chính thức**: Parquet trong HDFS tại `/air_quality/output/dashboard/<view_name>/` (hoặc copy thư mục Parquet về máy phát triển Dashboard). TV5 **không** quét trực tiếp dữ liệu raw 45,91 GB.
+- **Định dạng export chính thức**: Parquet tại đường dẫn container `/air_quality/output/dashboard/<view_name>/` trong named volume Docker `hive_air_quality`. TV5 nhận gói đã đóng (`11_Results/TV4_DASHBOARD_PM25_2020.zip`) hoặc copy output khỏi container bằng `docker cp`; TV5 **không** quét trực tiếp dữ liệu raw 45,91 GB.
 - **Khóa & mã định danh**: tất cả mã (`state_code`, `county_code`, `site_num`, `parameter_code`, `poc`) đều ở dạng chuỗi (`STRING`) giữ nguyên số `0` đầu.
 - **Đơn vị đo**: biểu đồ/bộ lọc xu hướng bắt buộc lọc hoặc tách theo `parameter_code` + `units_of_measure`, không cộng gộp khác đơn vị.
 - **Độ phân giải AQI**: `dashboard_aqi_events` ở cấp **hạt/ngày** (`state_code + county_code`), không gắn bộ lọc theo monitor hay giả lập AQI từng trạm.
 
 ---
 
+### Lưu ý về nơi lưu trữ hiện tại
+
+Các đường dẫn `/air_quality/...` trong hợp đồng là đường dẫn logic bên trong container Hive. Log nghiệm thu ghi URI `file:/air_quality/...`; Compose hiện không mount NameNode/HDFS của WSL2. Vì vậy, không coi các Parquet này là HDFS export trực tiếp. Khi TV4 chuyển sang HDFS thật, cần cấu hình và kiểm thử riêng rồi mới cập nhật hợp đồng.
+
 ## 2. Đặc tả 6 View bàn giao
 
 ### 2.1 `dashboard_kpi` — Trang Tổng quan
-- **HDFS export**: `/air_quality/output/dashboard/dashboard_kpi/`
+- **Container path trong Docker volume**: `/air_quality/output/dashboard/dashboard_kpi/`
 - **Trạng thái nguồn**: Đầy đủ sau khi TV3 bàn giao `curated` & `quality_summary` (các cột `total_catalog_sites`, `total_daily_aqi_rows`, `aqi_date_min/max` chạy được ngay từ JDBC).
 
 | Cột | Kiểu | Mô tả |
@@ -33,7 +37,7 @@ Tài liệu này định nghĩa hợp đồng dữ liệu đầu ra từ Hive (T
 | `overall_valid_rate_pct` | `DOUBLE` | Tỷ lệ hợp lệ (`%`) |
 
 ### 2.2 `dashboard_station_map` — Trang Bản đồ trạm *(Chạy được ngay)*
-- **HDFS export**: `/air_quality/output/dashboard/dashboard_station_map/`
+- **Container path trong Docker volume**: `/air_quality/output/dashboard/dashboard_station_map/`
 - **Bộ lọc khuyến nghị**: `state_name`, `county_name`, `location_setting`, `land_use`, `scope_parameter_codes` (contains).
 
 | Cột | Kiểu | Mô tả |
@@ -58,7 +62,7 @@ Tài liệu này định nghĩa hợp đồng dữ liệu đầu ra từ Hive (T
 | `scope_parameter_codes` | `STRING` | Danh sách mã chất thuộc phạm vi, phân cách bởi dấu `,` |
 
 ### 2.3 `dashboard_trend` — Trang Xu hướng *(Chờ TV3 `curated`)*
-- **HDFS export**: `/air_quality/output/dashboard/dashboard_trend/`
+- **Container path trong Docker volume**: `/air_quality/output/dashboard/dashboard_trend/`
 - **Bộ lọc khuyến nghị**: `year`, `parameter_code`, `units_of_measure`, `state_name`, `county_name`.
 - **Hỗ trợ tải CSV**: Có (theo `README.md`).
 
@@ -82,7 +86,7 @@ Tài liệu này định nghĩa hợp đồng dữ liệu đầu ra từ Hive (T
 > Khi TV5 cần dữ liệu chi tiết theo **giờ** (`time_local`), có thể đọc thêm bảng `agg_hourly_by_site` hoặc xuất theo bộ lọc riêng.
 
 ### 2.4 `dashboard_aqi_events` — Trang AQI và sự kiện *(Chạy được ngay)*
-- **HDFS export**: `/air_quality/output/dashboard/dashboard_aqi_events/`
+- **Container path trong Docker volume**: `/air_quality/output/dashboard/dashboard_aqi_events/`
 - **Bộ lọc khuyến nghị**: `start_year`, `state_name`, `county_name`, `severity_band`, `duration_days`, `max_aqi`.
 - **Hỗ trợ tải CSV**: Có (theo `README.md`).
 
@@ -109,7 +113,7 @@ Tài liệu này định nghĩa hợp đồng dữ liệu đầu ra từ Hive (T
 | `peak_defining_site` | `STRING` | Mã trạm xác định AQI tại `peak_date` |
 
 ### 2.5 `dashboard_data_quality` — Trang Chất lượng dữ liệu *(Chờ TV3 `quality_summary`)*
-- **HDFS export**: `/air_quality/output/dashboard/dashboard_data_quality/`
+- **Container path trong Docker volume**: `/air_quality/output/dashboard/dashboard_data_quality/`
 - **Bộ lọc khuyến nghị**: `year`, `parameter_code`, `file_name`.
 
 | Cột | Kiểu | Mô tả |
@@ -126,7 +130,7 @@ Tài liệu này định nghĩa hợp đồng dữ liệu đầu ra từ Hive (T
 | `qualifier_counts` | `STRING` | Thống kê mã qualifier (từ Pig) |
 
 ### 2.6 `dashboard_pipeline_status` — Trang Trạng thái pipeline *(Chờ TV3 `logs/flume`)*
-- **HDFS export**: `/air_quality/output/dashboard/dashboard_pipeline_status/`
+- **Container path trong Docker volume**: `/air_quality/output/dashboard/dashboard_pipeline_status/`
 - **Bộ lọc khuyến nghị**: `run_id`, `component`, `status`.
 
 | Cột | Kiểu | Mô tả |

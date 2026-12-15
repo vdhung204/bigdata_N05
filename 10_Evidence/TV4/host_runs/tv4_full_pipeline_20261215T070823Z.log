@@ -1,0 +1,17 @@
+==================================================
+ TV4 FULL PIPELINE: 36 TV3 PARTITIONS -> HIVE -> TV5
+==================================================
+RUN_ID=20261215T070823Z
+GIT_BRANCH=docs/tv4-docker-alignment-20261215
+HOST_LOG=10_Evidence/TV4/host_runs/tv4_full_pipeline_20261215T070823Z.log
+CONTAINER=5ab29096091f172a736a4959cfe6340c443182b0300fc72a14f8d07daa04651c STATUS=running
+TV3_HDFS_TO_DOCKER_START
+TV3_TO_DOCKER_STAGE_FAILED: Cannot read HDFS path /air_quality/curated/measurements: SLF4J: Class path contains multiple SLF4J bindings.
+SLF4J: Found binding in [jar:file:/opt/hadoop-3.3.6/share/hadoop/common/lib/slf4j-reload4j-1.7.36.jar!/org/slf4j/impl/StaticLoggerBinder.class]
+SLF4J: Found binding in [jar:file:/opt/tez-0.10.4/lib/slf4j-reload4j-1.7.36.jar!/org/slf4j/impl/StaticLoggerBinder.class]
+SLF4J: See http://www.slf4j.org/codes.html#multiple_bindings for an explanation.
+SLF4J: Actual binding is of type [org.slf4j.impl.Reload4jLoggerFactory]
+find: Unexpected argument: -type
+RUN_ID=20261215T070823Z
+TV3_FS_DEFAULT=hdfs://localhost:9000
+PIPELINE_EXIT_CODE=1

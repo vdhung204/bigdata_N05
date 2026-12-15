@@ -1,9 +1,8 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-# Entrypoint day du cho Airflow / tich hop toan tuyen (TV4).
-# Yeu cau: TV2 da nap /air_quality/jdbc/*.csv va TV3 da nap curated + quality_summary.
-
+# Full TV4 Hive pipeline. In full mode, existing JDBC dimensions and Daily AQI
+# fact are reused; only DDL metadata and the AQI event table are refreshed.
 cd -- "$(dirname -- "$0")/.."
 
 ROOT="${AQ_DATA_ROOT:-$HOME/air_quality_data}"
@@ -48,7 +47,28 @@ msg="TV4 full Hive analytics and dashboard export completed"
 
 if ! check_inputs; then
     status=FAILED
-    msg="Missing required HDFS inputs (JDBC, curated, quality summary, or Flume logs)"
+    msg="Missing required JDBC, curated, quality summary, or Flume inputs"
+elif [[ "${TV4_SKIP_JDBC_LOAD:-0}" == "1" ]]; then
+    echo "Reusing existing JDBC dimension/fact tables; no CSV re-import."
+    if ! run_hql "ddl/01_create_tables.hql"; then
+        status=FAILED
+        msg="Failed ensuring Hive table definitions"
+    elif ! run_hql "queries/04_aqi_events.hql"; then
+        status=FAILED
+        msg="Failed refreshing AQI attention events from existing Daily AQI fact"
+    elif ! run_hql "queries/02_trend_analysis.hql"; then
+        status=FAILED
+        msg="Failed queries/02_trend_analysis.hql"
+    elif ! run_hql "queries/03_spatial_analysis.hql"; then
+        status=FAILED
+        msg="Failed queries/03_spatial_analysis.hql"
+    elif ! run_hql "queries/05_data_quality.hql"; then
+        status=FAILED
+        msg="Failed queries/05_data_quality.hql"
+    elif ! run_hql "queries/06_dashboard_views.hql"; then
+        status=FAILED
+        msg="Failed queries/06_dashboard_views.hql"
+    fi
 elif ! bash scripts/run_jdbc_aqi.sh --skip-dashboard-export; then
     status=FAILED
     msg="Failed JDBC/AQI Hive stage"
