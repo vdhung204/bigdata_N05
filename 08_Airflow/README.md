@@ -24,7 +24,7 @@ airflow tasks test epa_air_quality_pipeline validate_input 2026-12-09T00:00:00Z
 AQ_SCOPE=full bash 08_Airflow/scripts/run_step.sh validate_input
 ```
 
-`validate_input` kiểm tra manifest: cấu trúc, kích thước khai báo, trạng thái và SHA-256. `preflight` kiểm tra executable, HDFS, MySQL reader và số dòng ba bảng, Connector/J, truy vấn HiveServer2, thư mục spool và tiến trình Flume. Ingestion dùng manifest để tải hoặc dùng lại ZIP, kiểm tra SHA-256 thực tế rồi kiểm tra output HDFS.
+`validate_input` kiểm tra manifest: cấu trúc, kích thước khai báo, trạng thái và SHA-256. `preflight` kiểm tra executable, chạy lệnh phiên bản Java/Javac/Pig, kiểm tra HDFS, MySQL reader và số dòng ba bảng, Connector/J, truy vấn HiveServer2, thư mục spool và tiến trình Flume. Ingestion dùng manifest để tải hoặc dùng lại ZIP, kiểm tra SHA-256 thực tế rồi kiểm tra output HDFS.
 
 ## Kết nối máy tích hợp
 
@@ -60,6 +60,7 @@ Timeout đặt theo từng bước và nên được rà lại sau khi đo trên
 Chạy các kiểm thử không cần kết nối cụm thật:
 
 ```bash
+python -m unittest discover -s 02_Hadoop/tests -v
 python -m unittest discover -s 08_Airflow/tests -v
 python -m unittest discover -s 09_Dashboard/tests -v
 ```
