@@ -16,7 +16,7 @@ Không cần cài Hive/Tez/Java native trên host chỉ để chạy phần TV4.
 
 Compose hiện chỉ khai báo service Hive và các named volume; không mount `core-site.xml`, không khai báo NameNode/DataNode và không cấu hình kết nối tới NameNode WSL2. Log Hive ghi URI `file:/air_quality/...`, nên dữ liệu của lần nghiệm thu đang nằm trong filesystem/volume Docker.
 
-Vì vậy, TV4 đã chuyển các gói JDBC và curated/quality/log đã xác minh vào volume Docker rồi mới chạy Hive. Đây **chưa phải bằng chứng Hive đọc trực tiếp HDFS của TV2/TV3**. Nếu giảng viên yêu cầu Hive-on-HDFS trực tiếp, đó là một hạng mục tích hợp riêng cần cấu hình và kiểm thử; không được tự ghi là đã hoàn thành.
+Vì vậy, TV4 chuyển các gói JDBC và curated/quality/log đã xác minh vào volume Docker rồi mới chạy Hive. Đây **chưa phải bằng chứng Hive đọc trực tiếp HDFS của TV2/TV3**. Nếu giảng viên yêu cầu Hive-on-HDFS trực tiếp, đó là một hạng mục tích hợp riêng cần cấu hình và kiểm thử; không được tự ghi là đã hoàn thành.
 
 ## 3. Trạng thái đã có minh chứng (12–13/12/2026)
 
@@ -34,7 +34,9 @@ Minh chứng chi tiết: [10_Evidence/TV4](../10_Evidence/TV4/README.md). Gói P
 - `docker/Dockerfile`, `docker/docker-compose.yml`, `docker/run_in_docker.sh`: build, start và chạy pipeline trong container.
 - `ddl/01_create_tables.hql`, `ddl/02_load_jdbc_tables.hql`: database, staging, dimension/fact và partition.
 - `queries/02_trend_analysis.hql`, `03_spatial_analysis.hql`, `04_aqi_events.hql`, `05_data_quality.hql`, `06_dashboard_views.hql`: truy vấn và sáu view Dashboard.
-- `queries/07_verify_tv3_sample.hql`, `08_verify_aqi_events.hql`: kiểm chứng mẫu TV3 và sự kiện AQI.
+- `queries/07_verify_tv3_sample.hql`: kiểm chứng mẫu PM2.5 năm 2020.
+- `queries/07_verify_tv3_full.hql`: kiểm chứng full 36 partition theo quality summary, đối chiếu từng partition giữa staging/fact, và kiểm tra sáu bộ export.
+- `queries/08_verify_aqi_events.hql`: dữ liệu sự kiện AQI phục vụ đối chiếu độc lập.
 - `scripts/run_jdbc_aqi.sh`, `scripts/run_hive.sh`, `scripts/verify_aqi_local.py`: entrypoint và đối chiếu độc lập.
 - [Dashboard Data Contract](DASHBOARD_DATA_CONTRACT.md): schema sáu view và quy tắc bàn giao TV5.
 
@@ -50,12 +52,24 @@ docker compose -p n05-tv4 -f 07_Hive/docker/docker-compose.yml logs --tail=80 hi
 
 # Nạp JDBC, chạy DDL, Daily AQI và kiểm chứng
 docker compose -p n05-tv4 -f 07_Hive/docker/docker-compose.yml exec -T hive4 bash /workspace/07_Hive/docker/run_in_docker.sh
-
-# Sau khi đã stage dữ liệu TV3 vào volume /air_quality:
-docker compose -p n05-tv4 -f 07_Hive/docker/docker-compose.yml exec -T hive4 bash /workspace/07_Hive/docker/run_in_docker.sh --tv3-sample
-
-# Dừng container nhưng giữ nguyên dữ liệu trong named volumes
-docker compose -p n05-tv4 -f 07_Hive/docker/docker-compose.yml stop
 ```
 
-Không dùng `docker compose down -v` nếu muốn giữ dữ liệu, vì lệnh đó xóa named volumes. Xem [runbook Docker chi tiết](docker/README.md) để chép gói TV3 vào volume và copy Parquet ra host cho TV5.
+### Chạy mẫu TV3
+
+Chỉ dùng khi volume Docker mới được stage đúng mẫu PM2.5 2020:
+
+```powershell
+docker compose -p n05-tv4 -f 07_Hive/docker/docker-compose.yml exec -T hive4 bash /workspace/07_Hive/docker/run_in_docker.sh --tv3-sample
+```
+
+### Chạy nghiệm thu full TV3
+
+Sau khi đã stage đủ 36 partition curated, 36 quality summary và Flume logs vào volume `/air_quality`, chạy **một lần**:
+
+```powershell
+docker compose -p n05-tv4 -f 07_Hive/docker/docker-compose.yml exec -T hive4 bash /workspace/07_Hive/docker/run_in_docker.sh --tv3-full
+```
+
+Lệnh này chạy pipeline Hive đầy đủ, sau đó gọi `07_verify_tv3_full.hql`. Nếu một assertion thất bại, script dừng với exit code khác 0; phải xử lý lỗi trước khi bàn giao Parquet cho TV5. Không dùng `--tv3-sample` làm bằng chứng nghiệm thu full.
+
+Không dùng `docker compose down -v` nếu muốn giữ dữ liệu, vì lệnh đó xóa named volumes. Xem [runbook Docker chi tiết](docker/README.md) để chuyển dữ liệu TV3 vào volume và copy Parquet ra host cho TV5.
