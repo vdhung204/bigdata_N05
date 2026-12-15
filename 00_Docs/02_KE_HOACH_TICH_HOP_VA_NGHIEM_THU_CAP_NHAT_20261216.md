@@ -7,11 +7,11 @@ Tài liệu này thay thế lịch 8 ngày 08–15/12 đã qua. Các mốc cũ �
 | Workstream | Phạm vi hiện tại | Trạng thái | Bằng chứng / ghi chú |
 |---|---|---|---|
 | TV1 — Dataset | 36 ZIP Hourly, 2020–2025 | Đã bàn giao bộ nguồn/manifest | Manifest ghi 36 ZIP, 1.397.053.515 byte; kiểm định sâu phải nêu đúng phạm vi |
-| TV2 — HDFS/MySQL/JDBC | 36 Hourly raw + 8 CSV bổ trợ + 3 bảng JDBC | Đã triển khai trên máy TV2 | Không nạp lại chỉ để tạo log mới; HDFS single DataNode |
-| TV3 — Flume/Pig | 18 partition, 2023–2025 × 6 mã | Đã bàn giao trong phạm vi 18 | 89.363.969 input/valid, 0 reject, 0 duplicate candidates; 229 curated parts, 18 quality CSV, 18 Flume logs |
-| TV4 — Hive | 18 partition | Đã nghiệm thu | 89.363.969 fact rows, 6 Parquet exports, 14.326 AQI events đối chiếu; dữ liệu ở Docker named volume |
-| TV5 — Airflow | sample/sample_pm | Code đã tích hợp; live E2E còn chờ | DAG 10 task; không hỗ trợ full 18 partition |
-| TV5 — Dashboard | 6 trang, 6 view cốt lõi | Chờ nghiệm thu trên export mới | Đã test trước đây với gói PM2.5 2020; chưa có evidence chạy UI trên export 18 partition |
+| TV2 — HDFS/MySQL/JDBC + tích hợp | 36 Hourly raw + 8 CSV bổ trợ + 3 bảng JDBC; tiếp nhận, ghép, cấu hình và chạy phần TV3/TV4 trên máy SUN | Đã triển khai và là đầu mối vận hành tích hợp | Không nạp lại raw chỉ để tạo log mới; TV2 tiếp tục là máy tích hợp TV5; HDFS single DataNode |
+| TV3 — Flume/Pig | Script, cấu hình, fixture và các lượt chạy mẫu Flume/Pig | Đã bàn giao thành phần/mẫu; TV2 thực hiện tích hợp và chạy batch trên SUN | 18 partition trong kết quả tích hợp; 89.363.969 input/valid, 0 reject, 0 duplicate candidates; 229 curated parts, 18 quality CSV, 18 Flume logs |
+| TV4 — Hive | DDL/HiveQL, Docker Compose, query/analytics và các lượt chạy mẫu | Đã bàn giao thành phần/mẫu; TV2 thực hiện tích hợp và chạy Hive trên SUN | 18 partition; 89.363.969 fact rows, 6 Parquet exports, 14.326 AQI events đối chiếu; dữ liệu ở Docker named volume |
+| TV5 — Airflow | DAG 10 task, scope sample/sample_pm | Code đã tích hợp; TV2 sẽ triển khai/chạy trên SUN, live E2E còn chờ | Không hỗ trợ full 18 partition; TV5 hỗ trợ code và review |
+| TV5 — Dashboard | 6 trang, 6 view cốt lõi | Code đã có; TV2 sẽ cài dependencies, kiểm export và chạy trên SUN cùng TV5 | Đã test trước đây với gói PM2.5 2020; chưa có evidence chạy UI trên export 18 partition |
 
 **Phạm vi nguồn và phạm vi xử lý là hai khái niệm khác nhau:** 36 ZIP nguồn vẫn là dữ liệu đầu vào của đề tài; 18 partition là phạm vi Curated/Hive đã được chạy và nghiệm thu ở đợt hiện tại.
 
@@ -19,14 +19,14 @@ Tài liệu này thay thế lịch 8 ngày 08–15/12 đã qua. Các mốc cũ �
 
 | ID | Ưu tiên | Công việc | Chủ trì | Phối hợp | Điều kiện đầu vào | Bằng chứng phải lưu | Điều kiện đóng |
 |---|---|---|---|---|---|---|---|
-| P0-1 | P0 | Tạo venv Dashboard, cài requirements-lock, xác nhận import pandas/pyarrow/streamlit/plotly | TV5 | TV2 | Repo và Python hiện có | pip check, import probe, phiên bản Python/package | Dependencies cài xong trong venv, không thay Python hệ thống |
-| P0-2 | P0 | Đọc sáu Parquet export mới, kiểm tra schema, row count và mã dạng chuỗi | TV5 | TV4, TV2 | Thư mục export TV4 và dependencies | schema/row-count report, lỗi đọc nếu có | Đọc được đủ sáu view, không mất số 0 đầu |
-| P0-3 | P0 | Chạy sáu trang Dashboard trên export 18 partition | TV5 | TV4 | P0-2 đạt | ảnh từng trang, log, filter test, CSV tải xuống | Sáu trang hoạt động và số liệu khớp truy vấn/evidence TV4 |
-| P0-4 | P0 | Chốt contract publisher: sáu view bắt buộc, hai view mở rộng tùy chọn | TV5 | TV4 | Data Contract và publisher hiện tại | diff, test bundle thiếu/đủ view | Thiếu view mở rộng không làm fail sáu view cốt lõi |
-| P0-5 | P0 | Chốt cơ chế chuyển Parquet từ Docker host/volume tới Airflow worker | TV5 | TV4, TV2 | Xác định máy chạy Dashboard/Airflow và đường dẫn dùng chung | lệnh copy, checksum, log export | Worker đọc được đúng export; không giả định Docker volume là HDFS |
-| P1-1 | P1 | Rà lại DAG 10 task và preflight trên máy tích hợp | TV5 | TV2, TV3, TV4 | Host có HDFS, MySQL/JDBC, Pig, Flume, HiveServer2/Beeline | DAG parse, import errors, preflight log, Graph/Grid | Preflight đạt với dịch vụ thật |
-| P1-2 | P1 | Chạy một DAG sample hoặc sample_pm bằng dịch vụ thật | TV5 | TV2, TV3, TV4 | P1-1 đạt; target chưa tồn tại | DAG run ID, task logs, HDFS paths, Pig/Hive outputs | Các task chạy thật theo đúng run ID; không dùng mock |
-| P1-3 | P1 | Thử retry xác minh Flume bằng agent thật có kiểm soát | TV5 | TV3, TV2 | Có môi trường demo an toàn và log thật | trạng thái up_for_retry, lần retry, log HDFS cùng run ID | Retry chuyển success sau khi Flume giao log thật |
+| P0-1 | P0 | Khôi phục Python venv trên máy SUN (cài python3.12-venv), cài requirements-lock, xác nhận import pandas/pyarrow/streamlit/plotly | TV2 | TV5 | Ubuntu SUN, repo và Python 3.12.3 | pip check, import probe, phiên bản Python/package | Dependencies cài xong trong venv riêng, không thay Python hệ thống |
+| P0-2 | P0 | TV2 chạy kiểm tra sáu Parquet trên SUN, TV5 xác nhận data-access code; TV4 xác nhận schema và ý nghĩa số liệu | TV2 | TV5, TV4 | Thư mục export TV4 và venv Dashboard | schema/row-count report, lỗi đọc nếu có | Đọc được đủ sáu view, không mất số 0 đầu |
+| P0-3 | P0 | TV2 triển khai/chạy sáu trang Dashboard trên export 18 partition ở SUN; TV5 hỗ trợ sửa ứng dụng và kiểm tra chức năng | TV2 | TV5, TV4 | P0-2 đạt | ảnh từng trang, log, filter test, CSV tải xuống | Sáu trang hoạt động và số liệu khớp truy vấn/evidence TV4 |
+| P0-4 | P0 | Sửa contract publisher: sáu view bắt buộc, hai view mở rộng tùy chọn | TV5 | TV2, TV4 | Data Contract và publisher hiện tại | diff, test bundle thiếu/đủ view | Thiếu view mở rộng không làm fail sáu view cốt lõi; TV2 xác nhận chạy được trên SUN |
+| P0-5 | P0 | Chốt và triển khai cơ chế chuyển Parquet từ Docker host/volume tới máy SUN chạy Dashboard/Airflow | TV2 | TV4, TV5 | Export trên host/volume và xác định đường dẫn dùng chung | lệnh copy, checksum, log export | Máy SUN đọc đúng export; không giả định Docker volume là HDFS |
+| P1-1 | P1 | TV5 rà code DAG/preflight; TV2 cấu hình và chạy preflight trên máy SUN | TV2 | TV5, TV3, TV4 | SUN có HDFS, MySQL/JDBC, Pig, Flume, HiveServer2/Beeline | DAG parse, import errors, preflight log, Graph/Grid | Preflight đạt với dịch vụ thật trên SUN |
+| P1-2 | P1 | TV2 triển khai và chạy DAG sample/sample_pm trên SUN; TV5 phụ trách DAG và phối hợp sửa lỗi | TV2 | TV5, TV3, TV4 | P1-1 đạt; target chưa tồn tại | DAG run ID, task logs, HDFS paths, Pig/Hive outputs | Các task chạy thật theo đúng run ID; không dùng mock |
+| P1-3 | P1 | TV2 vận hành ca retry Flume thật trên SUN; TV5 cấu hình task retry, TV3 hỗ trợ agent/spool | TV2 | TV5, TV3 | Có môi trường demo an toàn và log thật | trạng thái up_for_retry, lần retry, log HDFS cùng run ID | Retry chuyển success sau khi Flume giao log thật |
 | P1-4 | P1 | Xác nhận với giảng viên việc dùng Airflow thay Oozie và Java JDBC thay Sqoop nếu công cụ gốc bắt buộc | TV2 | Cả nhóm | Đề bài gốc và phương án đã triển khai | email/tin nhắn/xác nhận của giảng viên | Có câu trả lời; báo cáo mô tả đúng quyết định |
 | P1-5 | P1 | Rà soát tài liệu TV1–TV5 và báo cáo | TV2 | TV1–TV5 | P0-1 đến P0-5 có kết quả | bảng đối chiếu số liệu, danh sách file/chương | Không còn câu ghi 36 Curated hoặc Airflow full đã xong |
 | P2-1 | P2 | Cân nhắc tích hợp Hive trực tiếp HDFS thay vì stage vào Docker volume | TV4 | TV2 | Chỉ làm nếu yêu cầu đồ án/giảng viên cần | fs.defaultFS, cấu hình mạng, truy vấn thật, log | Chỉ đánh dấu đạt sau khi container đọc được HDFS thật |
@@ -34,10 +34,14 @@ Tài liệu này thay thế lịch 8 ngày 08–15/12 đã qua. Các mốc cũ �
 
 ## 3. Lệnh P0-1: chuẩn bị Dashboard environment
 
-Lỗi vừa gặp trên máy TV2 là Python 3.12.3 chưa có pandas. Không phải lỗi Parquet. Tạo venv riêng từ gốc repo:
+Lỗi trên máy SUN: Python 3.12.3 chưa có pandas và lần tạo venv thất bại vì hệ thống thiếu `ensurepip` (`python3.12-venv`). Đây là lỗi gói hệ thống hỗ trợ tạo venv, chưa phải lỗi Parquet. Chạy từ gốc repo:
 
 ~~~bash
 cd ~/bigdata_N05_tv2_full_review
+sudo apt update
+sudo apt install -y python3.12-venv
+# Chỉ xóa venv tạo dở bởi lần chạy thất bại trước đó.
+rm -rf 09_Dashboard/.venv-linux
 python3 -m venv 09_Dashboard/.venv-linux
 source 09_Dashboard/.venv-linux/bin/activate
 python -m pip install --upgrade pip
@@ -73,6 +77,8 @@ Nếu package cài lỗi, lưu toàn bộ output pip và Python version; không 
 
 ## 5. Danh mục kiểm tra Airflow thật
 
+**Phân công tích hợp:** TV5 chịu trách nhiệm mã nguồn DAG và cấu hình; TV2 là người triển khai, cấu hình dịch vụ và trực tiếp chạy DAG trên máy SUN. TV3/TV4 hỗ trợ xử lý các lỗi thuộc Flume/Pig/Hive của phần mình. Mọi kết quả chỉ được nghiệm thu theo log/run ID phát sinh trên máy tích hợp, không suy ra từ lượt chạy mẫu ở máy phát triển.
+
 - DAG import không lỗi; 10 task và dependency đúng.
 - Scope được chọn là sample hoặc sample_pm; không truyền full.
 - Preflight kiểm tra đúng dịch vụ thật trên worker.
@@ -101,6 +107,8 @@ Nếu package cài lỗi, lưu toàn bộ output pip và Python version; không 
 Các mốc 08–15/12/2026 trong workbook cũ đã qua. Giữ chúng để truy vết lịch sử, nhưng không tiếp tục gán trạng thái "sắp đến hạn". Từ 16/12 trở đi, nhóm dùng các mã P0/P1/P2 trong tài liệu này và tự thống nhất deadline thực tế trước khi ghi vào lịch.
 
 ## 8. Nguyên tắc cập nhật tiến độ
+
+TV2 là đầu mối chịu trách nhiệm lưu và quản lý bộ minh chứng tích hợp trên SUN (lệnh, cấu hình không chứa bí mật, run ID, log, row count, checksum, ảnh màn hình). TV3/TV4/TV5 xác nhận kết quả thuộc thành phần mình; điều này không thay đổi quyền tác giả mã nguồn hoặc nội dung chuyên môn.
 
 Mỗi công việc chỉ chuyển sang hoàn thành khi có:
 - Người chịu trách nhiệm xác nhận.
