@@ -1,5 +1,7 @@
 # Minh chứng TV3
 
+**Phân định trách nhiệm:** TV3 chuẩn bị và phát triển mã nguồn Flume/Pig, fixture, cấu hình, schema và các lượt chạy mẫu thành phần được liệt kê dưới đây. TV2 là người tiếp nhận, tích hợp các thành phần TV3 với môi trường HDFS/JDBC chung và trực tiếp chạy batch tích hợp trên máy SUN. Vì vậy, các run mẫu/fixture bên dưới chứng minh quá trình phát triển và kiểm tra thành phần; kết quả batch tích hợp phải đối chiếu thêm evidence TV2, run ID tích hợp và log HDFS tương ứng. TV3 vẫn là người chịu trách nhiệm giải thích logic, kiểm tra schema và hỗ trợ sửa lỗi thuộc phần Flume/Pig.
+
 Mỗi thư mục `runs/<run_id>/` chứa `run.txt` ghi phạm vi và đường dẫn, log Pig hoặc Flume, bảng CSV đọc lại từ output, và đối chiếu số dòng nếu pipeline Pig hoàn tất. Không dùng các tập test tổng hợp để suy ra chất lượng dữ liệu EPA.
 
 | Run ID | Phạm vi | Trạng thái đã kiểm tra |
