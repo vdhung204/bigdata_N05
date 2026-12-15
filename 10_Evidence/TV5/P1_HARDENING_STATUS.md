@@ -8,7 +8,7 @@
 
 | Hạng mục | Thay đổi | Cách kiểm tra |
 |---|---|---|
-| Preflight dịch vụ | Thêm task preflight sau validate_input, trước các task ghi dữ liệu. Kiểm tra Java/Javac, Hadoop CLI/HDFS, Pig, Beeline/HiveServer2, MySQL reader, Connector/J, Flume agent và spool. | Có bộ kiểm thử mock tại 08_Airflow/tests/test_preflight.py. |
+| Preflight dịch vụ | Thêm task preflight sau validate_input, trước các task ghi dữ liệu. Chạy version probe Java/Javac/Pig; kiểm tra Hadoop CLI/HDFS, Beeline/HiveServer2, MySQL reader và số dòng ba bảng, Connector/J, Flume agent và spool. | Có bộ kiểm thử mock tại 08_Airflow/tests/test_preflight.py. |
 | PM10 trong sample_pm | verify_outputs.sh nhận sample_pm, kiểm tra tệp PM2.5 và PM10. Kích thước CSV PM10 được đọc từ ZIP nguồn đã tải và so sánh với HDFS. run_step.sh truyền đúng scope. | Đã thêm test_verify_outputs.py để mô phỏng HDFS bằng stub: trường hợp kích thước khớp qua, trường hợp lệch bị từ chối. Đã chạy mô phỏng tương đương và kiểm tra cú pháp Bash. |
 | Token Airflow | Dashboard chỉ chấp nhận HTTP với loopback; Airflow ở hostname từ xa phải dùng HTTPS. URL có user/password, query hoặc fragment vẫn bị từ chối. | Có kiểm thử URL trong 09_Dashboard/tests/test_dashboard.py; đã kiểm tra các trường hợp HTTPS, HTTP remote và loopback. |
 | Tài liệu | Cập nhật DAG lên 10 task, mô tả preflight, phạm vi sample/sample_pm và giới hạn full. | Đối chiếu README, Chương 7 và tài liệu minh chứng. |
@@ -42,6 +42,7 @@ Chạy từ gốc repository sau khi đã source cấu hình môi trường:
 source "$HOME/n05_pipeline.env"
 export AQ_PIPELINE_ENV="$HOME/n05_pipeline.env"
 
+python -m unittest discover -s 02_Hadoop/tests -v
 python -m unittest discover -s 08_Airflow/tests -v
 python -m unittest discover -s 09_Dashboard/tests -v
 
