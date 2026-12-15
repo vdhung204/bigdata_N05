@@ -1,3 +1,5 @@
+> **Cập nhật phạm vi downstream 16/12/2026:** TV1 vẫn bàn giao 36 ZIP Hourly nguồn giai đoạn 2020–2025. Phạm vi Curated/Hive đã nghiệm thu hiện tại chỉ là 18 partition (2023–2025 × sáu mã EPA). Không hiểu 18 partition là số ZIP nguồn còn lại; cũng không ghi TV3/TV4 đã xử lý Curated đủ 36 partition. Manifest và checksum nguồn không thay đổi.
+>
 # Dataset EPA AQS — TV1
 
 Phạm vi đồ án gồm sáu mã thông số (`44201`, `42401`, `42101`, `42602`, `88101`, `81102`) trong giai đoạn 2020–2025. Mỗi cặp mã và năm có một tệp `hourly_<mã>_<năm>.zip`. Điều kiện nghiệm thu dữ liệu chính là đủ 36 ZIP và tổng dung lượng thực tế trên 1.000.000.000 byte. [Danh mục dữ liệu US EPA AirData](https://aqs.epa.gov/aqsweb/airdata/download_files.html)
