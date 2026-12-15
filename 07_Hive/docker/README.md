@@ -8,20 +8,30 @@
 - Host WSL2: `127.0.0.1:11002 -> container:10002` (Hive Web UI).
 - Beeline chạy bên trong container vẫn kết nối `localhost:10000`; không đổi JDBC URL nội bộ. Mapping 11000/11002 tránh xung đột với Hive native đang chiếm cổng host 10000/10002.
 
-## Chạy TV4 tiếp theo bằng một lệnh (WSL Bash)
+## Triển khai full TV4 bằng một lệnh (khuyến nghị)
 
-Trên nhánh `feat/tv3-full-hive-verification-20261215`, chạy từ thư mục gốc repo:
+Đây là luồng triển khai chính thức sau khi TV3 đã xử lý đủ 36 partition trên HDFS. Script host tự stream dữ liệu từ HDFS của WSL2 sang Docker volume, không yêu cầu tạo thêm bản sao 38+ GB trên host.
 
-```bash
+`bash
 git fetch origin
-git checkout feat/tv3-full-hive-verification-20261215
+git switch --track origin/feat/tv3-full-hive-verification-20261215
 git pull --ff-only
 bash 07_Hive/docker/run_tv4_pipeline_and_push.sh
-```
+`
 
-Script kiểm tra HiveServer2 và số lượng dữ liệu đã stage. Nếu đã có ít nhất 36 curated partition, 36 quality CSV và 36 Flume log, script chạy full pipeline TV4 và truy vấn nghiệm thu 36 partition. Nếu chưa đủ, script vẫn triển khai JDBC + Daily AQI và ghi rõ phần full đang chờ bàn giao TV3. Khi kết thúc, script tự commit/push `10_Evidence/TV4/` và `11_Results/tv4_local_check/` lên nhánh hiện tại, kể cả log khi pipeline lỗi sau bước preflight. Không đưa raw data hoặc Parquet dung lượng lớn lên GitHub.
+Runner thực hiện theo thứ tự:
 
+1. Đọc curated, 36 quality summary và 36 Flume log từ HDFS local.
+2. Kiểm tra đủ 36 partition (2020-2025 x 6 parameter codes), kiểm tra schema và đối chiếu input/valid/reject.
+3. Stream từng file vào thư mục staging tạm trong Docker volume; tính SHA-256 trong lúc truyền và xác minh lại bên trong container.
+4. Chỉ sau khi checksum và phạm vi đạt, thay các thư mục đầu vào đang dùng. Dữ liệu mẫu cũ được giữ trong `/air_quality/_handoff_backups/<run_id>/`.
+5. Chạy full Hive pipeline, tái sử dụng các bảng JDBC đã nạp; không nạp lại ba CSV.
+6. Chạy assertion full 36 partition, đối chiếu độc lập sự kiện Daily AQI.
+7. Copy đủ sáu bộ Parquet ra `11_Results/TV4_DASHBOARD_EXPORT_FULL_<run_id>/`, lưu checksum/count và push minh chứng nhỏ lên GitHub.
 
+Chi tiết: [TV4_FULL_DEPLOYMENT.md](TV4_FULL_DEPLOYMENT.md).
+
+Nếu local checkout đang có dữ liệu/minh chứng chưa commit, bảo toàn chúng trước khi chuyển nhánh. Không dùng `git reset --hard`, `git clean` hoặc `docker compose down -v`.
 
 ## 1. Chuẩn bị gói JDBC
 
