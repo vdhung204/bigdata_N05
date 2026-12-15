@@ -1,6 +1,6 @@
 # 11_Results — Kết quả phân tích và kiểm thử
 
-Thư mục lưu kết quả Hive, export Parquet, bảng kiểm thử tổng hợp và các báo cáo đối chiếu dùng cho Chương 9.
+Thư mục lưu kết quả Hive, export Parquet, bảng kiểm thử tổng hợp và các báo cáo đối chiếu dùng cho Chương 9. TV3/TV4 cung cấp mã nguồn, cấu hình và lượt chạy mẫu của thành phần; TV2 là người trực tiếp ghép và chạy lượt tích hợp TV3/TV4 trên máy SUN. TV2 quản lý evidence vận hành tích hợp; TV3/TV4 xác nhận logic và kết quả chuyên môn.
 
 ## Bàn giao TV4 hiện hành — 15/12/2026
 
