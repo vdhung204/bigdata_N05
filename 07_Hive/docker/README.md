@@ -97,7 +97,7 @@ Không dùng `getmerge`: mỗi part file có header CSV riêng; ghép file sẽ 
 
 Chuyển nguyên thư mục `N05_TV3_HANDOFF_20261215` sang máy TV4 (ổ cứng ngoài hoặc kênh truyền nội bộ). Không đẩy dữ liệu 38 GB lên GitHub.
 
-Trên máy TV4, đặt thư mục tại ví dụ `D:\\N05_TV3_HANDOFF_20261215`. Mở WSL2 và kiểm tra checksum trước khi copy:
+Trên máy TV4, đặt thư mục tại ví dụ `D:\N05_TV3_HANDOFF_20261215`. Mở WSL2 và kiểm tra checksum trước khi copy:
 
 ```bash
 cd /mnt/d/N05_TV3_HANDOFF_20261215
@@ -110,16 +110,16 @@ Chạy PowerShell tại gốc repo trên máy TV4:
 
 ```powershell
 $compose = "07_Hive/docker/docker-compose.yml"
-$handoff = "D:\\N05_TV3_HANDOFF_20261215"
+$handoff = "D:\N05_TV3_HANDOFF_20261215"
 $cid = docker compose -p n05-tv4 -f $compose ps -q hive4
 if (-not $cid) { throw "Hive container is not running" }
 
 docker exec $cid mkdir -p /air_quality/curated /air_quality/reject /air_quality/output/pig /air_quality/logs
 
-docker cp "$handoff\\curated\\measurements" "$($cid):/air_quality/curated/"
-docker cp "$handoff\\reject\\hourly" "$($cid):/air_quality/reject/"
-docker cp "$handoff\\output\\pig\\quality_summary" "$($cid):/air_quality/output/pig/"
-docker cp "$handoff\\logs\\flume" "$($cid):/air_quality/logs/"
+docker cp "$handoff\curated\measurements" "$($cid):/air_quality/curated/"
+docker cp "$handoff\reject\hourly" "$($cid):/air_quality/reject/"
+docker cp "$handoff\output\pig\quality_summary" "$($cid):/air_quality/output/pig/"
+docker cp "$handoff\logs\flume" "$($cid):/air_quality/logs/"
 
 # Kiểm tra cấu trúc đã được copy vào container.
 docker exec $cid bash -lc "find /air_quality/curated/measurements -type d -name 'parameter_code=*' | wc -l"
@@ -148,8 +148,8 @@ Các file output nằm trong named volume `hive_air_quality`, không tự xuất
 ```powershell
 $compose = "07_Hive/docker/docker-compose.yml"
 $cid = docker compose -p n05-tv4 -f $compose ps -q hive4
-New-Item -ItemType Directory -Force .\\11_Results\\TV4_DASHBOARD_EXPORT | Out-Null
-docker cp "$($cid):/air_quality/output/dashboard" ".\\11_Results\\TV4_DASHBOARD_EXPORT\\"
+New-Item -ItemType Directory -Force .\11_Results\TV4_DASHBOARD_EXPORT | Out-Null
+docker cp "$($cid):/air_quality/output/dashboard" ".\11_Results\TV4_DASHBOARD_EXPORT\"
 ```
 
 Gói Parquet mẫu đã được đóng gói trong repo tại `11_Results/TV4_DASHBOARD_PM25_2020.zip`. TV5 có thể dùng gói này làm đầu vào mẫu; khi nghiệm thu full phải lấy export vừa tạo từ toàn bộ 36 partition.
