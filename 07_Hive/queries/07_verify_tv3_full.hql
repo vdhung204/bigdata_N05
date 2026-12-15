@@ -1,4 +1,4 @@
--- Full nghiệm thu TV3 -> TV4: 36 file Hourly (2020-2025 x 6 parameter codes).
+-- Nghiệm thu TV3 -> TV4: 18 partition Hourly (2023-2025 x 6 parameter codes).
 -- Chạy sau scripts/run_hive.sh; dữ liệu curated/quality/logs phải được stage trong volume Docker.
 -- Không hard-code số dòng từng file: đối chiếu theo quality summary thực tế do TV3 bàn giao.
 
@@ -7,15 +7,16 @@ USE air_quality;
 SHOW PARTITIONS stg_curated_hourly;
 SHOW PARTITIONS fact_hourly_measurement;
 
--- 1. Phạm vi: đủ 36 cặp năm / mã thông số, không thiếu hoặc trùng.
+-- 1. Phạm vi: đủ 18 cặp năm / mã thông số, không thiếu hoặc trùng.
 SELECT 'quality_scope' AS check_name,
        COUNT(*) AS quality_rows,
        COUNT(DISTINCT CONCAT(CAST(year AS STRING), '-', parameter_code)) AS unique_partitions,
        ASSERT_TRUE(
-           COUNT(*) = 36
-           AND COUNT(DISTINCT CONCAT(CAST(year AS STRING), '-', parameter_code)) = 36
-           AND COUNT(DISTINCT file_name) = 36
-           AND COUNT(DISTINCT year) = 6
+           COUNT(*) = 18
+           AND COUNT(DISTINCT CONCAT(CAST(year AS STRING), '-', parameter_code)) = 18
+           AND COUNT(DISTINCT file_name) = 18
+           AND COUNT(DISTINCT year) = 3
+           AND MIN(year) = 2023 AND MAX(year) = 2025
            AND COUNT(DISTINCT parameter_code) = 6
        ) AS assertion
 FROM data_quality_summary;
@@ -32,10 +33,10 @@ SELECT 'quality_reconciliation' AS check_name,
        ) AS assertion
 FROM data_quality_summary;
 
--- 3. Đủ 36 partition có dữ liệu ở staging và fact.
+-- 3. Đủ 18 partition có dữ liệu ở staging và fact.
 SELECT 'staging_partition_count' AS check_name,
        COUNT(*) AS actual_partitions,
-       ASSERT_TRUE(COUNT(*) = 36) AS assertion
+       ASSERT_TRUE(COUNT(*) = 18 AND COUNT(DISTINCT year) = 3) AS assertion
 FROM (
     SELECT year, parameter_code
     FROM stg_curated_hourly
@@ -132,7 +133,8 @@ FROM export_dashboard_aqi_events;
 
 SELECT 'export_data_quality' AS check_name, COUNT(*) AS actual_rows,
        ASSERT_TRUE(
-           COUNT(*) = 36
+           COUNT(*) = 18
+           AND COUNT(DISTINCT year) = 3
            AND SUM(input_rows) = SUM(valid_rows) + SUM(reject_rows)
        ) AS assertion
 FROM export_dashboard_data_quality;
