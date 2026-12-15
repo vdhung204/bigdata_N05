@@ -1,3 +1,5 @@
+> **Tài liệu lịch sử ngày 15/12/2026 — đã được thay thế về trạng thái hiện tại.** Nhận định "chưa merge" và số commit ahead trong tài liệu phản ánh thời điểm rà soát 15/12, không phải trạng thái 16/12. P1 hardening đã được tích hợp vào main. Xem [rà soát hiện hành 16/12](REVIEW_TV5_CURRENT_20261216.md) và [trạng thái P1](../10_Evidence/TV5/P1_HARDENING_STATUS.md).
+>
 # Rà soát nhánh TV5: Airflow, Dashboard và tích hợp
 
 **Repository:** vdhung204/bigdata_N05  
