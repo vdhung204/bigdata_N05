@@ -1,3 +1,5 @@
+> **Cập nhật trạng thái 16/12/2026:** DAG hiện có 10 task sau khi tích hợp P1 hardening vào main. Scope của DAG vẫn chỉ là sample/sample_pm; chưa hỗ trợ full 18 partition TV4 và chưa có minh chứng end-to-end với toàn bộ dịch vụ thật. Các bài kiểm thử mock/stub không thay thế ca retry Flume thật. Nội dung phía dưới mô tả thiết kế và các kiểm tra đã thực hiện, không phải xác nhận Airflow đã chạy toàn tuyến.
+>
 # Chương 7 Điều phối pipeline bằng Apache Airflow
 
 *Bản nháp kỹ thuật của TV5. Kết quả tích hợp sẽ được cập nhật sau lần chạy trên máy demo.*
