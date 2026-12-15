@@ -34,11 +34,42 @@ def run(args, check=True, **kwargs):
     return p
 
 
-def find_hdfs(root, kind):
-    p = run(["hdfs", "dfs", "-find", root, "-type", kind], check=False)
+def find_hdfs(root, kind, required=True):
+    """List HDFS entries recursively and classify them from ls permissions.
+
+    Hadoop dfs -find does not support POSIX -type predicates.
+    dfs -ls -R emits a permission column: directories start with 'd';
+    regular files start with '-'.
+    """
+    if kind not in ("d", "f"):
+        raise ValueError("kind must be d or f")
+    p = run(["hdfs", "dfs", "-ls", "-R", root], check=False)
     if p.returncode:
-        raise RuntimeError("Cannot read HDFS path " + root + ": " + p.stderr.strip())
-    return sorted(x.strip() for x in p.stdout.splitlines() if x.strip())
+        message = p.stderr.strip()
+        if not required and (
+            "No such file or directory" in message
+            or "File does not exist" in message
+            or "Path not found" in message
+        ):
+            return []
+        raise RuntimeError("Cannot read HDFS path " + root + ": " + message)
+
+    matches = []
+    for line in p.stdout.splitlines():
+        fields = line.split(maxsplit=7)
+        if len(fields) < 8:
+            continue
+        permission = fields[0]
+        path = fields[7]
+        if permission.startswith("d"):
+            entry_kind = "d"
+        elif permission.startswith("-"):
+            entry_kind = "f"
+        else:
+            continue
+        if entry_kind == kind:
+            matches.append(path)
+    return sorted(matches)
 
 
 def size_hdfs(path):
@@ -184,13 +215,10 @@ def main():
     if len(flume_files) != 36:
         raise RuntimeError("Expected 36 top-level Flume logs; found " + str(len(flume_files)))
 
-    reject_result = run(["hdfs", "dfs", "-find", REJECT, "-type", "f"], check=False)
-    reject_files = []
-    if reject_result.returncode == 0:
-        reject_files = [
-            p.strip() for p in reject_result.stdout.splitlines()
-            if p.strip() and PurePosixPath(p.strip()).name.startswith("part-")
-        ]
+    reject_files = [
+        p for p in find_hdfs(REJECT, "f", required=False)
+        if PurePosixPath(p).name.startswith("part-")
+    ]
 
     specs = []
     for src in curated_files:
