@@ -19,6 +19,9 @@ STAGE_RUN_ID="${TV4_STAGE_RUN_ID:-$RUN_ID}"
 HOST_EVIDENCE_DIR="10_Evidence/TV4/host_runs"
 mkdir -p "$HOST_EVIDENCE_DIR"
 HOST_LOG="$HOST_EVIDENCE_DIR/tv4_full_pipeline_${RUN_ID}.log"
+STAGE_EVIDENCE_DIR="10_Evidence/TV4/tv3_three_year_stage_${STAGE_RUN_ID}"
+EXPORT_EVIDENCE=""
+HANDOFF_DIR=""
 ALLOW_PUSH=0
 exec > >(tee -a "$HOST_LOG") 2>&1
 
@@ -28,10 +31,23 @@ push_evidence() {
     return 0
   fi
 
-  if [[ -d "10_Evidence/TV3/runs" ]]; then git add 10_Evidence/TV3/runs; fi
-  if [[ -d "10_Evidence/TV4" ]]; then git add 10_Evidence/TV4; fi
-  if [[ -d "11_Results/tv4_local_check" ]]; then git add 11_Results/tv4_local_check; fi
-  if [[ -d "11_Results/tv4_full_handoff" ]]; then git add 11_Results/tv4_full_handoff; fi
+  # Commit only artifacts created by this run. Leave older/unrelated local
+  # evidence untouched; in particular, do not sweep every file under TV4.
+  if [[ -f "$HOST_LOG" ]]; then git add "$HOST_LOG"; fi
+  if [[ -d "$STAGE_EVIDENCE_DIR" ]]; then git add "$STAGE_EVIDENCE_DIR"; fi
+
+  local hive_evidence_dir=""
+  hive_evidence_dir="$(find 10_Evidence/TV4 -maxdepth 1 -type d -name 'tv3_full_*' \
+    -printf '%T@ %p\\n' 2>/dev/null | sort -nr | head -1 | cut -d' ' -f2- || true)"
+  if [[ -n "$hive_evidence_dir" && -d "$hive_evidence_dir" ]]; then
+    git add "$hive_evidence_dir"
+  fi
+  if [[ -n "$EXPORT_EVIDENCE" && -d "$EXPORT_EVIDENCE" ]]; then
+    git add "$EXPORT_EVIDENCE"
+  fi
+  if [[ -n "$HANDOFF_DIR" && -d "$HANDOFF_DIR" ]]; then
+    git add "$HANDOFF_DIR"
+  fi
 
   local bad=""
   while IFS= read -r path; do
