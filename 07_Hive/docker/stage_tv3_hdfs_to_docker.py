@@ -309,6 +309,7 @@ print(json.dumps(out))
     ))
     print("REUSABLE_EXISTING_FILES=" + str(len(existing_inventory)), flush=True)
 
+    manifest_files = []
     progress = {"done": 0}
     progress_lock = threading.Lock()
 
