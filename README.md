@@ -66,19 +66,20 @@ Nếu Oozie/Sqoop là yêu cầu bắt buộc trong đề bài gốc, cần lưu
 | TV | Người phụ trách | Mảng | Chương |
 |---|---|---|---|
 | TV1 | Vương Đức Hùng | Dataset, manifest, data dictionary, kiểm định | 1, 3 |
-| TV2 | Trần Thái Dương | HDFS, MySQL, Java JDBC, tổng hợp báo cáo | 2, 4 |
+| TV2 | Trần Thái Dương | HDFS, MySQL, Java JDBC; tích hợp/chạy TV3–TV4 trên SUN; tiếp tục tích hợp TV5 và ghép báo cáo | 2, 4, tích hợp 9 |
 | TV3 | Lê Thị Quỳnh Anh | Flume, log, Pig, curated/reject | 5 |
 | TV4 | Đoàn Tiến Đạt | Hive, analytics, AQI, Data Contract, bảng kiểm thử | 6 |
 | TV5 | Nguyễn Duy Biền | Airflow, Dashboard, demo | 7, 8 |
 
 ## Việc còn lại
 
-1. Cài dependencies Dashboard trong venv; chạy schema/row-count test trên export 18 partition.
-2. TV5 nghiệm thu sáu trang Dashboard với Parquet mới, filter và CSV download.
-3. Đồng bộ publisher: sáu view cốt lõi bắt buộc, hai view mở rộng tùy chọn hoặc phải tạo thêm.
-4. Chốt cách chuyển Parquet từ Docker host/volume sang Airflow worker; không giả định dữ liệu đã có trên HDFS.
-5. Chạy Airflow sample/sample_pm với dịch vụ thật; lưu Graph/Grid, task logs và run ID. Thử retry Flume thật.
-6. TV2 hợp nhất báo cáo; cả nhóm review số liệu và giới hạn.
+1. TV2 cài dependencies Dashboard trong venv trên SUN; TV5 hỗ trợ code và kiểm tra.
+2. TV2 kiểm schema/row count sáu Parquet trên SUN; TV4 xác nhận số liệu.
+3. TV5 đồng bộ publisher: sáu view cốt lõi bắt buộc, hai view mở rộng tùy chọn hoặc phải tạo thêm.
+4. TV2 chốt cách chuyển Parquet từ Docker host/volume sang SUN/Airflow worker; không giả định dữ liệu đã có trên HDFS.
+5. TV2 chạy sáu trang Dashboard trên export 18 partition; TV5 phối hợp filter và CSV download.
+6. TV2 chạy Airflow sample/sample_pm với dịch vụ thật; TV5 hỗ trợ DAG, TV3/TV4 hỗ trợ phần thành phần; lưu Graph/Grid, task logs và run ID. Thử retry Flume thật.
+7. TV2 hợp nhất evidence tích hợp và báo cáo; cả nhóm review số liệu và giới hạn.
 
 ## Tài liệu điều hành hiện hành
 
