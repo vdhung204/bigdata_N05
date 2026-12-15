@@ -12,6 +12,7 @@ on:
       - "02_Hadoop/scripts/verify_outputs.sh"
       - "02_Hadoop/tests/**"
       - "09_Dashboard/airflow_status.py"
+      - "09_Dashboard/airflow_url_security.py"
       - "09_Dashboard/tests/test_dashboard.py"
       - ".github/workflows/tv5-p1-hardening.yml"
 
@@ -45,6 +46,7 @@ jobs:
             08_Airflow/scripts/check_inputs.py \
             08_Airflow/scripts/publish_dashboard.py \
             09_Dashboard/airflow_status.py \
+            09_Dashboard/airflow_url_security.py \
             09_Dashboard/tests/test_dashboard.py
 
       - name: Check Bash syntax
