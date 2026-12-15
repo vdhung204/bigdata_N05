@@ -59,7 +59,7 @@ hdfs dfs -get "/air_quality/jdbc/*.csv" "$DEST/"
 (cd "$DEST" && sha256sum *.csv > SHA256SUMS && zip "$DEST.zip" *.csv SHA256SUMS)
 ```
 
-TV2 tự gửi ZIP qua Drive/ổ dùng chung; chưa có link chia sẻ thật. Người nhận giải nén, chạy `sha256sum -c SHA256SUMS`, sau đó `hdfs dfs -mkdir -p /air_quality/jdbc` và `hdfs dfs -put *.csv /air_quality/jdbc/` (không dùng `-f`). TV5 có thể nhận export tổng hợp của TV4 tương tự, không cần MySQL chỉ để phát triển giao diện.
+TV2 tự gửi ZIP qua Drive/ổ dùng chung; chưa có link chia sẻ thật. Người nhận giải nén và kiểm `SHA256SUMS`. Với TV4, đặt thư mục `n05_jdbc_input` cạnh repo; Docker Compose mount read-only và `run_in_docker.sh` tự kiểm checksum/copy CSV vào named volume `/air_quality/jdbc/` (xem `07_Hive/docker/README.md`), không chạy `hdfs dfs -put` trên host cho bước này. TV5 nhận Parquet từ gói `11_Results/TV4_DASHBOARD_PM25_2020.zip` hoặc từ thư mục được copy ra host bằng `docker cp`; không cần MySQL chỉ để phát triển giao diện.
 
 ### Run ID dùng chung khi tích hợp
 Airflow đặt biến môi trường `AQ_RUN_ID` bằng run_id của DAG cho các task TV2, TV3, TV4; mỗi file log có `job_id` duy nhất độc lập. Nếu chạy tay và không đặt biến này, script tự tạo run_id. TV3/TV5 phải xác minh log của đúng run_id, không dùng log cũ. Các file log hoàn chỉnh được đưa vào spool sau khi đóng.
