@@ -2,8 +2,8 @@
 set -Eeuo pipefail
 
 # Run on the WSL host from the repository root.
-# Streams all 36 TV3 partitions from local HDFS into the Hive Docker volume,
-# runs TV4 without re-importing JDBC, exports six Parquet sets for TV5,
+# Reuses the verified 2023-2025 curated files already in the Docker volume,
+# stages 18 matching quality/Flume inputs, runs TV4 and exports six Parquet sets.
 # then pushes compact evidence (never the Parquet payloads).
 
 ROOT="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/../.." && pwd)"
@@ -12,7 +12,7 @@ cd "$ROOT"
 COMPOSE_FILE="07_Hive/docker/docker-compose.yml"
 PROJECT="n05-tv4"
 SERVICE="hive4"
-EXPECTED_BRANCH="${TV4_EXPECTED_BRANCH:-feat/tv3-full-hive-verification-20261215}"
+EXPECTED_BRANCH="${TV4_EXPECTED_BRANCH:-docs/tv4-docker-alignment-20261215}"
 BRANCH="$(git branch --show-current 2>/dev/null || true)"
 RUN_ID="$(date -u +%Y%m%dT%H%M%SZ)"
 STAGE_RUN_ID="${TV4_STAGE_RUN_ID:-$RUN_ID}"
@@ -48,7 +48,7 @@ push_evidence() {
   fi
 
   if ! git diff --cached --quiet; then
-    git commit -m "tv4: full 36-partition pipeline evidence ${RUN_ID}"
+    git commit -m "tv4: three-year 18-partition pipeline evidence ${RUN_ID}"
     git push -u origin "$BRANCH"
     echo "TV3_TV4_EVIDENCE_PUSHED branch=$BRANCH"
   else
@@ -69,7 +69,7 @@ finish() {
 trap finish EXIT
 
 echo "=================================================="
-echo " TV4 FULL PIPELINE: 36 TV3 PARTITIONS -> HIVE -> TV5"
+echo " TV4 THREE-YEAR PIPELINE: 18 TV3 PARTITIONS -> HIVE -> TV5"
 echo "=================================================="
 echo "RUN_ID=$RUN_ID"
 echo "STAGE_RUN_ID=$STAGE_RUN_ID"
@@ -101,7 +101,7 @@ STATUS="$(docker inspect -f '{{.State.Status}}' "$CID")"
 echo "CONTAINER=$CID STATUS=$STATUS"
 
 # Stage into a unique temporary directory; live inputs are not replaced until
-# every transferred file passes SHA-256 and the 36/36 manifest checks.
+# every staged file and reused curated file passes SHA-256 and the 18/18 checks.
 python3 07_Hive/docker/stage_tv3_hdfs_to_docker.py \
   --container "$CID" \
   --run-id "$STAGE_RUN_ID"
@@ -158,7 +158,7 @@ cat > "$HANDOFF_DIR/README.md" <<EOF
 # TV4 full-data handoff to TV5
 
 - Run ID: $RUN_ID
-- Source scope: 2020-2025 x six EPA parameter codes (36 partitions).
+- Source scope: 2023-2025 x six EPA parameter codes (18 partitions).
 - Hive runtime: Apache Hive 4.0.1 in Docker Compose.
 - Container output: /air_quality/output/dashboard/
 - Host export directory: $EXPORT_DIR
@@ -176,5 +176,5 @@ cp "$EXPORT_EVIDENCE/export_counts.tsv" "$HANDOFF_DIR/export_counts.tsv"
 
 echo "TV5_EXPORT_DIR=$EXPORT_DIR"
 echo "TV5_HANDOFF_DIR=$HANDOFF_DIR"
-echo "TV4_FULL_36_PARTITION_PIPELINE_COMPLETED"
+echo "TV4_THREE_YEAR_18_PARTITION_PIPELINE_COMPLETED"
 echo "TV5_SIX_PARQUET_EXPORT_READY"
