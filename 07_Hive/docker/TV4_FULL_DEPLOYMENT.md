@@ -1,53 +1,56 @@
-# TV4 full deployment: TV3 HDFS -> Hive Docker -> TV5 Parquet
+# TV4 deployment: TV3 three-year HDFS -> Hive Docker -> TV5 Parquet
 
-## Purpose
+## Phạm vi
 
-This is the production run path for TV4. It extends the already-executed PM2.5 2020 sample to the complete 36-partition scope (2020-2025 x six EPA parameter codes). It does not rerun the 35 TV3 Pig jobs and does not re-import the three JDBC CSV tables.
+Phạm vi Hourly chính thức cho lần nghiệm thu này là **2023–2025 × sáu EPA parameter codes** (`44201`, `42401`, `42101`, `42602`, `88101`, `81102`), tổng cộng **18 partition**.
 
-## What the one-command runner does
+Dữ liệu 2020–2022 đã được loại khỏi HDFS RAW/CURATED và Docker CURATED theo quyết định thu gọn. Không chạy lại 35 job Pig của TV3 và không nạp lại ba CSV JDBC.
 
-1. Reads the completed TV3 outputs from the local WSL HDFS:
-   - `/air_quality/curated/measurements/year=YYYY/parameter_code=XXXXX/`
-   - `/air_quality/output/pig/quality_summary/`
-   - `/air_quality/logs/flume/`
-   - `/air_quality/reject/hourly/` when reject part files exist.
-2. Requires exactly 36 curated partitions, 36 quality summary CSVs and 36 top-level Flume logs. It parses all 36 quality summaries and checks `input_rows = valid_rows + reject_rows`.
-3. Streams files from HDFS to a unique temporary directory inside the Docker named volume. It does not create another 38+ GB staging copy on the WSL host.
-4. Computes SHA-256 while streaming and verifies every staged file's size and SHA-256 inside the container.
-5. Only after verification, swaps the live curated/quality/Flume/reject directories. The previous sample inputs are preserved under `/air_quality/_handoff_backups/<run_id>/`; no named volume is deleted.
-6. Reuses existing `dim_site`, `dim_monitor` and `fact_daily_summary`; it does not reload JDBC. It refreshes AQI events from the existing Daily AQI fact, then runs Hourly fact loading, time aggregation, spatial analysis, quality aggregation and all six Dashboard Parquet exports.
-7. Runs the full 36-partition assertions and the independent 14,326-event Daily AQI CSV comparison.
-8. Copies the six Parquet datasets to `11_Results/TV4_DASHBOARD_EXPORT_FULL_<run_id>/` for TV5. It writes counts and SHA-256 evidence and pushes compact TV3/TV4 logs and reports to this branch. The Parquet payload itself is excluded from GitHub.
+Daily AQI JDBC là nguồn độc lập đã có trong Hive. Runner tiếp tục kiểm tra đối chiếu 14.326 AQI events; không thay đổi phạm vi nguồn Daily AQI trong lần thu gọn Hourly này.
 
-## Run
+## Runner thực hiện
 
-Run from WSL2 Ubuntu at the repository root, on branch `feat/tv3-full-hive-verification-20261215`:
+1. Đọc danh sách partition CURATED từ HDFS local và yêu cầu đúng 18 cặp năm/mã.
+2. Đọc manifest TV3 cũ trong Docker volume, đối chiếu từng file CURATED còn lại theo source path, kích thước và SHA-256.
+3. Xác minh trực tiếp 229 file CURATED hiện có trong Docker volume. Nếu file thiếu, thừa hoặc checksum sai, runner dừng; không truyền lại và không ghi đè CURATED.
+4. Chọn đúng 18 quality summary theo nội dung CSV; kiểm tra schema, tính duy nhất và `input_rows = valid_rows + reject_rows`.
+5. Chọn đúng 18 Flume log theo `run_id`/ `file_name`, yêu cầu mỗi cặp năm/mã có đúng một log.
+6. Chỉ truyền quality, Flume và reject (nếu có) vào staging tạm. Xác minh kích thước và SHA-256 trước khi thay các thư mục quality/Flume/reject đang dùng. CURATED được giữ nguyên.
+7. Chạy Hive full pipeline, tái sử dụng các bảng JDBC hiện có.
+8. Loại metadata partition 2020–2022 khỏi bảng staging/fact; repair staging và nạp đúng 18 partition Hourly 2023–2025.
+9. Chạy assertion cho quality, staging, fact và sáu Dashboard exports; đồng thời giữ kiểm tra độc lập Daily AQI.
+10. Xuất sáu bộ Parquet, tạo checksum/count evidence và tạo handoff note cho TV5. Parquet payload không được commit lên GitHub.
+
+## Chạy
+
+Chạy từ WSL Ubuntu trên máy TV2, tại repository root và đúng branch:
 
 ```bash
-git fetch origin
-git switch --track origin/feat/tv3-full-hive-verification-20261215
+cd /home/duong/bigdata_N05_tv2_full_review
 git pull --ff-only
 bash 07_Hive/docker/run_tv4_pipeline_and_push.sh
 ```
 
-If the local checkout already has uncommitted TV3/TV4 evidence, preserve it before switching branches. Do not reset or clean the working tree.
+Branch yêu cầu: `docs/tv4-docker-alignment-20261215`.
 
-## Output and handoff
+Không chạy `git reset --hard`, `git clean`, `docker compose down -v`, và không xóa named volumes.
+
+## Output
 
 - Host run log: `10_Evidence/TV4/host_runs/`
-- HDFS-to-Docker manifest and quality reconciliation: `10_Evidence/TV4/tv3_full_stage_<run_id>/`
-- Hive logs, full assertions and AQI comparison: `10_Evidence/TV4/tv3_full_<timestamp>/`
-- Parquet checksums and counts: `10_Evidence/TV4/full_export_<run_id>/`
+- Reuse/stage manifest và quality reconciliation: `10_Evidence/TV4/tv3_three_year_stage_<run_id>/`
+- Hive logs và assertions: `10_Evidence/TV4/tv3_full_<timestamp>/`
+- Parquet counts/checksum: `10_Evidence/TV4/full_export_<run_id>/`
 - TV5 handoff note: `11_Results/tv4_full_handoff/<run_id>/README.md`
-- Six Parquet directories for TV5: `11_Results/TV4_DASHBOARD_EXPORT_FULL_<run_id>/`
+- Sáu Parquet directories: `11_Results/TV4_DASHBOARD_EXPORT_FULL_<run_id>/`
 
-The six required directory names are `dashboard_kpi`, `dashboard_station_map`, `dashboard_trend`, `dashboard_aqi_events`, `dashboard_data_quality` and `dashboard_pipeline_status`.
+Sáu thư mục Parquet bắt buộc: `dashboard_kpi`, `dashboard_station_map`, `dashboard_trend`, `dashboard_aqi_events`, `dashboard_data_quality`, `dashboard_pipeline_status`.
 
-## Safety and storage
+## An toàn dữ liệu
 
-- The runner checks free space in the Docker volume before transfer.
-- If the 36/36 source scope or any checksum fails, the temporary stage is removed and the existing live sample inputs remain unchanged.
-- Previous inputs and previous Dashboard exports are preserved under `/air_quality/_handoff_backups/<run_id>/`.
-- Do not run `docker compose down -v`; it deletes the named volumes.
-- The Hive container reads `file:/air_quality/...` in its Docker volume. This is a Docker-volume deployment, not a claim that Hive is directly querying the TV3 NameNode.
-- Full Parquet data is not committed to GitHub. Share the host export directory with TV5 through the team's agreed file-sharing channel.
+- Không có bước nào truyền lại 18 GB CURATED nếu checksum hiện tại khớp manifest cũ.
+- Nếu manifest cũ không có đủ SHA-256, file CURATED không khớp hoặc HDFS scope không đủ 18 partition, runner dừng trước khi thay dữ liệu live.
+- Quality/Flume/reject cũ được backup tại `/air_quality/_handoff_backups/<run_id>/`.
+- Không xóa named volume `hive_air_quality`, `hive_warehouse`, `hive_metastore`.
+- Hive đọc `file:/air_quality/...` trong Docker volume; đây không phải truy vấn trực tiếp NameNode HDFS từ container.
+- Chia sẻ thư mục Parquet export với TV5 qua kênh lưu trữ nội bộ; không commit payload lên GitHub.
