@@ -18,9 +18,14 @@ RUN_ID="$(date -u +%Y%m%dT%H%M%SZ)"
 HOST_EVIDENCE_DIR="10_Evidence/TV4/host_runs"
 mkdir -p "$HOST_EVIDENCE_DIR"
 HOST_LOG="$HOST_EVIDENCE_DIR/tv4_pipeline_${RUN_ID}.log"
+ALLOW_PUSH=0
 exec > >(tee -a "$HOST_LOG") 2>&1
 
 push_evidence() {
+  if [[ "$ALLOW_PUSH" != "1" ]]; then
+    echo "EVIDENCE_NOT_PUSHED: branch/remote preflight did not pass."
+    return 0
+  fi
   git add 10_Evidence/TV4/
   if [[ -d "11_Results/tv4_local_check" ]]; then
     git add 11_Results/tv4_local_check/
@@ -62,6 +67,7 @@ if [[ "$BRANCH" != "$EXPECTED_BRANCH" ]]; then
   exit 21
 fi
 git remote get-url origin >/dev/null
+ALLOW_PUSH=1
 
 command -v docker >/dev/null
 docker compose -p "$PROJECT" -f "$COMPOSE_FILE" config --quiet
