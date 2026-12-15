@@ -1,6 +1,6 @@
 # TV5 — Evidence và trạng thái tích hợp
 
-> **Cập nhật hiện hành 16/12/2026.** Các phần bên dưới ghi lại các bài kiểm tra lịch sử ngày 09–13/12. Ảnh Dashboard cũ là bộ mẫu PM2.5 2020, không phải bằng chứng đã nghiệm thu export TV4 18 partition.
+> **Cập nhật hiện hành 16/12/2026.** TV5 chịu trách nhiệm phát triển mã nguồn Airflow/Dashboard. TV2 là đầu mối triển khai, cấu hình và trực tiếp chạy tích hợp trên máy SUN; TV5 phối hợp sửa code và xác nhận kết quả. Các phần bên dưới ghi lại các bài kiểm tra lịch sử ngày 09–13/12. Ảnh Dashboard cũ là bộ mẫu PM2.5 2020, không phải bằng chứng đã nghiệm thu export TV4 18 partition.
 
 ## Trạng thái mới nhất
 
@@ -17,13 +17,13 @@
 
 ## Việc cần capture tiếp theo
 
-1. Python version, venv, pip check và import probe cho Dashboard.
-2. Schema và row count của sáu view export mới.
-3. Ảnh sáu trang Dashboard chạy với export 18 partition, kèm filter và CSV download.
-4. Kết quả test bundle publisher khi thiếu/đủ hai view mở rộng.
-5. DAG Graph/Grid, preflight, task logs và run ID từ một lượt sample/sample_pm chạy với dịch vụ thật.
-6. Ca retry Flume thật và log HDFS đúng run ID.
-7. Thời gian chạy, lỗi, xử lý và giới hạn.
+1. TV2: Python version, gói `python3.12-venv`, venv, pip check và import probe trên SUN.
+2. TV2: schema và row count của sáu view export mới; TV4 xác nhận kết quả.
+3. TV2/TV5: ảnh sáu trang Dashboard chạy với export 18 partition, kèm filter và CSV download.
+4. TV5: kết quả test bundle publisher khi thiếu/đủ hai view mở rộng; TV2 xác nhận chạy trên SUN.
+5. TV2/TV5: DAG Graph/Grid, preflight, task logs và run ID từ một lượt sample/sample_pm chạy với dịch vụ thật.
+6. TV2: ca retry Flume thật và log HDFS đúng run ID; TV3/TV5 hỗ trợ.
+7. TV2 ghi thời gian chạy, lỗi, xử lý và giới hạn; các thành viên xác nhận phần chuyên môn.
 
 # TV5 — Kiểm tra môi trường phát triển 09/12/2026
 
