@@ -2,6 +2,27 @@
 
 Đây là runbook chính thức cho TV4. Môi trường đã được kiểm chứng là Docker Compose service `hive4` dùng image `apache/hive:4.0.1`. Chạy từ PowerShell tại thư mục gốc repo.
 
+## Cổng kết nối
+
+- Host WSL2: `127.0.0.1:11000 -> container:10000` (HiveServer2).
+- Host WSL2: `127.0.0.1:11002 -> container:10002` (Hive Web UI).
+- Beeline chạy bên trong container vẫn kết nối `localhost:10000`; không đổi JDBC URL nội bộ. Mapping 11000/11002 tránh xung đột với Hive native đang chiếm cổng host 10000/10002.
+
+## Chạy TV4 tiếp theo bằng một lệnh (WSL Bash)
+
+Trên nhánh `feat/tv3-full-hive-verification-20261215`, chạy từ thư mục gốc repo:
+
+```bash
+git fetch origin
+git checkout feat/tv3-full-hive-verification-20261215
+git pull --ff-only
+bash 07_Hive/docker/run_tv4_pipeline_and_push.sh
+```
+
+Script kiểm tra HiveServer2 và số lượng dữ liệu đã stage. Nếu đã có ít nhất 36 curated partition, 36 quality CSV và 36 Flume log, script chạy full pipeline TV4 và truy vấn nghiệm thu 36 partition. Nếu chưa đủ, script vẫn triển khai JDBC + Daily AQI và ghi rõ phần full đang chờ bàn giao TV3. Khi kết thúc, script tự commit/push `10_Evidence/TV4/` và `11_Results/tv4_local_check/` lên nhánh hiện tại, kể cả log khi pipeline lỗi sau bước preflight. Không đưa raw data hoặc Parquet dung lượng lớn lên GitHub.
+
+
+
 ## 1. Chuẩn bị gói JDBC
 
 Tạo thư mục `n05_jdbc_input` **cạnh repo** (cùng cấp với thư mục `bigdata_N05`), giải nén `TV4_JDBC_DATA.zip` vào đó. Bên trong cần có ba CSV và `SHA256SUMS`. Compose mount `../../../n05_jdbc_input:/n05_jdbc_input:ro`; script `run_in_docker.sh` kiểm tra checksum trong container trước khi copy CSV vào volume.
