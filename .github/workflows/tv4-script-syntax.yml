@@ -1,0 +1,31 @@
+name: TV4 script syntax
+
+on:
+  push:
+    branches:
+      - feat/tv3-full-hive-verification-20261215
+    paths:
+      - "07_Hive/docker/**"
+      - "07_Hive/scripts/run_hive.sh"
+      - ".github/workflows/tv4-script-syntax.yml"
+  pull_request:
+    paths:
+      - "07_Hive/docker/**"
+      - "07_Hive/scripts/run_hive.sh"
+      - ".github/workflows/tv4-script-syntax.yml"
+
+jobs:
+  syntax:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Check shell syntax
+        run: |
+          bash -n 07_Hive/docker/run_tv4_pipeline_and_push.sh
+          bash -n 07_Hive/docker/run_in_docker.sh
+          bash -n 07_Hive/scripts/run_hive.sh
+      - name: Check Python syntax
+        run: python -m py_compile 07_Hive/docker/stage_tv3_hdfs_to_docker.py
