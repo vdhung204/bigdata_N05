@@ -1,0 +1,58 @@
+name: TV5 P1 hardening checks
+
+on:
+  push:
+    branches:
+      - feature/tv5-p1-hardening
+  pull_request:
+    branches:
+      - main
+    paths:
+      - "08_Airflow/**"
+      - "02_Hadoop/scripts/verify_outputs.sh"
+      - "02_Hadoop/tests/**"
+      - "09_Dashboard/airflow_status.py"
+      - "09_Dashboard/airflow_url_security.py"
+      - "09_Dashboard/tests/test_dashboard.py"
+      - ".github/workflows/tv5-p1-hardening.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  static-and-unit:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Run Airflow preflight unit tests
+        run: python -m unittest discover -s 08_Airflow/tests -v
+
+      - name: Test HDFS output verifier
+        run: python -m unittest discover -s 02_Hadoop/tests -v
+
+      - name: Compile changed Python files
+        run: |
+          python -m py_compile \
+            08_Airflow/scripts/preflight.py \
+            08_Airflow/scripts/check_inputs.py \
+            08_Airflow/scripts/publish_dashboard.py \
+            09_Dashboard/airflow_status.py \
+            09_Dashboard/airflow_url_security.py \
+            09_Dashboard/tests/test_dashboard.py
+
+      - name: Check Bash syntax
+        run: |
+          bash -n 08_Airflow/scripts/run_step.sh
+          bash -n 02_Hadoop/scripts/verify_outputs.sh
+
+      - name: Check patch whitespace
+        run: git diff --check HEAD^ HEAD -- . ':(exclude)10_Evidence/**'

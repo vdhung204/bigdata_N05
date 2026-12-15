@@ -10,12 +10,16 @@ parameter_code="${TV3_PARAMETER_CODE:-88101}"
 }
 repo="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 run_id="${AQ_RUN_ID:-tv3_$(date -u +%Y%m%dT%H%M%SZ)_$$}"
-evidence="$repo/10_Evidence/TV3/runs/$run_id"
+output_run="${TV3_OUTPUT_RUN:-$run_id}"
+[[ "$output_run" =~ ^[A-Za-z0-9][A-Za-z0-9_.:+-]*$ ]] || {
+    echo 'Invalid TV3_OUTPUT_RUN' >&2; exit 2;
+}
+evidence="${TV3_EVIDENCE_ROOT:-$repo/10_Evidence/TV3/runs}/$output_run"
 mkdir -p "$evidence"
 
 if [[ "$mode" == test ]]; then
     input="${TV3_TEST_INPUT:-/home/admin1/air_quality_data/tv3_test/hourly_sample.csv}"
-    root="/home/admin1/air_quality_data/tv3_test/runs/$run_id"
+    root="/home/admin1/air_quality_data/tv3_test/runs/$output_run"
     execution=local
     [[ -f "$input" ]] || { echo "Missing input: $input" >&2; exit 1; }
     [[ ! -e "$root" ]] || { echo "Output exists: $root" >&2; exit 1; }
@@ -23,7 +27,7 @@ if [[ "$mode" == test ]]; then
     read_output() { cat "$1"/part-*; }
 else
     input="${TV3_SAMPLE_INPUT:-/air_quality/raw/hourly/year=$year/parameter_code=$parameter_code/hourly_${parameter_code}_${year}.csv}"
-    root="/air_quality/tv3_runs/$run_id"
+    root="/air_quality/tv3_runs/$output_run"
     execution=mapreduce
     hdfs dfs -test -e "$input" || { echo "Missing HDFS input: $input" >&2; exit 1; }
     if hdfs dfs -test -e "$root"; then echo "Output exists: $root" >&2; exit 1; fi
@@ -61,7 +65,7 @@ if [[ "$mode" == sample ]]; then
     reject_rows="$(awk -F= '$1=="reject_rows" {print $2}' "$evidence/row_count_reconciliation.txt")"
     python3 "$repo/05_Flume/scripts/write_processing_log.py" \
         --spool "${AQ_LOG_SPOOL:-$HOME/air_quality_data/logs/spool}" \
-        --run-id "$run_id" --job-id "${run_id}_pig_success" \
+        --run-id "$run_id" --job-id "${output_run}_pig_success" \
         --file-name "$(basename "$input")" --component pig --status SUCCESS \
         --input-rows "$input_rows" --output-rows "$valid_rows" \
         --reject-rows "$reject_rows" \

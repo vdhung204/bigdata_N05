@@ -1,6 +1,13 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
+
+case "${1:-}" in
+    '') ;;
+    --skip-jdbc) export TV4_SKIP_JDBC_LOAD=1 ;;
+    *) echo 'Usage: run_hive.sh [--skip-jdbc]' >&2; exit 2 ;;
+esac
+
 # Full TV4 Hive pipeline. In full mode, existing JDBC dimensions and Daily AQI
 # fact are reused; only DDL metadata and the AQI event table are refreshed.
 cd -- "$(dirname -- "$0")/.."
@@ -68,6 +75,9 @@ elif [[ "${TV4_SKIP_JDBC_LOAD:-0}" == "1" ]]; then
     elif ! run_hql "queries/06_dashboard_views.hql"; then
         status=FAILED
         msg="Failed queries/06_dashboard_views.hql"
+    elif ! run_hql "queries/09_dashboard_details.hql"; then
+        status=FAILED
+        msg="Failed queries/09_dashboard_details.hql"
     fi
 elif ! bash scripts/run_jdbc_aqi.sh --skip-dashboard-export; then
     status=FAILED
@@ -84,6 +94,9 @@ elif ! run_hql "queries/05_data_quality.hql"; then
 elif ! run_hql "queries/06_dashboard_views.hql"; then
     status=FAILED
     msg="Failed queries/06_dashboard_views.hql"
+elif ! run_hql "queries/09_dashboard_details.hql"; then
+    status=FAILED
+    msg="Failed queries/09_dashboard_details.hql"
 fi
 
 python3 - "$SPOOL" "$RUN_ID" "$JOB_ID" "$status" "$msg" <<'PY'

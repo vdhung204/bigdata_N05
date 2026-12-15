@@ -3,11 +3,18 @@
 set -euo pipefail
 [[ $# == 1 ]] || { echo 'Usage: publish_hive_handoff.sh <verified HDFS output root>' >&2; exit 2; }
 root="${1%/}"
-suffix="$(basename "$root")"
-run_id="$(basename "$(dirname "$root")")"
 repo="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
-evidence="$repo/10_Evidence/TV3/runs/$run_id/$suffix"
-metadata="$repo/10_Evidence/TV3/runs/$run_id/run.txt"
+evidence_root="${TV3_EVIDENCE_ROOT:-$repo/10_Evidence/TV3/runs}"
+if [[ "$(dirname "$root")" == /air_quality/tv3_runs ]]; then
+    run_id="$(basename "$root")"
+    suffix=verified
+    evidence="$evidence_root/$run_id"
+else
+    suffix="$(basename "$root")"
+    run_id="$(basename "$(dirname "$root")")"
+    evidence="$evidence_root/$run_id/$suffix"
+fi
+metadata="$evidence_root/$run_id/run.txt"
 [[ -f "$metadata" && -f "$evidence/row_count_reconciliation.txt" && \
    -f "$evidence/hive_quality_summary.csv" && -f "$evidence/hdfs_fsck.txt" ]] || {
     echo "Missing verified handoff evidence: $evidence" >&2; exit 1;
