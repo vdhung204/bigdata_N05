@@ -47,7 +47,7 @@ docker cp $qualityFile "$($cid):/air_quality/output/pig/quality_summary/"
 docker cp $flumeLog "$($cid):/air_quality/logs/flume/"
 ```
 
-Chạy pipeline tích hợp và truy vấn kiểm chứng:
+Chạy pipeline tích hợp và truy vấn kiểm chứng mẫu:
 
 ```powershell
 docker compose -p n05-tv4 -f 07_Hive/docker/docker-compose.yml exec -T hive4 bash /workspace/07_Hive/docker/run_in_docker.sh --tv3-sample
@@ -55,20 +55,106 @@ docker compose -p n05-tv4 -f 07_Hive/docker/docker-compose.yml exec -T hive4 bas
 
 Mốc kiểm chứng của mẫu: `stg_curated_hourly` và `fact_hourly_measurement` đều có **7.528.605 dòng**; quality summary ghi **0 reject**; xu hướng có **5.484 dòng**; bản đồ có **20.987 trạm**; sáu bộ Parquet được tạo. Xem log tại `10_Evidence/TV4/tv3_sample_20261213T081241Z/`.
 
-## 3. Lấy Parquet để bàn giao TV5
+## 3. Stage full 36 file TV3 vào volume Docker
+
+Chỉ thực hiện sau khi TV3 đã hoàn tất kiểm tra 36 quality summary và xác nhận từng partition. Kết quả audit ngày 15/12/2026 cho thấy curated có 36/36 partition, quality có 36 CSV, Flume có 36 log; tổng curated HDFS khoảng 38,17 GB. Vì vậy, cần chuẩn bị ổ đĩa còn trống đủ lớn ở máy trung chuyển và máy TV4.
+
+### 3.1 Xuất dữ liệu từ HDFS trên máy TV3
+
+Chạy trong WSL2 của TV3. Đổi `EXPORT` sang ổ đĩa/thư mục có đủ dung lượng nếu cần:
+
+```bash
+set -euo pipefail
+
+EXPORT="/mnt/d/N05_TV3_HANDOFF_20261215"
+
+mkdir -p "$EXPORT"/{curated,reject,output/pig,logs}
+
+df -h "$EXPORT"
+hdfs dfs -du -s -h /air_quality/curated/measurements
+hdfs dfs -du -s -h /air_quality/reject/hourly
+hdfs dfs -du -s -h /air_quality/output/pig/quality_summary
+hdfs dfs -du -s -h /air_quality/logs/flume
+
+# Giữ nguyên cây partition và từng part file; không dùng getmerge.
+hdfs dfs -get /air_quality/curated/measurements "$EXPORT/curated/"
+hdfs dfs -get /air_quality/reject/hourly "$EXPORT/reject/"
+hdfs dfs -get /air_quality/output/pig/quality_summary "$EXPORT/output/pig/"
+hdfs dfs -get /air_quality/logs/flume "$EXPORT/logs/"
+
+# Tạo checksum cho toàn bộ gói bàn giao.
+cd "$EXPORT"
+find curated reject output logs -type f -print0 | sort -z | xargs -0 sha256sum > SHA256SUMS
+sha256sum -c SHA256SUMS
+
+echo "TV3_HANDOFF_EXPORT=$EXPORT"
+du -sh "$EXPORT"
+```
+
+Không dùng `getmerge`: mỗi part file có header CSV riêng; ghép file sẽ tạo header lặp và làm sai dữ liệu. Giữ nguyên `year=YYYY/parameter_code=XXXXX`.
+
+### 3.2 Chuyển gói sang máy TV4
+
+Chuyển nguyên thư mục `N05_TV3_HANDOFF_20261215` sang máy TV4 (ổ cứng ngoài hoặc kênh truyền nội bộ). Không đẩy dữ liệu 38 GB lên GitHub.
+
+Trên máy TV4, đặt thư mục tại ví dụ `D:\\N05_TV3_HANDOFF_20261215`. Mở WSL2 và kiểm tra checksum trước khi copy:
+
+```bash
+cd /mnt/d/N05_TV3_HANDOFF_20261215
+sha256sum -c SHA256SUMS
+```
+
+### 3.3 Copy vào Docker named volume
+
+Chạy PowerShell tại gốc repo trên máy TV4:
+
+```powershell
+$compose = "07_Hive/docker/docker-compose.yml"
+$handoff = "D:\\N05_TV3_HANDOFF_20261215"
+$cid = docker compose -p n05-tv4 -f $compose ps -q hive4
+if (-not $cid) { throw "Hive container is not running" }
+
+docker exec $cid mkdir -p /air_quality/curated /air_quality/reject /air_quality/output/pig /air_quality/logs
+
+docker cp "$handoff\\curated\\measurements" "$($cid):/air_quality/curated/"
+docker cp "$handoff\\reject\\hourly" "$($cid):/air_quality/reject/"
+docker cp "$handoff\\output\\pig\\quality_summary" "$($cid):/air_quality/output/pig/"
+docker cp "$handoff\\logs\\flume" "$($cid):/air_quality/logs/"
+
+# Kiểm tra cấu trúc đã được copy vào container.
+docker exec $cid bash -lc "find /air_quality/curated/measurements -type d -name 'parameter_code=*' | wc -l"
+docker exec $cid bash -lc "find /air_quality/output/pig/quality_summary -maxdepth 1 -type f -name 'quality_*.csv' | wc -l"
+docker exec $cid bash -lc "find /air_quality/logs/flume -maxdepth 1 -type f | wc -l"
+```
+
+Kết quả mong đợi: 36 curated partition, 36 quality CSV và 36 Flume log. Reject có thể không có file dữ liệu nếu quality summary xác nhận `reject_rows=0`; không tự tạo dữ liệu giả cho partition rỗng.
+
+### 3.4 Chạy nghiệm thu full
+
+Sau khi staging đủ dữ liệu và ba số đếm trên đúng, chạy:
+
+```powershell
+docker compose -p n05-tv4 -f 07_Hive/docker/docker-compose.yml exec -T hive4 bash /workspace/07_Hive/docker/run_in_docker.sh --tv3-full
+```
+
+Lệnh chạy pipeline Hive đầy đủ, sau đó chạy `07_Hive/queries/07_verify_tv3_full.hql`. Query đối chiếu 36 cặp năm/mã chất, quality summary, số dòng staging/fact theo từng partition, các trường sau cast và sáu bộ Parquet Dashboard. Nếu assertion thất bại, script dừng; không bàn giao cho TV5 trước khi xử lý.
+
+Không chạy `--tv3-sample` để thay thế nghiệm thu full. Không cần chạy lại Pig trên TV3.
+
+## 4. Lấy Parquet để bàn giao TV5
 
 Các file output nằm trong named volume `hive_air_quality`, không tự xuất hiện trong thư mục repo trên host. Copy thư mục dashboard ra máy host:
 
 ```powershell
 $compose = "07_Hive/docker/docker-compose.yml"
 $cid = docker compose -p n05-tv4 -f $compose ps -q hive4
-New-Item -ItemType Directory -Force .\11_Results\TV4_DASHBOARD_EXPORT | Out-Null
-docker cp "$($cid):/air_quality/output/dashboard" ".\11_Results\TV4_DASHBOARD_EXPORT\"
+New-Item -ItemType Directory -Force .\\11_Results\\TV4_DASHBOARD_EXPORT | Out-Null
+docker cp "$($cid):/air_quality/output/dashboard" ".\\11_Results\\TV4_DASHBOARD_EXPORT\\"
 ```
 
-Gói Parquet mẫu đã được đóng gói trong repo tại `11_Results/TV4_DASHBOARD_PM25_2020.zip`. TV5 có thể dùng gói này làm đầu vào mẫu; trước khi dùng full cần nhận export tương ứng với toàn bộ phạm vi dữ liệu đã xử lý.
+Gói Parquet mẫu đã được đóng gói trong repo tại `11_Results/TV4_DASHBOARD_PM25_2020.zip`. TV5 có thể dùng gói này làm đầu vào mẫu; khi nghiệm thu full phải lấy export vừa tạo từ toàn bộ 36 partition.
 
-## 4. Lưu trữ và dừng dịch vụ
+## 5. Lưu trữ và dừng dịch vụ
 
 Compose hiện có ba named volumes:
 
