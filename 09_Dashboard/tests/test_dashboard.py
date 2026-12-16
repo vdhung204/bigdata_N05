@@ -191,5 +191,65 @@ class DashboardTest(unittest.TestCase):
                       get.call_args_list[1].args[1])
 
 
+    def test_tv4_full_export_18_partitions_on_all_six_pages(self):
+        export_value = os.environ.get("AQ_DASHBOARD_FULL_EXPORT_DIR")
+        if not export_value:
+            self.skipTest("Set AQ_DASHBOARD_FULL_EXPORT_DIR to the TV4 18-partition export")
+        export = Path(export_value).expanduser().resolve()
+        self.assertTrue(export.is_dir(), f"Missing TV4 export: {export}")
+
+        def read_view(view):
+            folder = export / view
+            self.assertTrue(folder.is_dir(), f"Missing view directory: {view}")
+            parts = sorted(
+                part for part in folder.iterdir()
+                if part.is_file()
+                and part.suffix in {"", ".parquet"}
+                and not part.name.startswith((".", "_"))
+            )
+            self.assertTrue(parts, f"No Parquet parts for {view}")
+            return pd.concat([pd.read_parquet(part) for part in parts], ignore_index=True)
+
+        kpi = read_view("dashboard_kpi")
+        stations = read_view("dashboard_station_map")
+        trend_data = read_view("dashboard_trend")
+        events = read_view("dashboard_aqi_events")
+        quality_data = read_view("dashboard_data_quality")
+        pipeline_data = read_view("dashboard_pipeline_status")
+
+        self.assertEqual(len(kpi), 1)
+        self.assertTrue({"state_code", "county_code", "site_num", "latitude", "longitude"}.issubset(stations))
+        self.assertTrue({
+            "year_month", "parameter_code", "units_of_measure", "sample_count",
+            "mean_measurement", "min_measurement", "max_measurement",
+        }.issubset(trend_data))
+        self.assertEqual(len(events), 14326)
+        self.assertEqual(events["event_id"].nunique(), 14326)
+        self.assertEqual(len(quality_data), 18)
+        self.assertEqual(pd.to_numeric(quality_data["input_rows"]).sum(), 89363969)
+        self.assertEqual(pd.to_numeric(quality_data["valid_rows"]).sum(), 89363969)
+        self.assertEqual(pd.to_numeric(quality_data["reject_rows"]).sum(), 0)
+        self.assertEqual(pd.to_numeric(quality_data["duplicate_candidates"]).sum(), 0)
+        self.assertEqual(len(pipeline_data), 18)
+        self.assertEqual(set(pipeline_data["component"].astype(str)), {"pig"})
+        self.assertEqual(set(pipeline_data["status"].astype(str)), {"SUCCESS"})
+
+        with patch.dict(os.environ, {"AQ_DASHBOARD_DATA_DIR": str(export)}):
+            overview = self.render("overview")
+            self.assertTrue(overview.metric)
+            station_page = self.render("station_map")
+            self.assertTrue(station_page.get("deck_gl_json_chart"))
+            trend_page = self.render("trend")
+            self.assertTrue(trend_page.get("plotly_chart"))
+            self.assertTrue(trend_page.get("download_button"))
+            aqi_page = self.render("aqi")
+            self.assertTrue(aqi_page.get("plotly_chart"))
+            self.assertTrue(aqi_page.get("download_button"))
+            quality_page = self.render("quality")
+            self.assertTrue(quality_page.dataframe)
+            pipeline_page = self.render("pipeline")
+            self.assertTrue(pipeline_page.dataframe)
+
+
 if __name__ == "__main__":
     unittest.main()

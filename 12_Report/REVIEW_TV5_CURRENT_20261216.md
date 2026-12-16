@@ -18,8 +18,8 @@ Mã nguồn TV5 đã được tích hợp vào main: Airflow DAG 10 task, prefli
 | Dashboard | Sáu trang; CSV/Parquet multipart; PyDeck | Mã nguồn có |
 | TV4 data handoff | Sáu view cốt lõi; 14 part files; checksum 28/28 đạt | Đã bàn giao |
 | Dashboard trên 18 partition | Chưa có ảnh/log mới | Chưa nghiệm thu |
-| Publisher | Code yêu cầu 8 view; TV4 handoff có 6 view | Contract mismatch cần sửa |
-| Filesystem source | Publisher mặc định dùng HDFS dfs -get; TV4 export hiện từ Docker named volume/host | Chưa khớp; cần chốt copy/host path |
+| Publisher | Đã sửa: 6 view cốt lõi bắt buộc + 2 view mở rộng optional; hỗ trợ local host source qua AQ_DASHBOARD_SOURCE_DIR hoặc HDFS fallback | Code fix và unit tests đã bổ sung; cần chạy test trên SUN |
+| Filesystem source | Publisher hỗ trợ AQ_DASHBOARD_SOURCE_DIR để copy từ host export; HDFS vẫn là fallback khi không đặt biến | Đã có cơ chế; cần chạy thật trên SUN và xác minh checksum |
 | Tích hợp TV3/TV4 trên SUN | TV2 trực tiếp ghép và chạy các phần Flume/Pig/Hive trên máy SUN; TV3/TV4 cung cấp mã nguồn, cấu hình và lượt chạy mẫu, phối hợp xác nhận | TV2 là integration runner; TV3/TV4 vẫn là chủ sở hữu thành phần |
 | Airflow live E2E | Chưa có run thật toàn tuyến do TV2 vận hành trên SUN | Chưa nghiệm thu |
 | Flume retry thật | Các ca trước dùng JSONL/mock | Chưa nghiệm thu |
@@ -44,21 +44,17 @@ Hive 4.0.1 dùng Docker named volume, URI file:/air_quality. Không tuyên bố 
 
 ## 4. Lỗi môi trường được phát hiện trên máy TV2 ngày 16/12
 
-Người dùng chạy Python 3.12.3 hệ thống. Schema probe và unittest ban đầu dừng ở `ModuleNotFoundError: No module named pandas`. Lần tạo venv sau đó tiếp tục thất bại vì Ubuntu thiếu `ensurepip` và gói `python3.12-venv`. Do đó:
-- Parquet chưa được đọc.
-- Unit tests chưa thực thi.
-- Chưa có căn cứ kết luận code hoặc Parquet bị lỗi.
-- Cần cài gói hệ thống bằng `sudo apt install python3.12-venv`, sau đó tạo lại venv riêng trong `09_Dashboard`, cài `requirements-lock.txt`, chạy `pip check`/import probe rồi mới chạy schema/unit tests.
+Người dùng chạy Python 3.12.3 hệ thống. Lần đầu schema probe/unit tests dừng vì thiếu pandas; lần tạo venv dở dang thất bại do thiếu ensurepip. Sau đó đã cài `python3.12-venv`, tạo lại venv riêng, cài requirements-lock, `pip check` sạch và import probe thành công. Bộ 9 test hiện có chạy `OK` trong 12.472 giây.
 
-Không dùng `sudo pip`; dependencies của Dashboard chỉ cài trong venv.
+**Không diễn giải quá kết quả:** các test hiện hữu dùng fixture và gói PM2.5 2020 cũ; dù AQ_DASHBOARD_DATA_DIR được đặt tới export 18 partition, setUp thay nó bằng thư mục tạm. Bài test chuyên biệt đọc export 18 partition đã được bổ sung nhưng cần chạy với AQ_DASHBOARD_FULL_EXPORT_DIR. Không dùng `sudo pip`; dependencies chỉ cài trong venv.
 
 ## 5. Việc cần TV5 thực hiện
 
 1. TV2 cài `python3.12-venv`, tạo venv Dashboard trên SUN và cài requirements-lock; TV5 hỗ trợ nếu lỗi dependency.
 2. TV2 chạy kiểm tra sáu Parquet trên SUN; TV5 xác nhận data-access code; TV4 xác nhận schema/row counts và ý nghĩa số liệu.
-3. TV5 sửa publisher theo quy tắc sáu view bắt buộc + hai view mở rộng optional; TV2 chạy kiểm thử tích hợp trên SUN.
-4. TV2 chốt cơ chế copy Parquet từ Docker host/volume tới Dashboard/Airflow worker và kiểm tra checksum; TV4 hỗ trợ xác nhận nguồn export.
-5. TV2 chạy sáu trang Dashboard trên export 18 partition ở SUN; TV5 hỗ trợ sửa code, filter tests và CSV download.
+3. Publisher đã sửa theo quy tắc sáu view bắt buộc + hai view mở rộng optional; TV2 chạy unit tests publisher và local source trên SUN.
+4. Publisher đã hỗ trợ AQ_DASHBOARD_SOURCE_DIR để copy Parquet từ Docker host export; TV2 chạy thật, kiểm tra checksum và xác nhận nguồn export.
+5. TV2 chạy test_tv4_full_export_18_partitions_on_all_six_pages trên SUN, sau đó chụp sáu trang Dashboard, filter và CSV download; TV5 hỗ trợ xác nhận hành vi.
 6. TV5 hoàn thiện DAG; TV2 cấu hình preflight và chạy Airflow sample/sample_pm trên SUN bằng dịch vụ thật, lưu Graph/Grid, task logs và run ID.
 7. TV2 vận hành ca retry bằng Flume agent thật; TV3 hỗ trợ agent/spool, TV5 cấu hình retry policy.
 8. TV2 cập nhật evidence tích hợp và báo cáo Chương 9; TV5 cập nhật Chương 7–8 theo kết quả đã xác nhận.
@@ -66,8 +62,8 @@ Không dùng `sudo pip`; dependencies của Dashboard chỉ cài trong venv.
 ## 6. Điều kiện đóng TV5
 
 - Sáu trang Dashboard đọc đúng export mới; số liệu/filters/download được đối chiếu.
-- Publisher không fail vì thiếu hai view optional.
-- Cơ chế chuyển file và checksum được ghi rõ.
+- Publisher chấp nhận sáu view bắt buộc, kiểm tra optional nếu có.
+- Local source đã được chạy thật và checksum được xác nhận.
 - Airflow DAG parse không lỗi, preflight đạt trên dịch vụ thật.
 - Có ít nhất một DAG sample/sample_pm live run; không dùng mock.
 - Có ca retry Flume thật, đúng run ID.

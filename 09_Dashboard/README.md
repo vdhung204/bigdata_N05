@@ -19,7 +19,7 @@ Sáu view cốt lõi:
 
 Export có 14 part files, trong đó station map có chín part. Dung lượng khoảng 3,6 MB; checksum 28/28 mục đạt. Xem [TV4 handoff](../11_Results/tv4_full_handoff/20261215T162455Z/README.md).
 
-**Hai view mở rộng chưa có trong gói này:** dashboard_trend_detail và dashboard_aqi_daily. Publisher Airflow hiện khai báo tám view; TV5 phải đồng bộ contract theo hướng sáu view cốt lõi bắt buộc + hai view optional, hoặc tạo hai export mở rộng trước khi yêu cầu bắt buộc. Không để thiếu view mở rộng làm fail sáu trang cốt lõi.
+**Hai view mở rộng chưa có trong gói này:** dashboard_trend_detail và dashboard_aqi_daily. Publisher đã được đồng bộ: sáu view cốt lõi là bắt buộc; dashboard_trend_detail và dashboard_aqi_daily là optional. Nếu optional được cung cấp, publisher vẫn kiểm tra dữ liệu không rỗng. Publisher hỗ trợ AQ_DASHBOARD_SOURCE_DIR để copy từ thư mục host đã xác minh; nếu không đặt biến này, chế độ HDFS là mặc định.
 
 Nếu TV5 chạy trên máy khác, chuyển đủ sáu thư mục Parquet qua kênh chia sẻ đã thống nhất, sau đó kiểm tra checksum. Không giả định máy TV5 đọc trực tiếp Docker named volume hay HDFS.
 
@@ -44,6 +44,7 @@ Chạy kiểm thử với export TV4 mới:
 
 ~~~bash
 export AQ_DASHBOARD_DATA_DIR="$PWD/11_Results/TV4_DASHBOARD_EXPORT_FULL_20261215T162455Z"
+export AQ_DASHBOARD_FULL_EXPORT_DIR="$AQ_DASHBOARD_DATA_DIR"
 cd 09_Dashboard
 python -m unittest discover -s tests -v
 ~~~
@@ -106,5 +107,5 @@ TV5 cần lưu bằng chứng mới dưới 10_Evidence/TV5, tối thiểu:
 7. Các view mở rộng nếu được bổ sung; nếu chưa có, ghi optional/not supplied.
 8. Run ID TV4 và checksum của đúng export.
 
-Ảnh cũ trong dashboard_tv4_pm25_2020 là minh chứng mẫu PM2.5 2020 ngày 13/12; không dùng ảnh đó làm bằng chứng Dashboard đã nghiệm thu export 18 partition mới.
+Ảnh cũ trong dashboard_tv4_pm25_2020 là minh chứng mẫu PM2.5 2020 ngày 13/12; không dùng ảnh đó làm bằng chứng Dashboard đã nghiệm thu export 18 partition mới. Test test_tv4_full_export_18_partitions_on_all_six_pages chỉ chạy khi đặt AQ_DASHBOARD_FULL_EXPORT_DIR; test đối chiếu 18 quality rows, 89.363.969 input/valid rows, 14.326 AQI events và render cả sáu trang.
 

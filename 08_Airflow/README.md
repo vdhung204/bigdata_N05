@@ -81,27 +81,29 @@ Trong UI, trigger DAG với config scope=sample hoặc scope=sample_pm. Trước
 | hive_load | Tạo/kiểm tra schema Hive, nạp JDBC và AQI |
 | hive_analysis | Chạy HiveQL và xuất dữ liệu Dashboard |
 | validate_outputs | Kiểm tra kết quả mẫu theo scope |
-| export_dashboard | Công bố bundle Dashboard của đúng run |
+| export_dashboard | Công bố bundle Dashboard của đúng run: sáu view cốt lõi bắt buộc, hai view mở rộng optional |
 
-## 6. Điểm tích hợp đang chờ TV5 xử lý
+## 6. Handoff Dashboard TV4 → TV5
 
-### 6.1 Publisher 8 view nhưng TV4 bàn giao 6 view
+### 6.1 Sáu view cốt lõi bắt buộc, hai view mở rộng tùy chọn
 
-publish_dashboard.py hiện yêu cầu:
-- Sáu view cốt lõi: dashboard_kpi, dashboard_station_map, dashboard_trend, dashboard_aqi_events, dashboard_data_quality, dashboard_pipeline_status.
-- Hai view mở rộng: dashboard_trend_detail, dashboard_aqi_daily.
+Publisher đã được đồng bộ theo hợp đồng TV4:
+- Sáu view bắt buộc: dashboard_kpi, dashboard_station_map, dashboard_trend, dashboard_aqi_events, dashboard_data_quality, dashboard_pipeline_status.
+- Hai view tùy chọn: dashboard_trend_detail và dashboard_aqi_daily. Nếu được cung cấp, publisher vẫn kiểm tra tệp không rỗng; nếu chưa có thì không làm hỏng sáu trang cốt lõi.
 
-TV4 run 20261215T162455Z mới bàn giao sáu view cốt lõi. TV5 cần sửa publisher và test theo quy tắc sáu bắt buộc + hai optional, hoặc tạo hai view mở rộng trước khi bắt buộc chúng. Không báo bundle lỗi chỉ vì hai view mở rộng chưa được bàn giao.
+Kiểm thử publisher nằm tại 08_Airflow/tests/test_publish_dashboard.py. Bộ sáu view TV4 run 20261215T162455Z được chấp nhận; thiếu một view cốt lõi hoặc có view optional rỗng sẽ bị từ chối.
 
-### 6.2 Đường lấy Parquet không khớp filesystem hiện tại
+### 6.2 Nguồn Parquet: thư mục local hoặc HDFS
 
-Publisher mặc định dùng hdfs dfs -get từ /air_quality/output/dashboard. Tuy nhiên Hive TV4 hiện ghi vào Docker named volume local (URI file:/air_quality), sau đó TV4 copy export ra host. Chưa chứng minh các Parquet này có trên HDFS.
+Hive TV4 hiện ghi vào Docker named volume local (URI file:/air_quality), sau đó TV2 xuất Parquet ra thư mục host. Không tuyên bố các Parquet này có sẵn trên HDFS.
 
-TV5/TV4 phải chốt cơ chế copy host export tới Airflow worker, kiểm tra checksum và truyền AQ_DASHBOARD_EXPORT_ROOT. Chỉ dùng HDFS source khi có bằng chứng Parquet đã được publish lên HDFS.
+Để publisher đóng gói một thư mục host đã được chuyển và xác minh, đặt AQ_DASHBOARD_SOURCE_DIR trỏ tới thư mục chứa các view; publisher copy sáu view bắt buộc và các view optional nếu có, sau đó validate trước khi công bố theo AQ_RUN_ID. Nếu không đặt biến này, publisher giữ cách lấy từ HDFS /air_quality/output/dashboard. Có thể tiếp tục dùng AQ_DASHBOARD_EXPORT_SCRIPT cho adapter riêng, nhưng không đặt đồng thời với AQ_DASHBOARD_SOURCE_DIR.
 
-### 6.3 Phạm vi full
+Với Dashboard chạy trực tiếp trên export TV4 hiện tại, đặt AQ_DASHBOARD_DATA_DIR tới 11_Results/TV4_DASHBOARD_EXPORT_FULL_20261215T162455Z. Đây là handoff TV4 độc lập; không coi nó là output của một Airflow DAG run sample.
 
-DAG enum chỉ có sample/sample_pm. TV4 đã nghiệm thu 18 partition thủ công/qua runner TV4, nhưng không đồng nghĩa Airflow đã điều phối 18 partition. Muốn mở rộng DAG cần thiết kế lịch 18 tổ hợp năm/mã, run ID, log, retry, kiểm tra target và tiêu chí tổng hợp.
+### 6.3 Phạm vi full vẫn chưa được điều phối bằng DAG
+
+DAG enum chỉ có sample/sample_pm. TV4 đã nghiệm thu 18 partition thủ công/qua runner TV4, nhưng không đồng nghĩa Airflow đã điều phối 18 partition. Không trigger full qua DAG hiện tại. Muốn mở rộng DAG cần thiết kế lịch 18 tổ hợp năm/mã, run ID, log, retry, kiểm tra target và tiêu chí tổng hợp.
 
 ## 7. Kiểm thử
 
