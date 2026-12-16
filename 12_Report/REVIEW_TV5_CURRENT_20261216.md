@@ -1,13 +1,13 @@
-# Rà soát hiện trạng TV5 — 16/12/2026
+# Rà soát hiện trạng TV5 — cập nhật sau kiểm thử 16/12/2026 07:29
 
 **Repository:** vdhung204/bigdata_N05
 **Nhánh mã nguồn gốc:** main
 **Nhánh tài liệu cập nhật:** docs/current-scope-and-assignments-20261216
-**Phương pháp:** đối chiếu mã nguồn, README, manifest, evidence TV2–TV5 và trạng thái Git; bổ sung thông tin người dùng xác nhận về phân công thực thi trên máy SUN. Không tự chạy job dữ liệu mới trên máy người dùng.
+**Phương pháp:** đối chiếu mã nguồn, README, manifest, evidence TV2–TV5, trạng thái Git và kết quả kiểm thử Dashboard do TV2 chạy trên máy SUN ngày 16/12/2026. Không tự chạy job dữ liệu mới trên máy người dùng.
 
 ## 1. Kết luận
 
-Mã nguồn TV5 đã được tích hợp vào main: Airflow DAG 10 task, preflight/P1 hardening và Streamlit Dashboard sáu trang. TV4 đã bàn giao export mới cho 18 partition. Theo phân công thực tế, TV3/TV4 chuẩn bị mã nguồn/cấu hình và các lượt chạy mẫu; **TV2 là người trực tiếp tiếp nhận, tích hợp và chạy phần Flume/Pig của TV3 cùng Hive của TV4 trên máy SUN**. TV5 tiếp tục là chủ trì code Airflow/Dashboard; TV2 sẽ triển khai và chạy tích hợp trên SUN, TV5 phối hợp xử lý code và xác nhận. TV5 **chưa hoàn tất nghiệm thu tích hợp** vì chưa có evidence Dashboard chạy trên export mới và chưa có Airflow live end-to-end với các dịch vụ thật.
+Mã nguồn TV5 đã được tích hợp vào main: Airflow DAG 10 task, preflight/P1 hardening và Streamlit Dashboard sáu trang. Ngày 16/12, TV2 trực tiếp chạy Dashboard trên export TV4 18 partition ở SUN và đạt **11/11 tests PASS trong 14.552 giây**, gồm bài test chuyên biệt render sáu trang và đọc export thật. PR #10 cập nhật UI đã merge vào main bằng commit `aefa03c5efc289f3a9f3c78d42f42159bec9124a`. Theo phân công, TV3/TV4 sở hữu mã nguồn và logic thành phần; **TV2 trực tiếp tiếp nhận, tích hợp và chạy Flume/Pig của TV3 cùng Hive của TV4 trên SUN**. TV5 sở hữu code Airflow/Dashboard; TV2 là integration runner trên SUN, TV5 phối hợp sửa code và xác nhận. TV5 hiện đã đạt kiểm thử tự động Dashboard trên export 18 partition; ảnh UI sau sửa và thao tác CSV thủ công còn cần capture. Airflow live end-to-end và retry Flume thật vẫn chưa nghiệm thu.
 
 ## 2. Trạng thái theo hạng mục
 
@@ -15,10 +15,10 @@ Mã nguồn TV5 đã được tích hợp vào main: Airflow DAG 10 task, prefli
 |---|---|---|
 | Airflow DAG | 10 task; scope sample/sample_pm; preflight | Mã nguồn đã tích hợp |
 | P1 hardening | Preflight, PM10 sample_pm, HTTPS policy; CI run #12 đạt mock/stub tests | Đã tích hợp; live services vẫn chờ |
-| Dashboard | Sáu trang; CSV/Parquet multipart; PyDeck | Mã nguồn có |
+| Dashboard | Sáu trang; CSV/Parquet multipart; PyDeck; PR #10 UI fixes đã merge main | 11/11 tests PASS trên export TV4 18 partition tại SUN |
 | TV4 data handoff | Sáu view cốt lõi; 14 part files; checksum 28/28 đạt | Đã bàn giao |
-| Dashboard trên 18 partition | Chưa có ảnh/log mới | Chưa nghiệm thu |
-| Publisher | Đã sửa: 6 view cốt lõi bắt buộc + 2 view mở rộng optional; hỗ trợ local host source qua AQ_DASHBOARD_SOURCE_DIR hoặc HDFS fallback | Code fix và unit tests đã bổ sung; cần chạy test trên SUN |
+| Dashboard trên 18 partition | 11/11 tests PASS trên SUN; test chuyên biệt `test_tv4_full_export_18_partitions_on_all_six_pages` đạt | Đạt kiểm thử tự động; ảnh sau sửa UI và kiểm tra CSV thủ công còn cần capture |
+| Publisher | Đã sửa: 6 view cốt lõi bắt buộc + 2 view mở rộng optional; hỗ trợ local host source qua AQ_DASHBOARD_SOURCE_DIR hoặc HDFS fallback | Code fix và unit tests đã bổ sung; publisher local-source copy/checksum trên SUN chưa được ghi nhận trong lượt test Dashboard |
 | Filesystem source | Publisher hỗ trợ AQ_DASHBOARD_SOURCE_DIR để copy từ host export; HDFS vẫn là fallback khi không đặt biến | Đã có cơ chế; cần chạy thật trên SUN và xác minh checksum |
 | Tích hợp TV3/TV4 trên SUN | TV2 trực tiếp ghép và chạy các phần Flume/Pig/Hive trên máy SUN; TV3/TV4 cung cấp mã nguồn, cấu hình và lượt chạy mẫu, phối hợp xác nhận | TV2 là integration runner; TV3/TV4 vẫn là chủ sở hữu thành phần |
 | Airflow live E2E | Chưa có run thật toàn tuyến do TV2 vận hành trên SUN | Chưa nghiệm thu |
@@ -44,31 +44,29 @@ Hive 4.0.1 dùng Docker named volume, URI file:/air_quality. Không tuyên bố 
 
 ## 4. Lỗi môi trường được phát hiện trên máy TV2 ngày 16/12
 
-Người dùng chạy Python 3.12.3 hệ thống. Lần đầu schema probe/unit tests dừng vì thiếu pandas; lần tạo venv dở dang thất bại do thiếu ensurepip. Sau đó đã cài `python3.12-venv`, tạo lại venv riêng, cài requirements-lock, `pip check` sạch và import probe thành công. Bộ 9 test hiện có chạy `OK` trong 12.472 giây.
+Người dùng chạy Python 3.12.3 hệ thống; lần đầu thiếu pandas và tạo venv thất bại do thiếu `ensurepip`. Sau đó đã cài `python3.12-venv`, tạo venv riêng, cài requirements-lock, `pip check` sạch và import probe thành công. Ngày 16/12, TV2 chạy lại bộ test trên SUN với `AQ_DASHBOARD_DATA_DIR` và `AQ_DASHBOARD_FULL_EXPORT_DIR` cùng trỏ tới export TV4 ở workspace TV2. Kết quả mới nhất là **11/11 tests PASS trong 14.552 giây**. Thư mục export tồn tại, `du -sh` trả 3.6M; export counts TV4 ghi 14 Parquet part files.
 
-**Không diễn giải quá kết quả:** các test hiện hữu dùng fixture và gói PM2.5 2020 cũ; dù AQ_DASHBOARD_DATA_DIR được đặt tới export 18 partition, setUp thay nó bằng thư mục tạm. Bài test chuyên biệt đọc export 18 partition đã được bổ sung nhưng cần chạy với AQ_DASHBOARD_FULL_EXPORT_DIR. Không dùng `sudo pip`; dependencies chỉ cài trong venv.
+Các cảnh báo `No runtime found` và `missing ScriptRunContext` phát sinh do Streamlit được gọi trong chế độ unittest/bare mode; chúng không làm test fail. Không dùng `sudo pip`; dependencies chỉ cài trong venv.
 
-## 5. Việc cần TV5 thực hiện
+## 5. Việc còn lại
 
-1. TV2 cài `python3.12-venv`, tạo venv Dashboard trên SUN và cài requirements-lock; TV5 hỗ trợ nếu lỗi dependency.
-2. TV2 chạy kiểm tra sáu Parquet trên SUN; TV5 xác nhận data-access code; TV4 xác nhận schema/row counts và ý nghĩa số liệu.
-3. Publisher đã sửa theo quy tắc sáu view bắt buộc + hai view mở rộng optional; TV2 chạy unit tests publisher và local source trên SUN.
-4. Publisher đã hỗ trợ AQ_DASHBOARD_SOURCE_DIR để copy Parquet từ Docker host export; TV2 chạy thật, kiểm tra checksum và xác nhận nguồn export.
-5. TV2 chạy test_tv4_full_export_18_partitions_on_all_six_pages trên SUN, sau đó chụp sáu trang Dashboard, filter và CSV download; TV5 hỗ trợ xác nhận hành vi.
-6. TV5 hoàn thiện DAG; TV2 cấu hình preflight và chạy Airflow sample/sample_pm trên SUN bằng dịch vụ thật, lưu Graph/Grid, task logs và run ID.
-7. TV2 vận hành ca retry bằng Flume agent thật; TV3 hỗ trợ agent/spool, TV5 cấu hình retry policy.
-8. TV2 cập nhật evidence tích hợp và báo cáo Chương 9; TV5 cập nhật Chương 7–8 theo kết quả đã xác nhận.
+1. TV2 mở lại Dashboard từ `main` mới, capture ảnh sáu trang sau sửa UI, kiểm tra bộ lọc thông số/bản đồ và thao tác tải CSV; lưu ảnh và CSV vào evidence.
+2. TV2 chạy publisher với `AQ_DASHBOARD_SOURCE_DIR` trên SUN và đối chiếu checksum bundle nếu publisher được dùng trong Airflow; chưa coi unit test publisher là bằng chứng copy local đã chạy thật.
+3. TV2 cấu hình preflight và chạy DAG `sample` hoặc `sample_pm` trên dịch vụ thật; TV5 hỗ trợ code, TV3/TV4 hỗ trợ Flume/Pig/Hive. DAG chưa hỗ trợ 18 partition hoặc 36 ZIP.
+4. Chạy ca retry Flume bằng agent thật, lưu trạng thái `up_for_retry`, lần chạy lại thành công và log HDFS đúng run ID.
+5. TV2 hoàn thiện Chương 9 và ghép bản báo cáo; TV1/TV3/TV4/TV5 xác nhận các chương chuyên môn của mình.
 
 ## 6. Điều kiện đóng TV5
 
-- Sáu trang Dashboard đọc đúng export mới; số liệu/filters/download được đối chiếu.
-- Publisher chấp nhận sáu view bắt buộc, kiểm tra optional nếu có.
-- Local source đã được chạy thật và checksum được xác nhận.
-- Airflow DAG parse không lỗi, preflight đạt trên dịch vụ thật.
-- Có ít nhất một DAG sample/sample_pm live run; không dùng mock.
-- Có ca retry Flume thật, đúng run ID.
-- TV4 xác nhận số liệu Hive; TV3 xác nhận handoff Curated/log; TV2 xác nhận HDFS/JDBC.
-- Giới hạn scope sample/sample_pm và 18 partition được ghi rõ; không tuyên bố full 36.
+- [x] Sáu trang Dashboard đã qua 11/11 kiểm thử tự động trên export TV4 18 partition.
+- [x] Publisher contract đã thống nhất sáu view cốt lõi bắt buộc + hai view mở rộng optional ở mức mã nguồn/unit test.
+- [ ] Capture ảnh sáu trang sau sửa UI, kiểm tra bộ lọc và tải CSV thủ công.
+- [ ] Chạy publisher local source trên SUN và xác minh checksum bundle nếu sử dụng trong Airflow.
+- [ ] Airflow DAG parse/preflight đạt trên dịch vụ thật.
+- [ ] Có ít nhất một DAG sample/sample_pm live run; không dùng mock.
+- [ ] Có ca retry Flume thật, đúng run ID.
+- [x] TV4 handoff 18 partition đã có evidence; TV2 xác nhận Dashboard đọc export; TV3/TV4/TV5 vẫn cần review chéo chương chuyên môn.
+- [x] Giới hạn scope sample/sample_pm và 18 partition được ghi rõ; không tuyên bố full 36.
 
 ## 7. Tài liệu liên quan
 
