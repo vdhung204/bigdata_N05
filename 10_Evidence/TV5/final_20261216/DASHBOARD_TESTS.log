@@ -1,0 +1,36 @@
+2026-12-16 08:34:21.034 WARNING streamlit.runtime.caching.cache_data_api: No runtime found, using MemoryCacheStorageManager
+2026-12-16 08:34:21.035 WARNING streamlit.runtime.caching.cache_data_api: No runtime found, using MemoryCacheStorageManager
+2026-12-16 08:34:21.147 WARNING streamlit.runtime.caching.cache_data_api: No runtime found, using MemoryCacheStorageManager
+test_airflow_latest_run_and_task_states (test_dashboard.DashboardTest.test_airflow_latest_run_and_task_states) ... 2026-12-16 08:34:21.461 WARNING streamlit.runtime.scriptrunner_utils.script_run_context: Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+ok
+test_airflow_url_allows_http_only_for_loopback (test_dashboard.DashboardTest.test_airflow_url_allows_http_only_for_loopback) ... ok
+test_airflow_url_requires_https_for_remote_hosts (test_dashboard.DashboardTest.test_airflow_url_requires_https_for_remote_hosts) ... ok
+test_all_six_pages_with_temporary_exports (test_dashboard.DashboardTest.test_all_six_pages_with_temporary_exports) ... 2026-12-16 08:34:22.045 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+2026-12-16 08:34:22.432 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+2026-12-16 08:34:22.600 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+2026-12-16 08:34:22.829 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+2026-12-16 08:34:23.114 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+2026-12-16 08:34:23.285 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+ok
+test_county_filter_on_parquet_and_event_export (test_dashboard.DashboardTest.test_county_filter_on_parquet_and_event_export) ... 2026-12-16 08:34:23.567 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+ok
+test_entrypoint_runs_without_export (test_dashboard.DashboardTest.test_entrypoint_runs_without_export) ... 2026-12-16 08:34:23.885 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+ok
+test_epa_parameter_and_internal_aqi_labels_are_complete (test_dashboard.DashboardTest.test_epa_parameter_and_internal_aqi_labels_are_complete) ... ok
+test_hive_aqi_daily_includes_days_below_event_threshold (test_dashboard.DashboardTest.test_hive_aqi_daily_includes_days_below_event_threshold) ... 2026-12-16 08:34:24.034 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+ok
+test_hive_detail_reads_selected_partition (test_dashboard.DashboardTest.test_hive_detail_reads_selected_partition) ... 2026-12-16 08:34:24.285 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+ok
+test_tv4_export_on_all_six_pages (test_dashboard.DashboardTest.test_tv4_export_on_all_six_pages) ... 2026-12-16 08:34:25.291 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+2026-12-16 08:34:25.897 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+2026-12-16 08:34:29.046 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+2026-12-16 08:34:29.490 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+2026-12-16 08:34:30.515 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+2026-12-16 08:34:30.686 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+ok
+test_tv4_full_export_18_partitions_on_all_six_pages (test_dashboard.DashboardTest.test_tv4_full_export_18_partitions_on_all_six_pages) ... skipped 'Set AQ_DASHBOARD_FULL_EXPORT_DIR to the TV4 18-partition export'
+
+----------------------------------------------------------------------
+Ran 11 tests in 11.340s
+
+OK (skipped=1)

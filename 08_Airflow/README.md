@@ -1,132 +1,81 @@
-# Điều phối EPA AQS bằng Airflow — TV5
+# Airflow — kiểm định handoff EPA AQS hiện có
 
-**Phân công tích hợp:** TV5 là tác giả/chủ trì mã nguồn DAG, task, preflight và retry policy. TV2 là người triển khai, cấu hình dependency và trực tiếp chạy thử/tích hợp DAG trên máy SUN sau khi hoàn tất phần TV3/TV4; TV5 phối hợp sửa code và xác nhận kết quả. TV3/TV4 hỗ trợ xử lý lỗi thuộc Flume/Pig/Hive. Không ghi TV5 đã nghiệm thu live E2E chỉ dựa trên DAG code hoặc mock test.
+## DAG chính
 
-DAG epa_air_quality_pipeline có 10 task và chạy thủ công với hai scope:
-- sample: PM2.5 năm 2020.
-- sample_pm: PM2.5 và PM10 năm 2020.
+Giữ dag_id epa_air_quality_pipeline, chuyển DAG thành bộ điều phối kiểm định chỉ đọc cho dữ liệu TV4 đã hoàn thành:
 
-Cả hai scope dùng các tệp bổ trợ. DAG không hỗ trợ full 18 partition hiện tại. Kiểm tra manifest/raw full của TV2 không phải bằng chứng TV3/Hive/Dashboard đã xử lý full. Mỗi lần chỉ cho phép một DAG run hoạt động trên cùng Airflow.
+- 18 partition: 2023–2025 × sáu mã EPA 42101, 42401, 42602, 44201, 81102, 88101.
+- 89.363.969 dòng input/valid; 0 reject; 0 duplicate candidates.
+- 229 curated part files, 18 quality CSV, 18 Flume JSONL logs.
+- Sáu bộ Parquet Dashboard: KPI, station map, trend, AQI events, data quality, pipeline status.
 
-## 1. Cài đặt trên Ubuntu/WSL2
+DAG chạy thủ công (schedule=None), gồm năm task:
 
-Airflow dùng Python 3.11 riêng theo constraints. Không cài Airflow vào Python hệ thống hoặc dùng chung venv với Dashboard.
+1. validate_hdfs_curated_quality_18: kiểm tra 18 thư mục curated, 229 part files/byte size theo TV4 stage manifest, 18 quality CSV và reject.
+2. validate_hive_partitions_quality_18: kiểm tra đủ 18 partition staging/fact, quality summary 18 dòng, tổng input/valid/reject/duplicate và KPI. Không quét lại 89 triệu fact rows.
+3. validate_dashboard_parquet_6: kiểm tra sáu view, file count/byte size theo manifest và đọc Parquet bằng PyArrow.
+4. validate_flume_jsonl_18: đọc 18 log JSONL đã tồn tại và xác minh event Pig SUCCESS theo run/file. Không khởi động Flume agent.
+5. publish_validation_evidence: tạo summary JSON/Markdown theo Airflow run ID khi bốn kiểm định đều SUCCESS.
 
-~~~bash
-python3.11 -m venv "$HOME/.venvs/n05-airflow"
-source "$HOME/.venvs/n05-airflow/bin/activate"
-python -m pip install -r 08_Airflow/requirements/requirements.txt \
-  --constraint https://raw.githubusercontent.com/apache/airflow/constraints-3.4.0/constraints-3.11.txt
-python -m pip check
-export AIRFLOW_HOME="$HOME/.local/state/n05-airflow"
-export AIRFLOW__CORE__DAGS_FOLDER="$PWD/08_Airflow/dags"
-airflow db migrate
-airflow dags list --local
-airflow dags list-import-errors --local
-airflow tasks list epa_air_quality_pipeline
-~~~
+Đây không phải pipeline RAW-to-CURATED chạy lại từ đầu. DagRun chứng minh Airflow đã điều phối kiểm định các artefact đã xử lý; không ghi rằng lượt chạy này đã thực hiện ingestion, JDBC, Pig hoặc Hive transformation.
 
-## 2. DAG hiện tại
+## Ranh giới an toàn
 
-Task theo thứ tự:
+DAG không gọi run_step.sh và không thực thi RAW ingestion/HDFS upload, JDBC import, Flume agent start, Pig cleaning, Hive DDL/INSERT/LOAD/export hoặc Dashboard export/copy/overwrite.
 
-1. validate_input
-2. preflight
-3. upload_raw_hdfs
-4. jdbc_import
-5. pig_clean
-6. verify_flume_logs
-7. hive_load
-8. hive_analysis
-9. validate_outputs
-10. export_dashboard
+HDFS chỉ dùng test/count/ls/cat; Hive chỉ SHOW PARTITIONS và SELECT; Parquet chỉ được đọc. Dữ liệu chỉ ghi vào 10_Evidence/TV5/airflow_validation/<run_id>/.
 
-Preflight kiểm tra executable, Java/Javac/Pig, Hadoop CLI/HDFS, MySQL reader và số dòng ba bảng, Connector/J, Beeline/HiveServer2, thư mục spool và tiến trình Flume agent.
+Hive TV4 dùng Docker named volume URI file:/air_quality; không tuyên bố Hive đọc trực tiếp WSL HDFS.
 
-Không trigger scope full. Chỉ trigger sample hoặc sample_pm sau khi kiểm tra target chưa tồn tại và các dịch vụ thật đã sẵn sàng.
+## Cấu hình SUN/WSL2
 
-## 3. Điều kiện máy tích hợp
+    cd ~/bigdata_N05_tv5_integrated
+    source "$HOME/.venvs/n05-airflow/bin/activate"
+    source "$HOME/n05_pipeline.env"
+    export AIRFLOW_HOME="$HOME/.local/state/n05-airflow"
+    export AIRFLOW__CORE__DAGS_FOLDER="$PWD/08_Airflow/dags"
+    airflow dags list-import-errors --local
+    airflow dags list --local
 
-Worker cần:
-- Java/Javac, Hadoop CLI/HDFS, Pig, Beeline.
-- MySQL reader, Connector/J và ba bảng đã nạp.
-- HiveServer2 trả lời SELECT 1.
-- Flume agent chạy độc lập, dùng đúng spool và HDFS sink.
-- AQ_RUN_ID thống nhất qua các bước; không đọc log cũ.
-- Curated/reject target của sample chưa tồn tại; script TV3 từ chối ghi đè.
+n05_pipeline.env cần HADOOP_HOME, HADOOP_CONF_DIR, JAVA_HOME, HIVE_BEELINE_URL. Không đưa token/password vào Git.
 
-Không đặt lệnh khởi chạy Flume daemon trong BashOperator. Agent chạy độc lập trên worker.
+Dashboard export mặc định:
+$HOME/bigdata_N05_tv2_full_review/11_Results/TV4_DASHBOARD_EXPORT_FULL_20261215T162455Z
 
-## 4. Cấu hình và trigger
+Dashboard Python mặc định:
+$HOME/bigdata_N05_tv2_full_review/09_Dashboard/.venv-linux/bin/python
 
-~~~bash
-cp -n 08_Airflow/pipeline.env.example "$HOME/n05_pipeline.env"
-export AQ_PIPELINE_ENV="$HOME/n05_pipeline.env"
-# Điền PATH, JDBC, spool Flume, HIVE_BEELINE_URL theo máy tích hợp.
-airflow standalone
-~~~
+Có thể override AQ_TV4_DASHBOARD_EXPORT_DIR và AQ_DASHBOARD_PYTHON.
 
-Trong UI, trigger DAG với config scope=sample hoặc scope=sample_pm. Trước đó phải chuẩn bị MySQL, JDBC reader, Connector/J, HDFS, HiveServer2 và Flume agent. Preflight không thay thế bước cấu hình dịch vụ.
+## Thay DAG cục bộ cũ
 
-## 5. Task và đầu ra
+DAG tv4_existing_data_validation được tạo cục bộ để kiểm tra handoff. Chuyển nó ra khỏi Airflow DAG folder để Airflow không nạp DAG thứ hai; giữ lại file:
 
-| Task | Công việc |
-|---|---|
-| validate_input | Kiểm tra manifest theo scope đã chọn |
-| preflight | Kiểm tra các executable/dịch vụ; không chạy job dữ liệu |
-| upload_raw_hdfs | Gọi ingestion TV2; sample_pm thêm PM10 2020 |
-| jdbc_import | Gọi Java JDBC wrapper; MySQL đã được chuẩn bị trước |
-| pig_clean | Gọi Pig validate/clean/quality và publish handoff |
-| verify_flume_logs | Xác minh JSONL đã đóng, đúng run ID; có retry |
-| hive_load | Tạo/kiểm tra schema Hive, nạp JDBC và AQI |
-| hive_analysis | Chạy HiveQL và xuất dữ liệu Dashboard |
-| validate_outputs | Kiểm tra kết quả mẫu theo scope |
-| export_dashboard | Công bố bundle Dashboard của đúng run: sáu view cốt lõi bắt buộc, hai view mở rộng optional |
+    cd ~/bigdata_N05_tv5_integrated
+    mkdir -p 08_Airflow/archive
+    if [ -f 08_Airflow/dags/tv4_existing_data_validation.py ]; then
+      mv 08_Airflow/dags/tv4_existing_data_validation.py \
+         "08_Airflow/archive/tv4_existing_data_validation.py.$(date -u +%Y%m%dT%H%M%SZ).disabled"
+    fi
 
-## 6. Handoff Dashboard TV4 → TV5
+Không xóa airflow.db, DAG run cũ hoặc 10_Evidence/TV5/airflow_validation/. Giữ script validate_existing_tv4.py cũ để truy vết; DAG mới dùng validate_existing_tv4_handoff.py.
 
-### 6.1 Sáu view cốt lõi bắt buộc, hai view mở rộng tùy chọn
+## Kiểm tra và kích hoạt
 
-Publisher đã được đồng bộ theo hợp đồng TV4:
-- Sáu view bắt buộc: dashboard_kpi, dashboard_station_map, dashboard_trend, dashboard_aqi_events, dashboard_data_quality, dashboard_pipeline_status.
-- Hai view tùy chọn: dashboard_trend_detail và dashboard_aqi_daily. Nếu được cung cấp, publisher vẫn kiểm tra tệp không rỗng; nếu chưa có thì không làm hỏng sáu trang cốt lõi.
+    python3 -m py_compile 08_Airflow/dags/epa_air_quality_pipeline.py 08_Airflow/scripts/validate_existing_tv4_handoff.py
+    python -m unittest 08_Airflow/tests/test_validate_existing_tv4_handoff.py -v
+    airflow dags list-import-errors --local
+    airflow dags list --local | grep epa_air_quality_pipeline
 
-Kiểm thử publisher nằm tại 08_Airflow/tests/test_publish_dashboard.py. Bộ sáu view TV4 run 20261215T162455Z được chấp nhận; thiếu một view cốt lõi hoặc có view optional rỗng sẽ bị từ chối.
+Sau khi DAG parse sạch và HDFS/Hive/Dashboard export sẵn sàng:
 
-### 6.2 Nguồn Parquet: thư mục local hoặc HDFS
+    airflow dags unpause epa_air_quality_pipeline
 
-Hive TV4 hiện ghi vào Docker named volume local (URI file:/air_quality), sau đó TV2 xuất Parquet ra thư mục host. Không tuyên bố các Parquet này có sẵn trên HDFS.
+Trigger thủ công epa_air_quality_pipeline trên Airflow UI. DAG mới không còn scope=sample/sample_pm; không trigger DAG cũ.
 
-Để publisher đóng gói một thư mục host đã được chuyển và xác minh, đặt AQ_DASHBOARD_SOURCE_DIR trỏ tới thư mục chứa các view; publisher copy sáu view bắt buộc và các view optional nếu có, sau đó validate trước khi công bố theo AQ_RUN_ID. Nếu không đặt biến này, publisher giữ cách lấy từ HDFS /air_quality/output/dashboard. Có thể tiếp tục dùng AQ_DASHBOARD_EXPORT_SCRIPT cho adapter riêng, nhưng không đặt đồng thời với AQ_DASHBOARD_SOURCE_DIR.
+## Evidence
 
-Với Dashboard chạy trực tiếp trên export TV4 hiện tại, đặt AQ_DASHBOARD_DATA_DIR tới 11_Results/TV4_DASHBOARD_EXPORT_FULL_20261215T162455Z. Đây là handoff TV4 độc lập; không coi nó là output của một Airflow DAG run sample.
+Mỗi run tạo hdfs.json, hive.json, dashboard.json, flume.json, summary.json, summary.md tại:
+10_Evidence/TV5/airflow_validation/<safe_airflow_run_id>/
 
-### 6.3 Phạm vi full vẫn chưa được điều phối bằng DAG
-
-DAG enum chỉ có sample/sample_pm. TV4 đã nghiệm thu 18 partition thủ công/qua runner TV4, nhưng không đồng nghĩa Airflow đã điều phối 18 partition. Không trigger full qua DAG hiện tại. Muốn mở rộng DAG cần thiết kế lịch 18 tổ hợp năm/mã, run ID, log, retry, kiểm tra target và tiêu chí tổng hợp.
-
-## 7. Kiểm thử
-
-Các kiểm thử không cần cụm thật:
-
-~~~bash
-python -m unittest discover -s 02_Hadoop/tests -v
-python -m unittest discover -s 08_Airflow/tests -v
-python -m unittest discover -s 09_Dashboard/tests -v
-~~~
-
-Chỉ đánh dấu preflight/live E2E đạt khi các dịch vụ thật đang hoạt động. Retry Flume thật phải lưu trạng thái up_for_retry, lần retry thành công và log HDFS đúng run ID. JSONL giả lập chỉ là mock/stub test.
-
-## 8. Minh chứng phải lưu
-
-Dưới 10_Evidence/TV5:
-- DAG parse/import errors.
-- Preflight log.
-- Graph/Grid và task logs.
-- Run ID và exit code.
-- HDFS input/output listing, Hive row counts.
-- Log Flume agent thật và bằng chứng retry.
-- Đường dẫn export, checksum và Dashboard screenshots.
-- Thời gian xử lý và lỗi gặp phải.
-
-Không ghi "Airflow end-to-end hoàn thành" khi chỉ có unit test, DAG parse hoặc mock dịch vụ.
+DagRun chỉ SUCCESS khi bốn kiểm định độc lập và task publish summary đều thành công. Unit test không thay live acceptance; chỉ xác nhận hoàn tất sau một DagRun thực tế SUCCESS cùng task states và summary evidence.

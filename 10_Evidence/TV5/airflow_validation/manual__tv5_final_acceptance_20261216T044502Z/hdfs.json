@@ -1,0 +1,92 @@
+{
+  "check": "hdfs_curated_quality_18",
+  "status": "SUCCESS",
+  "partitions": 18,
+  "curated_part_files": 229,
+  "curated_bytes": 19224861388,
+  "outside_scope_curated_files_ignored": 0,
+  "quality_csvs_verified": 18,
+  "input_rows": 89363969,
+  "valid_rows": 89363969,
+  "reject_rows": 0,
+  "duplicate_candidates": 0,
+  "nonempty_reject_part_files": 0,
+  "stage_manifest_total_bytes": 19224877343,
+  "partition_stats": {
+    "year=2023/parameter_code=42101": {
+      "files_including_markers": 6,
+      "bytes": 394189575
+    },
+    "year=2023/parameter_code=42401": {
+      "files_including_markers": 9,
+      "bytes": 648451585
+    },
+    "year=2023/parameter_code=42602": {
+      "files_including_markers": 10,
+      "bytes": 764412427
+    },
+    "year=2023/parameter_code=44201": {
+      "files_including_markers": 22,
+      "bytes": 1661784300
+    },
+    "year=2023/parameter_code=81102": {
+      "files_including_markers": 10,
+      "bytes": 822117057
+    },
+    "year=2023/parameter_code=88101": {
+      "files_including_markers": 26,
+      "bytes": 2227179202
+    },
+    "year=2024/parameter_code=42101": {
+      "files_including_markers": 6,
+      "bytes": 365693370
+    },
+    "year=2024/parameter_code=42401": {
+      "files_including_markers": 9,
+      "bytes": 607474179
+    },
+    "year=2024/parameter_code=42602": {
+      "files_including_markers": 10,
+      "bytes": 760947410
+    },
+    "year=2024/parameter_code=44201": {
+      "files_including_markers": 22,
+      "bytes": 1659059076
+    },
+    "year=2024/parameter_code=81102": {
+      "files_including_markers": 12,
+      "bytes": 928484519
+    },
+    "year=2024/parameter_code=88101": {
+      "files_including_markers": 23,
+      "bytes": 2019685951
+    },
+    "year=2025/parameter_code=42101": {
+      "files_including_markers": 6,
+      "bytes": 356771104
+    },
+    "year=2025/parameter_code=42401": {
+      "files_including_markers": 8,
+      "bytes": 574541333
+    },
+    "year=2025/parameter_code=42602": {
+      "files_including_markers": 10,
+      "bytes": 752320963
+    },
+    "year=2025/parameter_code=44201": {
+      "files_including_markers": 22,
+      "bytes": 1643934174
+    },
+    "year=2025/parameter_code=81102": {
+      "files_including_markers": 12,
+      "bytes": 953867425
+    },
+    "year=2025/parameter_code=88101": {
+      "files_including_markers": 24,
+      "bytes": 2083947738
+    }
+  },
+  "note": "Read-only HDFS checks; no ingestion or Pig execution.",
+  "run_id": "manual__tv5_final_acceptance_20261216T044502Z",
+  "created_at": "2026-12-16T04:48:27.633174+00:00"
+}

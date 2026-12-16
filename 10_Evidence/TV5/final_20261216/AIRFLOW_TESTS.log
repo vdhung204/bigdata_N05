@@ -1,0 +1,21 @@
+test_credentials_query_and_fragment_are_rejected (test_airflow_url_security.AirflowURLSecurityTest.test_credentials_query_and_fragment_are_rejected) ... ok
+test_loopback_http_is_allowed_for_local_development (test_airflow_url_security.AirflowURLSecurityTest.test_loopback_http_is_allowed_for_local_development) ... ok
+test_remote_http_is_rejected (test_airflow_url_security.AirflowURLSecurityTest.test_remote_http_is_rejected) ... ok
+test_remote_https_is_allowed (test_airflow_url_security.AirflowURLSecurityTest.test_remote_https_is_allowed) ... ok
+test_fails_when_a_required_command_is_missing (test_preflight.PreflightTest.test_fails_when_a_required_command_is_missing) ... ok
+test_fails_when_flume_agent_is_not_running (test_preflight.PreflightTest.test_fails_when_flume_agent_is_not_running) ... ok
+test_fails_when_jdbc_driver_is_missing (test_preflight.PreflightTest.test_fails_when_jdbc_driver_is_missing) ... ok
+test_fails_when_mysql_table_counts_do_not_match_handoff (test_preflight.PreflightTest.test_fails_when_mysql_table_counts_do_not_match_handoff) ... ok
+test_passes_when_real_service_checks_are_ready (test_preflight.PreflightTest.test_passes_when_real_service_checks_are_ready) ... ok
+test_local_host_export_is_copied_and_reused (test_publish_dashboard.PublishDashboardTest.test_local_host_export_is_copied_and_reused) ... ok
+test_missing_core_view_is_rejected (test_publish_dashboard.PublishDashboardTest.test_missing_core_view_is_rejected) ... ok
+test_optional_view_is_validated_when_present (test_publish_dashboard.PublishDashboardTest.test_optional_view_is_validated_when_present) ... ok
+test_six_core_views_are_sufficient (test_publish_dashboard.PublishDashboardTest.test_six_core_views_are_sufficient) ... ok
+
+----------------------------------------------------------------------
+Ran 13 tests in 0.061s
+
+OK
+PREFLIGHT_OK: HDFS, MySQL/JDBC, HiveServer2, Pig/Java and Flume agent are ready.
+Dashboard export for tv4-full-20261215T162455Z: /tmp/tmpzpu27tgi/published/run-5753c9aedd0a927173fd (6 required views; 1 optional views)
+Dashboard export for tv4-full-20261215T162455Z: /tmp/tmpzpu27tgi/published/run-5753c9aedd0a927173fd (6 required views; 1 optional views)
