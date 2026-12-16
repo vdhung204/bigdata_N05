@@ -98,3 +98,16 @@ Không dùng số liệu của mẫu PM2.5 năm 2020 (7.528.605 dòng, 5.484 dò
 ## 8. Điểm cần xác nhận với giảng viên
 
 Đề bài có thể nêu Oozie trong phần điều phối trong khi nhóm đã triển khai Airflow. Tương tự, nhóm dùng Java JDBC thay Sqoop. TV2 cần lưu xác nhận của giảng viên nếu các công cụ gốc là bắt buộc; báo cáo phải mô tả đúng công cụ thực tế, không ghi đã chạy Sqoop/Oozie khi không có bằng chứng.
+
+
+## 9. Cập nhật nghiệm thu Dashboard ngày 16/12/2026
+
+TV2 đã chạy bộ kiểm thử Dashboard trên máy SUN với export TV4 thực tế tại `~/bigdata_N05_tv2_full_review/11_Results/TV4_DASHBOARD_EXPORT_FULL_20261215T162455Z`. Kết quả: **11/11 tests PASS**, tổng thời gian 14,552 giây. Bài test chuyên biệt `test_tv4_full_export_18_partitions_on_all_six_pages` đã đọc export 18 partition và kiểm tra cả sáu trang. Bằng chứng tóm tắt được lưu tại [TV2 Dashboard integration 16/12](../10_Evidence/TV2/dashboard_tv5_integration_20261216.md).
+
+PR #10 đã merge vào `main` (commit `aefa03c5efc289f3a9f3c78d42f42159bec9124a`), gồm ánh xạ tên sáu thông số EPA, làm rõ phạm vi bản đồ, nhãn AQI nội bộ, bảng chất lượng dễ đọc và thông báo Airflow. GitHub Actions run #30 đạt. Kiểm thử tự động không thay thế ảnh chụp/kiểm tra thủ công sau khi cập nhật UI; phần đó còn phải capture trước khi phát hành báo cáo.
+
+Các phần chưa được nghiệm thu vẫn giữ nguyên trạng thái:
+- Airflow live end-to-end trên các dịch vụ thật.
+- Retry Flume bằng agent thật.
+- Publisher local-source copy/checksum thực tế trên SUN (nếu sử dụng publisher để chạy Airflow).
+- Hai view mở rộng `dashboard_trend_detail` và `dashboard_aqi_daily` chưa có trong gói handoff TV4 sáu view.
