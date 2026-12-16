@@ -10,7 +10,7 @@ Nguồn chính là dữ liệu mẫu quan trắc theo giờ của Hệ thống C
 
 ## 1.3 Mục tiêu và kiến trúc
 
-Quy trình dự kiến bắt đầu bằng xác minh tệp nguồn và kiểm định cấu trúc. Dữ liệu hourly được nạp vào HDFS theo mã thông số và năm. Metadata trạm và monitor đi qua MySQL và Sqoop. Pig tạo dữ liệu sạch và dữ liệu bị loại kèm lý do, Flume thu log, Hive xây dựng các bảng và truy vấn tổng hợp. Dashboard hiển thị xu hướng, bản đồ trạm, AQI và chất lượng dữ liệu. Airflow là phương án điều phối đề xuất trong kế hoạch nhóm. [Kiến trúc và phân công](../README.md#kiến-trúc-pipeline)
+Quy trình bắt đầu bằng xác minh tệp nguồn và kiểm định cấu trúc. Dữ liệu hourly được nạp vào HDFS theo mã thông số và năm. Metadata trạm, monitor và Daily AQI được nạp vào MySQL, sau đó Java JDBC xuất dữ liệu quan hệ sang HDFS. Pig tạo dữ liệu Curated, Reject và báo cáo chất lượng; Flume thu log vận hành; Hive xây dựng các bảng và truy vấn tổng hợp. Dashboard Streamlit hiển thị xu hướng, bản đồ trạm, AQI và chất lượng dữ liệu. Airflow được nhóm triển khai làm công cụ điều phối; DAG hiện có 10 task và chỉ hỗ trợ scope sample/sample_pm, chưa nghiệm thu live end-to-end. Nếu đề bài bắt buộc Sqoop/Oozie, nhóm cần có xác nhận của giảng viên về phương án Java JDBC/Airflow thay thế. [Kiến trúc và phân công](../README.md#kiến-trúc-pipeline)
 
 Kết quả phân tích cần giữ được mối liên hệ với thông số, đơn vị đo, vị trí và thời gian nguồn. Đối với số đo theo giờ, nhóm giữ cả thời gian địa phương và GMT để phục vụ đối chiếu. Đối với báo cáo AQI, đơn vị phân tích là hạt và ngày theo tệp EPA. [Mô tả định dạng dữ liệu EPA](https://aqs.epa.gov/aqsweb/airdata/FileFormats.html)
 
