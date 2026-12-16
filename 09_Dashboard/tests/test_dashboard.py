@@ -13,6 +13,7 @@ APP = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(APP))
 from data_access import _read
 from airflow_status import validate_airflow_base
+from views import PARAMETER_LABELS, SEVERITY_LABELS
 
 
 class DashboardTest(unittest.TestCase):
@@ -32,6 +33,15 @@ class DashboardTest(unittest.TestCase):
         self.assertFalse(result.exception)
         self.assertFalse(result.error)
         return result
+
+    def test_epa_parameter_and_internal_aqi_labels_are_complete(self):
+        self.assertEqual(
+            set(PARAMETER_LABELS),
+            {"42101", "42401", "42602", "44201", "81102", "88101"},
+        )
+        self.assertIn("PM2.5", PARAMETER_LABELS["88101"])
+        self.assertEqual(len(SEVERITY_LABELS), 3)
+        self.assertTrue(all("nội bộ" in label for label in SEVERITY_LABELS.values()))
 
     def test_entrypoint_runs_without_export(self):
         result = AppTest.from_file(str(APP / "app.py")).run(timeout=20)
