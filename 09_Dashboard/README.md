@@ -115,7 +115,7 @@ TV5 cần lưu bằng chứng mới dưới 10_Evidence/TV5, tối thiểu:
 - Bộ lọc thông số hỗ trợ tên dễ đọc cho đủ sáu mã EPA (42101, 42401, 42602, 44201, 81102, 88101); giá trị mã gốc không bị thay đổi trong dữ liệu hoặc CSV.
 - Bản đồ có thể lọc các trạm có monitor thuộc sáu thông số. Chỉ tiêu monitor không được diễn giải thành số trạm có bản ghi Hourly.
 - Trang AQI thông báo rõ khi gói export chưa có `dashboard_aqi_daily`. Các nhóm mức độ sự kiện được ghi rõ là ngưỡng phân tích nội bộ, không thay thế phân loại/cảnh báo chính thức của EPA.
-- Trang Chất lượng dữ liệu hiển thị tổng đầu vào, hợp lệ, bị loại và tỷ lệ hợp lệ theo bộ lọc hiện tại.
+- Trang Chất lượng dữ liệu hiển thị tổng đầu vào, hợp lệ, bị loại và tỷ lệ hợp lệ theo bộ lọc hiện tại; phần thiếu dữ liệu/qualifier dài được chuyển vào vùng chi tiết thu gọn để giảm cuộn ngang.
 - Bộ lọc nhiều lựa chọn dùng placeholder tiếng Việt “Tất cả”.
 - Trạng thái Airflow phân biệt rõ kết nối trực tiếp (DAG Run/Task Instance) với snapshot sự kiện đã export từ Hive.
 
