@@ -47,7 +47,7 @@ with DAG(
     schedule=None,
     catchup=False,
     max_active_runs=1,
-    max_active_tasks=4,
+    max_active_tasks=2,
     is_paused_upon_creation=True,
     default_args={"owner": "tv5", "retries": 0},
     tags=["epa", "aqs", "tv4-handoff", "18-partitions", "read-only"],
