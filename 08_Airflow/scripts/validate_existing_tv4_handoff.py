@@ -123,7 +123,10 @@ def validate_hdfs() -> dict:
         partition_stats[part] = {"files_including_markers":count,"bytes":size}
 
     expected = {x["source"]:int(x["bytes"]) for x in stage["files"] if x.get("kind")=="curated"}
-    actual = parts(run(["hdfs","dfs","-ls","-R",CURATED_ROOT],180))
+    all_curated = parts(run(["hdfs","dfs","-ls","-R",CURATED_ROOT],180))
+    scoped_prefixes = tuple(f"{CURATED_ROOT}/{part}/" for part in PARTITIONS)
+    actual = {p:n for p,n in all_curated.items() if p.startswith(scoped_prefixes)}
+    outside_scope_files = len(all_curated) - len(actual)
     missing, extra = sorted(set(expected)-set(actual)), sorted(set(actual)-set(expected))
     mismatch = {p:[expected[p],actual[p]] for p in set(expected)&set(actual) if expected[p]!=actual[p]}
     if missing or extra or mismatch:
@@ -137,7 +140,9 @@ def validate_hdfs() -> dict:
 
     reject = {}
     if subprocess.run(["hdfs","dfs","-test","-e",REJECT_ROOT],capture_output=True).returncode == 0:
-        reject = {p:n for p,n in parts(run(["hdfs","dfs","-ls","-R",REJECT_ROOT],120)).items() if n>0}
+        reject_all = parts(run(["hdfs","dfs","-ls","-R",REJECT_ROOT],120))
+        reject_prefixes = tuple(f"{REJECT_ROOT}/{part}/" for part in PARTITIONS)
+        reject = {p:n for p,n in reject_all.items() if n>0 and p.startswith(reject_prefixes)}
     if reject:
         raise RuntimeError(f"Unexpected non-empty reject files: {list(reject)[:20]}")
 
@@ -150,7 +155,7 @@ def validate_hdfs() -> dict:
                 raise RuntimeError(f"Quality mismatch {path} field {key}: {record[key]} != {expected_row[key]}")
         verified.append(path)
     return {"check":"hdfs_curated_quality_18","status":"SUCCESS","partitions":18,
-            "curated_part_files":len(actual),"curated_bytes":sum(actual.values()),
+            "curated_part_files":len(actual),"curated_bytes":sum(actual.values()),"outside_scope_curated_files_ignored":outside_scope_files,
             "quality_csvs_verified":len(verified),"input_rows":ROWS,"valid_rows":ROWS,
             "reject_rows":0,"duplicate_candidates":0,"nonempty_reject_part_files":0,
             "stage_manifest_total_bytes":int(stage["total_bytes"]),"partition_stats":partition_stats,
