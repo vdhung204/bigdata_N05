@@ -11,7 +11,7 @@ Tài liệu này thay thế lịch 8 ngày 08–15/12 đã qua. Các mốc cũ �
 | TV3 — Flume/Pig | Script, cấu hình, fixture và các lượt chạy mẫu Flume/Pig | Đã bàn giao thành phần/mẫu; TV2 thực hiện tích hợp và chạy batch trên SUN | 18 partition trong kết quả tích hợp; 89.363.969 input/valid, 0 reject, 0 duplicate candidates; 229 curated parts, 18 quality CSV, 18 Flume logs |
 | TV4 — Hive | DDL/HiveQL, Docker Compose, query/analytics và các lượt chạy mẫu | Đã bàn giao thành phần/mẫu; TV2 thực hiện tích hợp và chạy Hive trên SUN | 18 partition; 89.363.969 fact rows, 6 Parquet exports, 14.326 AQI events đối chiếu; dữ liệu ở Docker named volume |
 | TV5 — Airflow | DAG 10 task, scope sample/sample_pm | Code đã tích hợp; TV2 sẽ triển khai/chạy trên SUN, live E2E còn chờ | Không hỗ trợ full 18 partition; TV5 hỗ trợ code và review |
-| TV5 — Dashboard | 6 trang, 6 view cốt lõi | Code đã có; TV2 sẽ cài dependencies, kiểm export và chạy trên SUN cùng TV5 | Đã test trước đây với gói PM2.5 2020; chưa có evidence chạy UI trên export 18 partition |
+| TV5 — Dashboard | 6 trang, 6 view cốt lõi; 2 view mở rộng optional | **Đã kiểm thử trên SUN** bằng export TV4 18 partition | 11/11 test PASS ngày 16/12/2026; kiểm tra tự động cả sáu trang, 18 quality rows, 89.363.969 input/valid rows và 14.326 AQI events. Ảnh/kiểm tra trực quan sau sửa giao diện và thao tác CSV cuối cùng còn cần capture |
 
 **Phạm vi nguồn và phạm vi xử lý là hai khái niệm khác nhau:** 36 ZIP nguồn vẫn là dữ liệu đầu vào của đề tài; 18 partition là phạm vi Curated/Hive đã được chạy và nghiệm thu ở đợt hiện tại.
 
@@ -20,9 +20,9 @@ Tài liệu này thay thế lịch 8 ngày 08–15/12 đã qua. Các mốc cũ �
 | ID | Ưu tiên | Công việc | Chủ trì | Phối hợp | Điều kiện đầu vào | Bằng chứng phải lưu | Điều kiện đóng |
 |---|---|---|---|---|---|---|---|
 | P0-1 | P0 | Khôi phục Python venv trên máy SUN (cài python3.12-venv), cài requirements-lock, xác nhận import pandas/pyarrow/streamlit/plotly | TV2 | TV5 | Ubuntu SUN, repo và Python 3.12.3 | pip check, import probe, phiên bản Python/package | Dependencies cài xong trong venv riêng, không thay Python hệ thống |
-| P0-2 | P0 | TV2 chạy kiểm tra sáu Parquet trên SUN, TV5 xác nhận data-access code; TV4 xác nhận schema và ý nghĩa số liệu | TV2 | TV5, TV4 | Thư mục export TV4 và venv Dashboard | schema/row-count report, lỗi đọc nếu có | Đọc được đủ sáu view, không mất số 0 đầu |
-| P0-3 | P0 | TV2 triển khai/chạy sáu trang Dashboard trên export 18 partition ở SUN; TV5 hỗ trợ sửa ứng dụng và kiểm tra chức năng | TV2 | TV5, TV4 | P0-2 đạt | ảnh từng trang, log, filter test, CSV tải xuống | Sáu trang hoạt động và số liệu khớp truy vấn/evidence TV4 |
-| P0-4 | P0 | Sửa contract publisher: sáu view bắt buộc, hai view mở rộng tùy chọn | TV5 | TV2, TV4 | Data Contract và publisher hiện tại | diff, test bundle thiếu/đủ view | Thiếu view mở rộng không làm fail sáu view cốt lõi; TV2 xác nhận chạy được trên SUN |
+| P0-2 | P0 | TV2 chạy kiểm tra sáu Parquet trên SUN, TV5 xác nhận data-access code; TV4 xác nhận schema và ý nghĩa số liệu | TV2 | TV5, TV4 | Thư mục export TV4 và venv Dashboard | Kết quả test `test_tv4_full_export_18_partitions_on_all_six_pages` ngày 16/12/2026: 11/11 test PASS | **Đạt kiểm thử tự động** trên export 18 partition; cần TV4 xác nhận nội dung/đơn vị nếu còn thay đổi schema |
+| P0-3 | P0 | TV2 triển khai/chạy sáu trang Dashboard trên export 18 partition ở SUN; TV5 hỗ trợ sửa ứng dụng và kiểm tra chức năng | TV2 | TV5, TV4 | P0-2 đạt | 11/11 test PASS; ảnh sáu trang sau sửa UI, filter test và CSV tải xuống còn cần lưu | **Đạt kiểm thử tự động**; chờ nghiệm thu trực quan cuối và evidence ảnh/CSV |
+| P0-4 | P0 | Sửa contract publisher: sáu view bắt buộc, hai view mở rộng tùy chọn | TV5 | TV2, TV4 | Data Contract và publisher hiện tại | PR #9 đã merge main; GitHub Actions run #18 và unit tests publisher PASS | **Đạt ở mức mã nguồn/unit test**; lần copy local source và checksum bundle trên SUN cần ghi riêng nếu dùng publisher trong Airflow |
 | P0-5 | P0 | Chốt và triển khai cơ chế chuyển Parquet từ Docker host/volume tới máy SUN chạy Dashboard/Airflow | TV2 | TV4, TV5 | Export trên host/volume và xác định đường dẫn dùng chung | lệnh copy, checksum, log export | Máy SUN đọc đúng export; không giả định Docker volume là HDFS |
 | P1-1 | P1 | TV5 rà code DAG/preflight; TV2 cấu hình và chạy preflight trên máy SUN | TV2 | TV5, TV3, TV4 | SUN có HDFS, MySQL/JDBC, Pig, Flume, HiveServer2/Beeline | DAG parse, import errors, preflight log, Graph/Grid | Preflight đạt với dịch vụ thật trên SUN |
 | P1-2 | P1 | TV2 triển khai và chạy DAG sample/sample_pm trên SUN; TV5 phụ trách DAG và phối hợp sửa lỗi | TV2 | TV5, TV3, TV4 | P1-1 đạt; target chưa tồn tại | DAG run ID, task logs, HDFS paths, Pig/Hive outputs | Các task chạy thật theo đúng run ID; không dùng mock |
@@ -61,6 +61,8 @@ python -m unittest discover -s tests -v
 Nếu `apt` không tìm thấy `python3.12-venv`, kiểm tra `python3 --version` rồi cài gói `python3-venv` phù hợp với interpreter. Nếu `pip install` lỗi, lưu toàn bộ output pip và Python version; không dùng `sudo pip` hoặc cài package vào system Python.
 
 ## 4. Danh mục kiểm tra Dashboard trên dữ liệu mới
+
+**Kết quả 16/12/2026:** TV2 đã trỏ Dashboard tới export TV4 ở workspace TV2, xác nhận thư mục 3,6 MB và chạy `python -m unittest discover -s tests -v`; kết quả **11 tests, OK** trong 14,552 giây. Test chuyên biệt `test_tv4_full_export_18_partitions_on_all_six_pages` đã PASS. Ảnh giao diện sau sửa UI và thao tác tải CSV thủ công vẫn cần capture.
 
 1. Sáu thư mục view tồn tại và không rỗng.
 2. Parquet từng part file đọc được; station map đọc đủ chín part.

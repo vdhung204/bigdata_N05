@@ -8,12 +8,12 @@
 - TV2 đã nạp 36 Hourly raw lên HDFS, 8 CSV bổ trợ và 3 bảng MySQL/JDBC. TV2 cũng là đầu mối tích hợp/vận hành trên máy SUN: trực tiếp tiếp nhận, ghép, cấu hình và chạy các phần Flume/Pig của TV3 cùng Hive của TV4; TV3/TV4 cung cấp mã nguồn, cấu hình và lượt chạy mẫu, phối hợp xác nhận kết quả. Giai đoạn kế tiếp TV2 tiếp tục tích hợp và chạy Airflow/Dashboard của TV5 trên SUN, với TV5 hỗ trợ code và review.
 - Phạm vi Curated/Hive đã nghiệm thu: **18/18 partition**, 2023–2025 × sáu mã EPA; 89.363.969 input/valid, 0 reject, 0 duplicate candidates.
 - TV4 cung cấp DDL/HiveQL, cấu hình và hợp đồng dữ liệu; TV2 tích hợp/chạy Hive trên SUN và tạo sáu bộ Parquet cốt lõi để bàn giao tiếp cho TV5; 14 part files, 28/28 mục checksum đạt. Run ID: 20261215T162455Z.
-- TV5 có Airflow DAG 10 task và Dashboard Streamlit sáu trang trong main. Publisher đã đồng bộ sáu view cốt lõi bắt buộc + hai view mở rộng optional, đồng thời hỗ trợ nguồn Parquet local từ Docker host hoặc HDFS. DAG hiện chỉ hỗ trợ sample/sample_pm; chưa nghiệm thu full end-to-end. Dashboard trên export 18 partition mới vẫn chờ chạy bài kiểm thử tích hợp chuyên biệt.
+- TV5 có Airflow DAG 10 task và Dashboard Streamlit sáu trang trong main. Publisher đã đồng bộ sáu view cốt lõi bắt buộc + hai view mở rộng optional. Ngày 16/12, TV2 chạy Dashboard trên export TV4 18 partition tại SUN: **11/11 test PASS**, bao gồm kiểm thử chuyên biệt trên cả sáu trang; PR #10 sửa giao diện đã merge main (commit `aefa03c`). Cần capture ảnh/kiểm tra thủ công sau sửa UI và CSV tải xuống. DAG vẫn chỉ hỗ trợ sample/sample_pm; chưa nghiệm thu live end-to-end hoặc retry Flume thật.
 - Hive 4.0.1 đang chạy trong Docker Compose; URI file:/air_quality cho thấy dữ liệu nằm trong Docker named volume. Chưa chứng minh Hive đọc trực tiếp HDFS TV2/TV3.
 
 > **Không nhầm hai phạm vi:** 36 ZIP là bộ dữ liệu nguồn; 18 partition là phạm vi Curated/Hive đã xử lý và nghiệm thu. Không ghi 36/36 Curated hoặc Airflow full đã hoàn thành.
 >
-> **Không nhầm vai trò:** TV3/TV4 phát triển thành phần và chạy mẫu; TV2 chịu trách nhiệm tích hợp, cấu hình và chạy các thành phần TV3/TV4 trên máy SUN. TV5 phát triển Airflow/Dashboard; TV2 sẽ tích hợp/chạy trên SUN cùng TV5.
+> **Không nhầm vai trò:** TV3/TV4 phát triển thành phần và chạy mẫu; TV2 chịu trách nhiệm tích hợp, cấu hình và chạy các thành phần TV3/TV4 trên máy SUN. TV5 phát triển Airflow/Dashboard; TV2 đã trực tiếp chạy Dashboard trên export TV4 18 partition và tiếp tục là đầu mối triển khai/chạy Airflow trên SUN cùng TV5.
 
 ## Dataset
 
@@ -73,13 +73,11 @@ Nếu Oozie/Sqoop là yêu cầu bắt buộc trong đề bài gốc, cần lưu
 
 ## Việc còn lại
 
-1. TV2 cài dependencies Dashboard trong venv trên SUN; TV5 hỗ trợ code và kiểm tra.
-2. TV2 kiểm schema/row count sáu Parquet trên SUN; TV4 xác nhận số liệu.
-3. Publisher TV5 đã đồng bộ sáu view cốt lõi bắt buộc + hai view mở rộng optional; cần chạy test bundle và xác nhận local source trên SUN.
-4. TV2 dùng AQ_DASHBOARD_SOURCE_DIR để đóng gói Parquet đã chuyển từ Docker host sang worker; chỉ dùng HDFS source khi có bằng chứng file thực sự nằm trên HDFS.
-5. TV2 chạy sáu trang Dashboard trên export 18 partition; TV5 phối hợp filter và CSV download.
-6. TV2 chạy Airflow sample/sample_pm với dịch vụ thật; TV5 hỗ trợ DAG, TV3/TV4 hỗ trợ phần thành phần; lưu Graph/Grid, task logs và run ID. Thử retry Flume thật.
-7. TV2 hợp nhất evidence tích hợp và báo cáo; cả nhóm review số liệu và giới hạn.
+1. TV2 mở lại Dashboard từ `main` mới, chụp sáu trang sau sửa UI, kiểm tra bộ lọc thông số/bản đồ và tải CSV; lưu ảnh cùng CSV vào evidence.
+2. TV2 chạy publisher với `AQ_DASHBOARD_SOURCE_DIR` trên SUN và đối chiếu checksum bundle nếu publisher được dùng trong Airflow; test publisher hiện tại không thay thế lần copy local thực tế.
+3. TV2 cấu hình preflight và chạy DAG `sample` hoặc `sample_pm` trên dịch vụ thật; TV5 hỗ trợ code, TV3/TV4 hỗ trợ Flume/Pig/Hive. DAG chưa hỗ trợ 18 partition hoặc 36 ZIP.
+4. Chạy ca retry Flume bằng agent thật, lưu `up_for_retry`, lần chạy lại thành công và log HDFS đúng run ID.
+5. TV2 hoàn thiện Chương 9 và ghép bản báo cáo; các tác giả TV1/TV3/TV4/TV5 xác nhận chương chuyên môn, cả nhóm review chéo.
 
 ## Tài liệu điều hành hiện hành
 
@@ -95,6 +93,8 @@ Nếu Oozie/Sqoop là yêu cầu bắt buộc trong đề bài gốc, cần lưu
 - [Dashboard TV5](09_Dashboard/README.md)
 - [Evidence TV4](10_Evidence/TV4/README.md)
 - [Evidence TV5](10_Evidence/TV5/README.md)
+- [Báo cáo — chỉ mục chương 1–9](12_Report/README.md)
+- [Chương 9 — Kiểm thử, kết quả và đánh giá](12_Report/Chuong_09_Kiem_thu_Ket_qua_Danh_gia.md)
 - [Rà soát TV5 hiện hành 16/12](12_Report/REVIEW_TV5_CURRENT_20261216.md)
 
 Các file Word/Excel cập nhật trước ngày 16/12 vẫn được giữ làm bản lịch sử; ba tài liệu Markdown trên là nguồn điều hành mới nhất cho phạm vi và kế hoạch hiện tại.

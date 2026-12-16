@@ -1,6 +1,6 @@
 # TV5 — Evidence và trạng thái tích hợp
 
-> **Cập nhật hiện hành 16/12/2026.** TV5 chịu trách nhiệm phát triển mã nguồn Airflow/Dashboard. TV2 là đầu mối triển khai, cấu hình và trực tiếp chạy tích hợp trên máy SUN; TV5 phối hợp sửa code và xác nhận kết quả. Các phần bên dưới ghi lại các bài kiểm tra lịch sử ngày 09–13/12. Ảnh Dashboard cũ là bộ mẫu PM2.5 2020, không phải bằng chứng đã nghiệm thu export TV4 18 partition.
+> **Cập nhật hiện hành 16/12/2026 sau kiểm thử 07:29.** TV5 chịu trách nhiệm phát triển mã nguồn Airflow/Dashboard. TV2 là đầu mối triển khai, cấu hình và trực tiếp chạy tích hợp trên máy SUN; TV5 phối hợp sửa code và xác nhận kết quả. Dashboard đã đạt 11/11 tests trên export TV4 18 partition; PR #10 sửa UI đã merge main. Ảnh Dashboard cũ ngày 13/12 vẫn là mẫu PM2.5 2020; ảnh sau sửa UI và thao tác CSV thủ công còn cần capture. Các phần bên dưới ghi lại các bài kiểm tra lịch sử ngày 09–13/12 và được giữ để truy vết.
 
 ## Trạng thái mới nhất
 
@@ -9,8 +9,8 @@
 - Dashboard Streamlit có sáu trang, hỗ trợ đọc Parquet multipart.
 - TV4 đã bàn giao export mới cho 18 partition, run ID 20261215T162455Z, tại 11_Results/TV4_DASHBOARD_EXPORT_FULL_20261215T162455Z.
 - Export mới có sáu view cốt lõi, 14 part files và checksum 28/28 mục đạt.
-- Trên SUN ngày 16/12: cài python3.12-venv, tạo lại venv, pip check không có dependency lỗi, import probe in DASHBOARD_DEPS_OK; 9 kiểm thử hiện có chạy thành công (12.472 giây). Lưu ý: bộ 9 test hiện tại dùng fixture và gói PM2.5 2020 cũ, chưa đọc export 18 partition mới.
-- Đã bổ sung test riêng test_tv4_full_export_18_partitions_on_all_six_pages để đọc trực tiếp sáu view mới, đối chiếu số dòng và render sáu trang. Test này cần chạy với AQ_DASHBOARD_FULL_EXPORT_DIR; hiện chưa có kết quả chạy test tích hợp này.
+- Trên SUN ngày 16/12: cài `python3.12-venv`, tạo lại venv, `pip check` sạch và import probe in `DASHBOARD_DEPS_OK`. Kết quả kiểm thử mới nhất với export TV4 18 partition là **11/11 tests PASS trong 14.552 giây**, bao gồm `test_tv4_full_export_18_partitions_on_all_six_pages`; chi tiết tại [TV2 Dashboard integration evidence](../TV2/dashboard_tv5_integration_20261216.md).
+- Kết quả 9 test/12.472 giây trong phần lịch sử bên dưới là lượt chạy trước, dùng fixture và gói PM2.5 2020; không phải kết quả nghiệm thu export 18 partition.
 - Chưa có DAG run full end-to-end bằng HDFS, MySQL, Flume, Pig và Hive thật.
 - Chưa có ca retry Flume agent thật; các ca JSONL/mock trước đây chỉ là kiểm thử mã.
 - Publisher đã sửa theo contract sáu view cốt lõi bắt buộc + hai view mở rộng optional; hỗ trợ AQ_DASHBOARD_SOURCE_DIR để copy từ thư mục host. Có unit tests kiểm tra bundle sáu view và optional.
@@ -95,6 +95,15 @@ Nhật ký máy tích hợp ghi nhận:
 - Python 3.12.3; đã cài gói hệ thống python3.12-venv và tạo venv riêng tại 09_Dashboard/.venv-linux.
 - Cài requirements-lock.txt thành công; pip check trả "No broken requirements found".
 - Import probe trả DASHBOARD_DEPS_OK.
-- Bộ kiểm thử hiện có: Ran 9 tests in 12.472s — OK.
+- Kết quả lịch sử trước khi bật `AQ_DASHBOARD_FULL_EXPORT_DIR`: Ran 9 tests in 12.472s — OK. Kết quả này chỉ phản ánh fixture/gói PM2.5 2020 và đã được bổ sung bằng lượt kiểm thử 18 partition ngày 16/12.
 
-**Giới hạn của lượt kiểm tra:** biến AQ_DASHBOARD_DATA_DIR đã trỏ tới thư mục export 18 partition, nhưng setUp của các test hiện hữu thay biến này bằng thư mục fixture; test_tv4_export_on_all_six_pages còn giải nén gói PM2.5 2020 cũ. Vì vậy, không dùng kết quả 9 tests này để khẳng định export 18 partition đã được đọc. Bài test tích hợp mới dùng AQ_DASHBOARD_FULL_EXPORT_DIR được bổ sung riêng và cần chạy tiếp trên SUN.
+**Giới hạn của lượt kiểm tra lịch sử:** biến AQ_DASHBOARD_DATA_DIR đã trỏ tới thư mục export 18 partition, nhưng setUp của các test cũ thay biến này bằng thư mục fixture; test_tv4_export_on_all_six_pages còn giải nén gói PM2.5 2020 cũ. Do đó, kết quả 9 test cũ không chứng minh export 18 partition đã được đọc. Giới hạn này đã được khắc phục ở lượt chạy ngày 16/12 bằng cách đặt cả AQ_DASHBOARD_DATA_DIR và AQ_DASHBOARD_FULL_EXPORT_DIR tới export TV4; bài test chuyên biệt đã PASS trong bộ 11/11 test.
+
+
+## Cập nhật nghiệm thu export TV4 18 partition — 16/12/2026
+
+TV2 đã trực tiếp chạy Dashboard trên SUN với export TV4 thực tế. Kết quả: **11/11 tests PASS trong 14.552 giây**, bao gồm `test_tv4_full_export_18_partitions_on_all_six_pages`. Bộ kiểm thử đối chiếu 18 quality rows, 89.363.969 input/valid rows, 14.326 AQI events và chạy luồng hiển thị của cả sáu trang. Chi tiết lệnh và môi trường nằm tại [TV2 Dashboard integration evidence](../TV2/dashboard_tv5_integration_20261216.md).
+
+PR #10 sửa giao diện đã merge vào main (commit `aefa03c5efc289f3a9f3c78d42f42159bec9124a`). Các thay đổi không biến mã EPA thành nhãn dữ liệu mới; mã gốc vẫn được giữ. Cần capture ảnh sáu trang sau khi cập nhật và kiểm tra CSV thủ công trước khi phát hành báo cáo.
+
+Airflow live E2E và retry Flume bằng agent thật vẫn chưa nghiệm thu. Không dùng kết quả 11/11 Dashboard để kết luận Airflow đã điều phối pipeline.

@@ -33,4 +33,27 @@ Run gốc để audit là `/air_quality/tv3_runs/tv3_20261211T181419Z_36053/`; c
 
 ## 5.5 Giới hạn và tích hợp Hive
 
-Output mẫu đã được xuất theo CSV có header ở từng part file và partition `year/parameter_code`, khớp thứ tự cột staging của DDL TV4 trên nhánh riêng. TV4 còn cần xác nhận bằng truy vấn Hive thật: `COUNT(*) = 7.528.605`, ngày/số được cast đúng, mã có số 0 đầu và quoted fields không lệch cột. Máy TV3 chưa cài Hive, nên chưa tuyên bố tích hợp Hive đã nghiệm thu. Parser hiện không hỗ trợ newline nằm trong quoted field; số dạng lũy thừa quá lớn còn cần kiểm tra tràn `DOUBLE`. Không suy rộng kết quả mẫu sang 36 file Hourly. [Hướng dẫn chạy và bàn giao](../README_processing.md)
+Output mẫu đã được xuất theo CSV có header ở từng part file và partition `year/parameter_code`, khớp thứ tự cột staging của DDL TV4 trên nhánh riêng. TV4 còn cần xác nhận bằng truy vấn Hive thật: `COUNT(*) = 7.528.605`, ngày/số được cast đúng, mã có số 0 đầu và quoted fields không lệch cột. Ở thời điểm chạy mẫu thành phần ngày 12/12, Hive chưa được xác nhận trên máy TV3 và chưa thể kết luận tích hợp Hive từ mẫu này. Sau đó, trong lượt tích hợp mở rộng ngày 14–15/12, TV2 đã trực tiếp ghép và chạy batch Flume/Pig trên máy SUN; phần mã nguồn/logic Flume-Pig do TV3 phát triển và bàn giao. Kết quả 18 partition được ghi ở mục 5.6 bên dưới. Parser hiện không hỗ trợ newline nằm trong quoted field; số dạng lũy thừa quá lớn còn cần kiểm tra tràn `DOUBLE`. Không suy rộng kết quả 18 partition sang 36 file Hourly. [Hướng dẫn chạy và bàn giao](../README_processing.md)
+
+
+## 5.6. Kết quả tích hợp Flume/Pig trên máy SUN — 18 partition
+
+Sau các lượt kiểm thử thành phần nêu trên, TV2 tiếp nhận mã nguồn, cấu hình và hướng dẫn Flume/Pig do TV3 bàn giao, điều chỉnh theo môi trường chung và trực tiếp vận hành batch tích hợp trên máy SUN. TV3 vẫn là chủ sở hữu phần logic/script Flume-Pig và phối hợp giải thích, kiểm tra schema, xử lý lỗi chuyên môn; không gán các lượt chạy mẫu của TV3 thành lượt vận hành batch trên SUN.
+
+Phạm vi tích hợp là ba năm 2023–2025 và sáu mã EPA, tương ứng 18 partition. Bảng quality summary có 18 dòng, mỗi dòng ứng với một cặp năm/mã thông số:
+
+| Chỉ tiêu | Kết quả |
+|---|---:|
+| Partition Curated | 18/18 |
+| Curated part files | 229 |
+| Quality CSV | 18 |
+| Flume logs | 18 |
+| Input rows | 89.363.969 |
+| Valid rows | 89.363.969 |
+| Reject rows | 0 |
+| Duplicate candidates | 0 |
+| Reject part files | 0 |
+
+Với từng partition, số dòng đầu vào bằng số dòng hợp lệ; không có bản ghi bị loại và không có nhóm nghi trùng theo khóa kiểm định trong quality summary. Không có reject part file vì số reject bằng 0; đây không phải dấu hiệu bỏ qua công đoạn reject. Stage manifest ghi nhận 229 Curated part files được tái sử dụng sau khi xác minh SHA-256; 18 quality CSV và 18 Flume logs được stage vào môi trường Hive Docker. [Stage manifest](../10_Evidence/TV4/tv3_three_year_stage_20261215T162455Z/stage_manifest.json) · [Quality summary 18 partition](../10_Evidence/TV4/tv3_three_year_stage_20261215T162455Z/quality_summary.tsv) · [Log tích hợp Hive](../10_Evidence/TV4/host_runs/tv4_full_pipeline_20261215T162455Z.log).
+
+Phạm vi 18 partition là kết quả tích hợp 2023–2025, không phải toàn bộ 36 ZIP Hourly 2020–2025. Dataset nguồn vẫn có 36 ZIP; không suy rộng kết quả Curated sang sáu năm.
