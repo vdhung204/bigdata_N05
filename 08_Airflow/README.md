@@ -13,7 +13,7 @@ DAG chạy thủ công (schedule=None), gồm năm task:
 
 1. validate_hdfs_curated_quality_18: kiểm tra 18 thư mục curated, 229 part files/byte size theo TV4 stage manifest, 18 quality CSV và reject.
 2. validate_hive_partitions_quality_18: kiểm tra đủ 18 partition staging/fact, quality summary 18 dòng, tổng input/valid/reject/duplicate và KPI. Không quét lại 89 triệu fact rows.
-3. validate_dashboard_parquet_6: kiểm tra sáu view, file count/byte size theo manifest và đọc Parquet bằng PyArrow.
+3. validate_dashboard_parquet_6: kiểm tra sáu view bằng PyArrow, đối chiếu số file theo manifest, cấu trúc cột, số dòng Hive, khóa trạm và nhóm trạng thái pipeline; ghi nhận chênh lệch byte thay vì dùng byte size làm điều kiện duy nhất.
 4. validate_flume_jsonl_18: đọc 18 log JSONL đã tồn tại và xác minh event Pig SUCCESS theo run/file. Không khởi động Flume agent.
 5. publish_validation_evidence: tạo summary JSON/Markdown theo Airflow run ID khi bốn kiểm định đều SUCCESS.
 
