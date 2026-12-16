@@ -1,0 +1,7 @@
+test_sample_pm_checks_pm10_against_uncompressed_zip_size (test_verify_outputs.VerifyOutputsTest.test_sample_pm_checks_pm10_against_uncompressed_zip_size) ... ok
+test_sample_pm_rejects_wrong_pm10_hdfs_size (test_verify_outputs.VerifyOutputsTest.test_sample_pm_rejects_wrong_pm10_hdfs_size) ... ok
+
+----------------------------------------------------------------------
+Ran 2 tests in 0.165s
+
+OK

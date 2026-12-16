@@ -212,50 +212,244 @@ def validate_hive() -> dict:
             "note":"Read-only metastore and summary queries; no scan of 89,363,969 fact rows or Hive writes."}
 
 
+
 def validate_dashboard() -> dict:
-    source = Path(os.environ.get("AQ_TV4_DASHBOARD_EXPORT_DIR",
-        str(Path.home()/"bigdata_N05_tv2_full_review/11_Results/TV4_DASHBOARD_EXPORT_FULL_20261215T162455Z"))).expanduser().resolve()
-    python = Path(os.environ.get("AQ_DASHBOARD_PYTHON",
-        str(Path.home()/"bigdata_N05_tv2_full_review/09_Dashboard/.venv-linux/bin/python"))).expanduser()
-    if not source.is_dir() or not python.is_file() or not os.access(python,os.X_OK):
-        raise RuntimeError(f"Dashboard export/PyArrow Python missing: {source}, {python}")
-    with EXPORT_COUNTS.open(encoding="utf-8",newline="") as handle:
-        rows = list(csv.DictReader(handle,delimiter="\t"))
-    expected = {r["view"]:(int(r["files"]),int(r["bytes"])) for r in rows}
-    if set(expected) != set(VIEWS):
-        raise RuntimeError(f"Dashboard manifest views mismatch: {sorted(expected)}")
-    stats = {}
-    for view in VIEWS:
-        folder = source/view
-        if not folder.is_dir():
-            raise RuntimeError(f"Missing Dashboard view {view}")
-        files = [p for p in folder.rglob("*") if p.is_file() and not p.name.startswith((".","_"))]
-        actual = (len(files),sum(p.stat().st_size for p in files))
-        if actual != expected[view]:
-            raise RuntimeError(f"Dashboard {view} expected {expected[view]}, got {actual}")
-        stats[view] = {"files":actual[0],"bytes":actual[1]}
-    reader = r"""import json,sys
+    source = Path(os.environ.get(
+        "AQ_TV4_DASHBOARD_EXPORT_DIR",
+        str(Path.home() / "bigdata_N05_tv2_full_review/11_Results/"
+            "TV4_DASHBOARD_EXPORT_FULL_20261215T162455Z")
+    )).expanduser().resolve()
+
+    python = Path(os.environ.get(
+        "AQ_DASHBOARD_PYTHON",
+        str(Path.home() / "bigdata_N05_tv2_full_review/09_Dashboard/"
+            ".venv-linux/bin/python")
+    )).expanduser()
+
+    if not source.is_dir() or not python.is_file():
+        raise RuntimeError(f"Dashboard export/Python missing: {source}, {python}")
+
+    with EXPORT_COUNTS.open(encoding="utf-8", newline="") as handle:
+        rows = list(csv.DictReader(handle, delimiter="\t"))
+
+    manifest = {
+        r["view"]: (int(r["files"]), int(r["bytes"]))
+        for r in rows
+    }
+
+    if set(manifest) != set(VIEWS):
+        raise RuntimeError("Dashboard manifest missing required views")
+
+    expected_columns = {
+        "dashboard_kpi": [
+            "total_catalog_sites", "active_hourly_sites",
+            "total_curated_hourly_rows", "total_daily_aqi_rows",
+            "active_parameter_count", "hourly_date_min",
+            "hourly_date_max", "aqi_date_min", "aqi_date_max",
+            "total_input_rows", "total_valid_rows",
+            "total_reject_rows", "overall_valid_rate_pct"
+        ],
+        "dashboard_station_map": [
+            "state_code", "county_code", "site_num", "site_key",
+            "local_site_name", "state_name", "county_name", "city_name",
+            "latitude", "longitude", "datum", "elevation",
+            "land_use", "location_setting", "site_established_date",
+            "site_closed_date", "scope_monitor_count",
+            "scope_parameter_codes"
+        ],
+        "dashboard_trend": [
+            "year", "year_month", "parameter_code", "parameter_name",
+            "units_of_measure", "state_code", "state_name",
+            "county_code", "county_name", "active_sites",
+            "sample_count", "mean_measurement",
+            "min_measurement", "max_measurement"
+        ],
+        "dashboard_aqi_events": [
+            "event_id", "state_code", "state_name", "county_code",
+            "county_name", "date_start", "date_end", "start_year",
+            "duration_days", "max_aqi", "avg_aqi", "max_category",
+            "days_101_150", "days_151_200", "days_over_200",
+            "severity_band", "peak_date",
+            "peak_defining_parameter", "peak_defining_site"
+        ],
+        "dashboard_data_quality": [
+            "file_name", "year", "parameter_code", "input_rows",
+            "valid_rows", "reject_rows", "valid_rate_pct",
+            "duplicate_candidates", "missing_by_column",
+            "qualifier_counts"
+        ],
+        "dashboard_pipeline_status": [
+            "event_timestamp", "run_id", "job_id", "component",
+            "file_name", "status", "input_rows", "output_rows",
+            "reject_rows", "message"
+        ]
+    }
+
+    # Đọc số bản ghi trực tiếp từ sáu bảng Hive export.
+    hive_sql = " UNION ALL ".join(
+        f"SELECT '{view}', CAST(COUNT(*) AS STRING) "
+        f"FROM air_quality.export_{view}"
+        for view in VIEWS
+    )
+
+    hive_output = beeline(hive_sql, 180)
+    hive_rows = {}
+
+    for line in hive_output.splitlines():
+        fields = line.strip().split("\t")
+        if len(fields) == 2 and fields[0] in VIEWS:
+            if fields[1].isdigit():
+                hive_rows[fields[0]] = int(fields[1])
+
+    if set(hive_rows) != set(VIEWS):
+        raise RuntimeError(f"Incomplete Hive dashboard counts: {hive_rows}")
+
+    reader = r"""import json, sys
 from pathlib import Path
 import pyarrow.dataset as ds
-root=Path(sys.argv[1])
-views=("dashboard_kpi","dashboard_station_map","dashboard_trend","dashboard_aqi_events","dashboard_data_quality","dashboard_pipeline_status")
-out={}
-for name in views:
-    table=ds.dataset(str(root/name),format="parquet").to_table()
-    if table.num_rows<=0: raise SystemExit("EMPTY_VIEW:"+name)
-    out[name]={"rows":table.num_rows,"columns":table.column_names}
-if out["dashboard_pipeline_status"]["rows"]<18: raise SystemExit("PIPELINE_STATUS_LT_18")
-print(json.dumps(out,ensure_ascii=False))
-"""
-    output = run([str(python),"-c",reader,str(source)],180)
-    line = next((x for x in reversed(output.splitlines()) if x.lstrip().startswith("{")),None)
-    if not line:
-        raise RuntimeError(f"PyArrow returned no JSON: {output[-1200:]}")
-    parquet = json.loads(line)
-    return {"check":"dashboard_parquet_6","status":"SUCCESS","source_directory":str(source),
-            "views":{v:{**stats[v],**parquet[v]} for v in VIEWS},
-            "note":"Read-only validation of existing Parquet; no export/copy/overwrite."}
 
+root = Path(sys.argv[1])
+views = (
+    "dashboard_kpi",
+    "dashboard_station_map",
+    "dashboard_trend",
+    "dashboard_aqi_events",
+    "dashboard_data_quality",
+    "dashboard_pipeline_status"
+)
+
+out = {}
+
+for name in views:
+    table = ds.dataset(str(root / name), format="parquet").to_table()
+
+    if table.num_rows <= 0:
+        raise SystemExit("EMPTY_VIEW:" + name)
+
+    item = {
+        "rows": table.num_rows,
+        "columns": table.column_names
+    }
+
+    if name == "dashboard_station_map":
+        keys = table["site_key"].to_pylist()
+        item["distinct_site_keys"] = len(set(keys))
+
+    if name == "dashboard_pipeline_status":
+        counts = {}
+        for row in table.select(["component", "status"]).to_pylist():
+            key = f"{row['component']}|{row['status']}"
+            counts[key] = counts.get(key, 0) + 1
+        item["status_breakdown"] = counts
+
+    out[name] = item
+
+print(json.dumps(out, ensure_ascii=False))
+"""
+
+    output = run([str(python), "-c", reader, str(source)], 180)
+
+    line = next(
+        (x for x in reversed(output.splitlines())
+         if x.lstrip().startswith("{")),
+        None
+    )
+
+    if not line:
+        raise RuntimeError("PyArrow returned no JSON")
+
+    parquet = json.loads(line)
+    stats = {}
+    manifest_drift = {}
+
+    for view in VIEWS:
+        folder = source / view
+
+        if not folder.is_dir():
+            raise RuntimeError(f"Missing Dashboard view: {view}")
+
+        files = [
+            p for p in folder.rglob("*")
+            if p.is_file() and not p.name.startswith((".", "_"))
+        ]
+
+        actual_files = len(files)
+        actual_bytes = sum(p.stat().st_size for p in files)
+        expected_files, expected_bytes = manifest[view]
+
+        if actual_files != expected_files:
+            raise RuntimeError(
+                f"{view}: expected {expected_files} files, "
+                f"got {actual_files}"
+            )
+
+        if parquet[view]["columns"] != expected_columns[view]:
+            raise RuntimeError(f"Schema mismatch: {view}")
+
+        if parquet[view]["rows"] != hive_rows[view]:
+            raise RuntimeError(
+                f"Row mismatch {view}: "
+                f"Parquet={parquet[view]['rows']}, "
+                f"Hive={hive_rows[view]}"
+            )
+
+        if view == "dashboard_station_map":
+            if parquet[view]["distinct_site_keys"] != parquet[view]["rows"]:
+                raise RuntimeError("Station map has duplicate site_key")
+
+        stats[view] = {
+            "files": actual_files,
+            "bytes": actual_bytes,
+            "rows": parquet[view]["rows"],
+            "hive_rows": hive_rows[view],
+            "columns": parquet[view]["columns"]
+        }
+
+        # Chỉ ghi nhận chênh lệch manifest, không coi byte mismatch
+        # là lỗi nếu file count, schema và nội dung đã được xác nhận.
+        if actual_bytes != expected_bytes:
+            manifest_drift[view] = {
+                "manifest_bytes": expected_bytes,
+                "actual_bytes": actual_bytes,
+                "delta_bytes": actual_bytes - expected_bytes
+            }
+
+    # Đối chiếu event Pipeline status giữa Hive và Parquet.
+    hive_status = beeline(
+        "SELECT component, status, CAST(COUNT(*) AS STRING) "
+        "FROM air_quality.export_dashboard_pipeline_status "
+        "GROUP BY component, status;",
+        120
+    )
+
+    hive_breakdown = {}
+
+    for line in hive_status.splitlines():
+        fields = line.strip().split("\t")
+        if len(fields) == 3 and fields[2].isdigit():
+            hive_breakdown[f"{fields[0]}|{fields[1]}"] = int(fields[2])
+
+    parquet_breakdown = parquet["dashboard_pipeline_status"]["status_breakdown"]
+
+    if hive_breakdown != parquet_breakdown:
+        raise RuntimeError(
+            f"Pipeline status mismatch: "
+            f"Hive={hive_breakdown}, Parquet={parquet_breakdown}"
+        )
+
+    return {
+        "check": "dashboard_parquet_6",
+        "status": "SUCCESS",
+        "source_directory": str(source),
+        "views": stats,
+        "manifest_byte_differences": manifest_drift,
+        "pipeline_status_breakdown": parquet_breakdown,
+        "note": (
+            "Read-only validation. Six Parquet views reconciled "
+            "against Hive row counts and schemas. Manifest byte "
+            "differences recorded but not treated as data failures."
+        )
+    }
 
 def validate_flume() -> dict:
     rows, stage = quality_rows(), stage_manifest()

@@ -1,0 +1,24 @@
+{
+  "check": "hive_existing_tv4_18",
+  "status": "SUCCESS",
+  "fact_partitions": 18,
+  "staging_partitions": 18,
+  "quality_summary": {
+    "rows": 18,
+    "unique_partitions": 18,
+    "input_rows": 89363969,
+    "valid_rows": 89363969,
+    "reject_rows": 0,
+    "duplicate_candidates": 0
+  },
+  "dashboard_kpi": {
+    "rows": 1,
+    "input_rows": 89363969,
+    "valid_rows": 89363969,
+    "reject_rows": 0
+  },
+  "dashboard_quality_rows": 18,
+  "note": "Read-only metastore and summary queries; no scan of 89,363,969 fact rows or Hive writes.",
+  "run_id": "manual__tv5_final_acceptance_20261216T044502Z",
+  "created_at": "2026-12-16T04:45:58.379427+00:00"
+}

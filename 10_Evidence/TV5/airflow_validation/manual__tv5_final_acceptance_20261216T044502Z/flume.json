@@ -1,0 +1,10 @@
+{
+  "check": "flume_jsonl_18",
+  "status": "SUCCESS",
+  "flume_files_verified": 18,
+  "json_events_read": 18,
+  "successful_pig_files_verified": 18,
+  "note": "Read-only validation of existing Flume JSONL; no agent start/reconfiguration.",
+  "run_id": "manual__tv5_final_acceptance_20261216T044502Z",
+  "created_at": "2026-12-16T04:47:37.918510+00:00"
+}

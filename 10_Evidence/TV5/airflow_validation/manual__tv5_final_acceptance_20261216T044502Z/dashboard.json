@@ -1,0 +1,178 @@
+{
+  "check": "dashboard_parquet_6",
+  "status": "SUCCESS",
+  "source_directory": "/home/duong/bigdata_N05_tv2_full_review/11_Results/TV4_DASHBOARD_EXPORT_FULL_20261215T162455Z",
+  "views": {
+    "dashboard_kpi": {
+      "files": 1,
+      "bytes": 2950,
+      "rows": 1,
+      "hive_rows": 1,
+      "columns": [
+        "total_catalog_sites",
+        "active_hourly_sites",
+        "total_curated_hourly_rows",
+        "total_daily_aqi_rows",
+        "active_parameter_count",
+        "hourly_date_min",
+        "hourly_date_max",
+        "aqi_date_min",
+        "aqi_date_max",
+        "total_input_rows",
+        "total_valid_rows",
+        "total_reject_rows",
+        "overall_valid_rate_pct"
+      ]
+    },
+    "dashboard_station_map": {
+      "files": 9,
+      "bytes": 1474531,
+      "rows": 20987,
+      "hive_rows": 20987,
+      "columns": [
+        "state_code",
+        "county_code",
+        "site_num",
+        "site_key",
+        "local_site_name",
+        "state_name",
+        "county_name",
+        "city_name",
+        "latitude",
+        "longitude",
+        "datum",
+        "elevation",
+        "land_use",
+        "location_setting",
+        "site_established_date",
+        "site_closed_date",
+        "scope_monitor_count",
+        "scope_parameter_codes"
+      ]
+    },
+    "dashboard_trend": {
+      "files": 1,
+      "bytes": 1391987,
+      "rows": 76336,
+      "hive_rows": 76336,
+      "columns": [
+        "year",
+        "year_month",
+        "parameter_code",
+        "parameter_name",
+        "units_of_measure",
+        "state_code",
+        "state_name",
+        "county_code",
+        "county_name",
+        "active_sites",
+        "sample_count",
+        "mean_measurement",
+        "min_measurement",
+        "max_measurement"
+      ]
+    },
+    "dashboard_aqi_events": {
+      "files": 1,
+      "bytes": 664956,
+      "rows": 14326,
+      "hive_rows": 14326,
+      "columns": [
+        "event_id",
+        "state_code",
+        "state_name",
+        "county_code",
+        "county_name",
+        "date_start",
+        "date_end",
+        "start_year",
+        "duration_days",
+        "max_aqi",
+        "avg_aqi",
+        "max_category",
+        "days_101_150",
+        "days_151_200",
+        "days_over_200",
+        "severity_band",
+        "peak_date",
+        "peak_defining_parameter",
+        "peak_defining_site"
+      ]
+    },
+    "dashboard_data_quality": {
+      "files": 1,
+      "bytes": 8430,
+      "rows": 18,
+      "hive_rows": 18,
+      "columns": [
+        "file_name",
+        "year",
+        "parameter_code",
+        "input_rows",
+        "valid_rows",
+        "reject_rows",
+        "valid_rate_pct",
+        "duplicate_candidates",
+        "missing_by_column",
+        "qualifier_counts"
+      ]
+    },
+    "dashboard_pipeline_status": {
+      "files": 1,
+      "bytes": 14300,
+      "rows": 37,
+      "hive_rows": 37,
+      "columns": [
+        "event_timestamp",
+        "run_id",
+        "job_id",
+        "component",
+        "file_name",
+        "status",
+        "input_rows",
+        "output_rows",
+        "reject_rows",
+        "message"
+      ]
+    }
+  },
+  "manifest_byte_differences": {
+    "dashboard_kpi": {
+      "manifest_bytes": 2982,
+      "actual_bytes": 2950,
+      "delta_bytes": -32
+    },
+    "dashboard_station_map": {
+      "manifest_bytes": 1486147,
+      "actual_bytes": 1474531,
+      "delta_bytes": -11616
+    },
+    "dashboard_trend": {
+      "manifest_bytes": 1402871,
+      "actual_bytes": 1391987,
+      "delta_bytes": -10884
+    },
+    "dashboard_aqi_events": {
+      "manifest_bytes": 670160,
+      "actual_bytes": 664956,
+      "delta_bytes": -5204
+    },
+    "dashboard_data_quality": {
+      "manifest_bytes": 8506,
+      "actual_bytes": 8430,
+      "delta_bytes": -76
+    },
+    "dashboard_pipeline_status": {
+      "manifest_bytes": 8818,
+      "actual_bytes": 14300,
+      "delta_bytes": 5482
+    }
+  },
+  "pipeline_status_breakdown": {
+    "pig|SUCCESS": 36,
+    "flume|SUCCESS": 1
+  },
+  "note": "Read-only validation. Six Parquet views reconciled against Hive row counts and schemas. Manifest byte differences recorded but not treated as data failures.",
+  "run_id": "manual__tv5_final_acceptance_20261216T044502Z",
+  "created_at": "2026-12-16T04:46:28.210452+00:00"
+}

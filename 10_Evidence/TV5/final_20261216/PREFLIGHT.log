@@ -1,0 +1,1 @@
+PREFLIGHT_OK: HDFS, MySQL/JDBC, HiveServer2, Pig/Java and Flume agent are ready.
