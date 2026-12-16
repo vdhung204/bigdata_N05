@@ -77,7 +77,7 @@ Nếu Oozie/Sqoop là yêu cầu bắt buộc trong đề bài gốc, cần lưu
 2. TV2 chạy publisher với `AQ_DASHBOARD_SOURCE_DIR` trên SUN và đối chiếu checksum bundle nếu publisher được dùng trong Airflow; test publisher hiện tại không thay thế lần copy local thực tế.
 3. DAG Airflow hiện hành chỉ kiểm định chỉ đọc handoff 18 partition. Nếu học phần yêu cầu Airflow thực thi ETL, nhóm cần thiết kế và nghiệm thu DAG execution riêng; không diễn giải lượt read-only acceptance thành chạy sample/full pipeline.
 4. Chạy ca retry Flume bằng agent thật, lưu `up_for_retry`, lần chạy lại thành công và log HDFS đúng run ID; lượt Airflow read-only hiện tại chưa kiểm thử retry agent.
-5. TV2 hoàn thiện Chương 9 và ghép bản báo cáo; TV5 cập nhật Chương 7 theo DAG read-only 5 task hiện hành; các tác giả TV1/TV3/TV4/TV5 xác nhận chương chuyên môn, cả nhóm review chéo.
+5. Chương 2, 7, 8 và 9 đã cập nhật theo kiến trúc và kết quả nghiệm thu; TV2 tổng hợp bản báo cáo sau khi rà soát; các tác giả TV1/TV3/TV4/TV5 xác nhận chương chuyên môn, cả nhóm review chéo.
 
 ## Tài liệu điều hành hiện hành
 
