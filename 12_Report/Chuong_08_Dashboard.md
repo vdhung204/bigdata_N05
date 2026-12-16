@@ -2,7 +2,7 @@
 >
 # Chương 8 Thiết kế, xây dựng và hướng dẫn Dashboard
 
-*Kết quả kiểm thử Dashboard ngày 13/12/2026 với bộ Parquet thật của TV4.*
+*TV5 phụ trách mã nguồn Dashboard; TV2 tích hợp và kiểm thử trên SUN. Chương phân biệt kết quả mẫu ngày 13/12 và kết quả nghiệm thu 18 partition ngày 16/12/2026.*
 
 ## 8.1 Nguồn dữ liệu
 
@@ -17,7 +17,7 @@ Dashboard dùng Streamlit, Plotly và PyDeck. Ứng dụng đọc các bảng t�
 | Xu hướng | Chọn kỳ giờ/ngày/tháng/năm theo dữ liệu đã xuất. Chọn thông số, đơn vị, múi giờ và thống kê. Xem số mẫu trong biểu đồ và tải CSV theo bộ lọc. |
 | AQI và sự kiện | Tra cứu chỉ số hạt/ngày và các đợt cần chú ý. Sự kiện có ngày bắt đầu, ngày kết thúc, số ngày và AQI lớn nhất. Tải CSV theo bộ lọc. |
 | Chất lượng dữ liệu | Xem phạm vi kiểm định và thống kê missing, qualifier, reject và bản ghi nghi trùng do pipeline bàn giao. |
-| Trạng thái pipeline | Chọn lượt chạy từ snapshot đã xuất, kiểm tra trạng thái task và trích đoạn log nếu được cung cấp. |
+| Trạng thái pipeline | Hiển thị trạng thái DAG/task từ REST API Airflow khi cấu hình kết nối; tra cứu sự kiện và trích đoạn log từ snapshot Hive độc lập. |
 
 ## 8.3 Các quy tắc đọc kết quả
 
@@ -29,7 +29,7 @@ Export hourly mẫu bao phủ PM2.5 năm 2020 và dùng tháng địa phương c
 
 Hai export mới bổ sung xu hướng giờ/ngày/năm và AQI theo ngày. Đã chạy riêng phần xuất dữ liệu trên Hive 4.0.1 Docker với Hourly PM2.5 và PM10 tại Alabama năm 2020, cùng Daily AQI 2020–2025. Trang pipeline có khu vực đọc trạng thái DAG và task instance từ REST API của Airflow khi được cấu hình. Khu vực log Hive vẫn hiển thị dữ liệu do TV4 xuất. [Minh chứng kiểm thử bổ sung](../10_Evidence/TV5/README.md#kiểm-tra-các-tính-năng-bổ-sung-ngày-13122026)
 
-Phần trình bày có hai slide. Slide đầu trình bày chuỗi task và minh chứng run/retry. Slide thứ hai minh họa khi nào dùng từng trang Dashboard và số liệu được lấy từ đâu. Trong demo, mở lượt chạy mẫu trong Airflow, xem log bước export, mở đúng thư mục kết quả trên Dashboard, lọc một thông số ở trang Xu hướng rồi tải CSV. Tiếp theo chọn một hạt ở trang AQI và kiểm tra phạm vi ở trang Chất lượng dữ liệu.
+Phần trình bày có hai slide. Slide đầu trình bày chuỗi task và minh chứng run/retry. Slide thứ hai minh họa khi nào dùng từng trang Dashboard và số liệu được lấy từ đâu. Trong demo hiện hành, mở lượt nghiệm thu 18 partition trong Airflow, xem log kiểm định và summary, mở đúng thư mục kết quả trên Dashboard, lọc một thông số ở trang Xu hướng rồi tải CSV. Tiếp theo chọn một hạt ở trang AQI và kiểm tra phạm vi ở trang Chất lượng dữ liệu.
 
 
 ## 8.5 Phạm vi export hiện hành ngày 16/12/2026
@@ -66,4 +66,27 @@ Kết quả trên SUN: **Ran 11 tests in 14.552s — OK**. Trong đó có bài k
 
 PR #10 đã merge vào `main` bằng commit `aefa03c5efc289f3a9f3c78d42f42159bec9124a`. Thay đổi giao diện gồm ánh xạ tên sáu thông số EPA, bộ lọc bản đồ theo monitor, nhãn mức AQI nội bộ, bảng chất lượng dễ đọc và thông báo phân biệt Airflow live với snapshot Hive. GitHub Actions run #30 đạt kiểm tra tĩnh/unit của workflow. Bộ 11 test Dashboard là kết quả chạy thực tế trên SUN; workflow GitHub hiện không chạy thay thế bộ 11 test này.
 
-**Giới hạn:** 11/11 test không đồng nghĩa đã nghiệm thu Airflow live. Gói TV4 chỉ có sáu view cốt lõi; `dashboard_trend_detail` và `dashboard_aqi_daily` chưa có trong handoff hiện hành. Ảnh chụp sáu trang trước khi sửa UI chỉ là minh chứng quan sát phiên bản trước; cần chụp lại sau khi mở `main` mới và kiểm tra thao tác tải CSV trước khi phát hành báo cáo.
+**Giới hạn:** 11/11 test không tự chứng minh Airflow hoạt động. Lượt nghiệm thu chỉ đọc Airflow sau đó đã SUCCESS, nhưng không phải lượt chạy ETL toàn tuyến. Gói TV4 chỉ có sáu view cốt lõi; `dashboard_trend_detail` và `dashboard_aqi_daily` chưa có trong handoff hiện hành. Ảnh chụp sáu trang trước khi sửa UI chỉ là minh chứng quan sát phiên bản trước; cần chụp lại sau khi mở `main` mới và kiểm tra thao tác tải CSV trước khi phát hành báo cáo.
+
+## 8.7. Kết quả đối chiếu Dashboard trong lượt Airflow cuối
+
+Ngày 16/12/2026, task `validate_dashboard_parquet_6` của DAG chính kiểm định sáu view hiện hành bằng PyArrow và các truy vấn Hive. Kết quả:
+
+| View | Số tệp | Số dòng Parquet | Số dòng Hive |
+|---|---:|---:|---:|
+| dashboard_kpi | 1 | 1 | 1 |
+| dashboard_station_map | 9 | 20.987 | 20.987 |
+| dashboard_trend | 1 | 76.336 | 76.336 |
+| dashboard_aqi_events | 1 | 14.326 | 14.326 |
+| dashboard_data_quality | 1 | 18 | 18 |
+| dashboard_pipeline_status | 1 | 37 | 37 |
+
+KPI ghi nhận 20.994 trạm trong danh mục, 1.969 trạm có Hourly, 89.363.969 dòng Hourly hợp lệ, sáu thông số và 1.955.380 dòng Daily AQI. Hourly thuộc giai đoạn 2023–2025, Daily AQI thuộc 2020–2025. Hai chỉ tiêu trạm trong danh mục và số vị trí trên bản đồ không đồng nhất; không tự suy diễn nguyên nhân chênh lệch bảy trạm nếu chưa kiểm tra dữ liệu nguồn.
+
+Bảng trạng thái pipeline chứa 36 sự kiện Pig SUCCESS và một sự kiện Flume SUCCESS từ Hive. Đây là số sự kiện log, không phải 36 partition Curated đã nghiệm thu. Trạng thái Airflow lấy từ API là lớp thông tin riêng: lượt chạy `manual__tv5_final_acceptance_20261216T044502Z` có 5/5 task SUCCESS. Cần kiểm tra trực tiếp trên trình duyệt rằng ứng dụng lấy đúng lượt chạy này, không mặc định suy ra từ kết quả CLI.
+
+Sáu mã thông số được hiển thị bằng tên CO, SO₂, NO₂, O₃, PM10 và PM2.5 kèm mã EPA để dễ đọc, trong khi giá trị mã gốc vẫn dùng khi lọc. Không thay đổi nội dung Parquet để sửa nhãn giao diện.
+
+Validator lưu chênh lệch kích thước byte so với manifest gốc và bắt buộc đối chiếu số file, cấu trúc cột, số dòng, tính duy nhất của khóa trạm và nhóm trạng thái log. Đây là kiểm định cấu trúc và số liệu tổng hợp, không khẳng định mọi ô dữ liệu của sáu bảng đã được so sánh. Chi tiết sai lệch trình bày tại Chương 9.
+
+**Minh chứng:** [Dashboard validation JSON](../10_Evidence/TV5/airflow_validation/manual__tv5_final_acceptance_20261216T044502Z/dashboard.json), [summary Airflow](../10_Evidence/TV5/airflow_validation/manual__tv5_final_acceptance_20261216T044502Z/summary.md). Ảnh sáu trang sau sửa và thao tác CSV cuối vẫn cần thu thập khi chuẩn bị bản tổng hợp.
