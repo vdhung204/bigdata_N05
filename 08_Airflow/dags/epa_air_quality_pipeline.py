@@ -17,9 +17,9 @@ def validation_task(task_id: str, check: str, timeout_minutes: int = 10) -> Bash
         task_id=task_id,
         bash_command=(
             'set -euo pipefail; '
-            'airflow_run_id="\${AQ_RUN_ID:?}"; evidence_root="\${AQ_VALIDATION_EVIDENCE_ROOT:?}"; '
-            'dashboard_export="\${AQ_TV4_DASHBOARD_EXPORT_DIR:?}"; dashboard_python="\${AQ_DASHBOARD_PYTHON:?}"; '
-            'hive_table="\${AQ_VALIDATION_HIVE_TABLE:?}"; source "$HOME/n05_pipeline.env"; '
+            'airflow_run_id="$' + '{AQ_RUN_ID:?}"; evidence_root="$' + '{AQ_VALIDATION_EVIDENCE_ROOT:?}"; '
+            'dashboard_export="$' + '{AQ_TV4_DASHBOARD_EXPORT_DIR:?}"; dashboard_python="$' + '{AQ_DASHBOARD_PYTHON:?}"; '
+            'hive_table="$' + '{AQ_VALIDATION_HIVE_TABLE:?}"; source "$HOME/n05_pipeline.env"; '
             'export AQ_RUN_ID="$airflow_run_id" AQ_VALIDATION_EVIDENCE_ROOT="$evidence_root" '
             'AQ_TV4_DASHBOARD_EXPORT_DIR="$dashboard_export" AQ_DASHBOARD_PYTHON="$dashboard_python" '
             'AQ_VALIDATION_HIVE_TABLE="$hive_table"; '
