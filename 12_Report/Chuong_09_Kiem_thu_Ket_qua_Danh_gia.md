@@ -117,18 +117,103 @@ Kết quả 11/11 là bằng chứng kiểm thử tự động trên export th�
 
 Minh chứng: [TV2 Dashboard integration 16/12](../10_Evidence/TV2/dashboard_tv5_integration_20261216.md), [PR #10](https://github.com/vdhung204/bigdata_N05/pull/10), [TV5 Dashboard README](../09_Dashboard/README.md).
 
-## 9.6. Trạng thái điều phối Airflow
+## 9.6. Kết quả nghiệm thu điều phối Airflow trên handoff 18 partition
 
-Mã nguồn Airflow hiện có DAG `epa_air_quality_pipeline` gồm 10 task: `validate_input`, `preflight`, `upload_raw_hdfs`, `jdbc_import`, `pig_clean`, `verify_flume_logs`, `hive_load`, `hive_analysis`, `validate_outputs` và `export_dashboard`.
+Sau khi hoàn thành tích hợp các đầu ra TV3/TV4 và Dashboard, TV5 phát triển DAG kiểm định handoff hiện có; TV2 trực tiếp cấu hình, triển khai và chạy DAG trên máy SUN, TV5 phối hợp rà soát mã nguồn. Khác với DAG xử lý dữ liệu từ RAW đến Dashboard, DAG hiện hành trên nhánh \`main\` là **DAG nghiệm thu chỉ đọc**. DAG kiểm tra các artefact đã được tạo từ lượt bàn giao TV4 có run ID \`20261215T162455Z\`; không chạy lại các công đoạn biến đổi dữ liệu.
 
-DAG hiện chỉ hỗ trợ hai scope `sample` và `sample_pm`; chưa hỗ trợ điều phối toàn bộ 18 partition. GitHub Actions đã kiểm tra preflight, chính sách URL, xác minh PM10, Python compile và Bash syntax. Những kiểm thử mock/stub xác nhận logic mã, không thay thế chạy thật trên dịch vụ tích hợp.
+Lượt nghiệm thu cuối được kích hoạt ngày 16/12/2026 với thông tin:
 
-Tại thời điểm lập báo cáo:
-- Chưa có bằng chứng DAG run live end-to-end trên HDFS, MySQL/JDBC, Pig, Flume và Hive thật.
-- Chưa có ca retry bằng Flume agent thật; các bài thử JSONL giả lập chỉ là kiểm thử mã.
-- Chưa được tuyên bố Airflow điều phối thành công toàn bộ 18 partition hoặc 36 ZIP.
+| Thuộc tính | Kết quả |
+|---|---|
+| DAG ID | \`epa_air_quality_pipeline\` |
+| Airflow run ID | \`manual__tv5_final_acceptance_20261216T044502Z\` |
+| Source handoff | \`20261215T162455Z\` |
+| Phạm vi | 18 partition: 2023–2025 × sáu mã EPA |
+| Trạng thái DAG | **SUCCESS** |
+| Thời điểm hoàn tất | 16/12/2026, 11:48:28 (UTC+7) |
 
-Muốn nghiệm thu phần này cần lưu DAG run ID, Graph/Grid, preflight log, task log, log Flume thật, output Hive và Dashboard export có cùng run ID. Nếu chưa có các minh chứng đó, trạng thái Airflow phải ghi là đã hoàn thiện mã nguồn/kiểm thử tự động, chưa nghiệm thu live end-to-end.
+DAG gồm năm task, thực hiện theo quan hệ phụ thuộc để chỉ công bố báo cáo khi tất cả kiểm định đều thành công:
+
+| Task | Nội dung kiểm định | Kết quả |
+|---|---|---|
+| \`validate_hdfs_curated_quality_18\` | Kiểm tra 18 thư mục Curated, part files, stage manifest, quality CSV và reject | SUCCESS |
+| \`validate_hive_partitions_quality_18\` | Kiểm tra 18 partition staging/fact, quality summary và KPI Hive | SUCCESS |
+| \`validate_dashboard_parquet_6\` | Đọc sáu Parquet view, đối chiếu schema và số dòng với Hive | SUCCESS |
+| \`validate_flume_jsonl_18\` | Đọc 18 Flume JSONL hiện có và xác minh sự kiện Pig SUCCESS tương ứng | SUCCESS |
+| \`publish_validation_evidence\` | Tổng hợp kết quả thành JSON và Markdown theo run ID | SUCCESS |
+
+### 9.6.1. Kiểm định HDFS và chất lượng Curated
+
+Kết quả đọc chỉ từ HDFS xác nhận đủ 18 partition trong phạm vi nghiệm thu, gồm 229 Curated part files với tổng dung lượng 19.224.861.388 byte và 18 quality CSV được xác minh. Các chỉ tiêu chất lượng:
+
+| Chỉ tiêu | Kết quả |
+|---|---:|
+| Partition Curated | 18/18 |
+| Curated part files | 229 |
+| Quality CSV đã xác minh | 18 |
+| Input rows | 89.363.969 |
+| Valid rows | 89.363.969 |
+| Reject rows | 0 |
+| Duplicate candidates | 0 |
+| Non-empty reject part files | 0 |
+
+Không có reject part file vì số dòng reject bằng 0; đây không phải là bỏ qua công đoạn kiểm tra reject. Task HDFS chỉ thực hiện các thao tác đọc/kiểm kê, không ingestion hoặc chạy Pig lại.
+
+### 9.6.2. Kiểm định Hive
+
+Hive xác nhận đủ 18 partition fact và 18 partition staging. Bảng quality summary có 18 dòng, tương ứng 18 partition; tổng input/valid/reject/duplicate lần lượt là 89.363.969 / 89.363.969 / 0 / 0. Bảng KPI có một dòng và khớp các tổng số liệu này.
+
+Task chỉ truy vấn metastore và các bảng tổng hợp; không quét lại 89.363.969 dòng fact và không thực hiện Hive DDL, INSERT hoặc LOAD trong lượt nghiệm thu.
+
+### 9.6.3. Kiểm định sáu Dashboard Parquet views
+
+DAG đọc đủ sáu view Parquet và đối chiếu số dòng với bảng Hive tương ứng. Cả sáu schema và row count đều khớp:
+
+| View | Số file | Số dòng Parquet | Số dòng Hive |
+|---|---:|---:|---:|
+| \`dashboard_kpi\` | 1 | 1 | 1 |
+| \`dashboard_station_map\` | 9 | 20.987 | 20.987 |
+| \`dashboard_trend\` | 1 | 76.336 | 76.336 |
+| \`dashboard_aqi_events\` | 1 | 14.326 | 14.326 |
+| \`dashboard_data_quality\` | 1 | 18 | 18 |
+| \`dashboard_pipeline_status\` | 1 | 37 | 37 |
+| **Tổng** | **14** | **91.705** | **91.705** |
+
+Tổng số dòng ở hàng cuối chỉ là phép cộng số dòng của sáu view khác hạt dữ liệu, không phải số dòng dữ liệu Hourly duy nhất.
+
+Manifest export ghi nhận chênh lệch dung lượng byte ở cả sáu view. Bộ kiểm định lưu lại các chênh lệch này, nhưng không coi đó là lỗi dữ liệu vì số file, schema và row count đối chiếu với Hive đều đạt:
+
+| View | Byte theo manifest | Byte thực tế | Chênh lệch |
+|---|---:|---:|---:|
+| \`dashboard_kpi\` | 2.982 | 2.950 | -32 |
+| \`dashboard_station_map\` | 1.486.147 | 1.474.531 | -11.616 |
+| \`dashboard_trend\` | 1.402.871 | 1.391.987 | -10.884 |
+| \`dashboard_aqi_events\` | 670.160 | 664.956 | -5.204 |
+| \`dashboard_data_quality\` | 8.506 | 8.430 | -76 |
+| \`dashboard_pipeline_status\` | 8.818 | 14.300 | +5.482 |
+
+Do đó, kết luận kiểm định Parquet là đạt về khả năng đọc, schema và số dòng; sai khác byte được công khai để truy vết, không bị che đi và cũng không bị diễn giải thành sai khác số dòng.
+
+### 9.6.4. Kiểm định Flume JSONL
+
+Task đọc 18 Flume JSONL hiện có, đọc được 18 JSON events và xác minh 18 file có sự kiện Pig SUCCESS tương ứng. Đây là kiểm định log đã tồn tại; DAG không khởi động, cấu hình lại hoặc kiểm thử retry Flume agent trong lượt chạy này.
+
+### 9.6.5. Ranh giới thực thi và kết luận Airflow
+
+Lượt chạy trên chỉ đọc HDFS, Hive, Flume JSONL và Dashboard Parquet đã tồn tại; đầu ra mới của DAG là bộ evidence trong \`10_Evidence/TV5/airflow_validation/<run_id>/\`. Các công đoạn **không được thực thi** trong lượt nghiệm thu gồm:
+
+- RAW ingestion và upload dữ liệu mới lên HDFS.
+- JDBC import.
+- Khởi động Flume agent.
+- Pig cleaning.
+- Hive DDL/INSERT/LOAD hoặc ghi bảng.
+- Dashboard export/copy/overwrite.
+
+Vì vậy, kết quả chứng minh Airflow đã điều phối thành công một lượt **kiểm định chỉ đọc** cho handoff 18 partition; không chứng minh Airflow đã điều phối toàn tuyến từ RAW đến Dashboard, không chứng minh đã xử lý đủ 36 ZIP nguồn và không thay thế bằng chứng retry Flume agent thật.
+
+**Giới hạn filesystem vẫn được giữ nguyên:** Hive TV4 sử dụng Docker named volume với URI \`file:/air_quality\`. Lượt kiểm định Hive thành công không chứng minh Hive đọc trực tiếp HDFS WSL2 của TV2.
+
+Minh chứng: [Airflow acceptance summary](../10_Evidence/TV5/airflow_validation/manual__tv5_final_acceptance_20261216T044502Z/summary.md), [summary JSON](../10_Evidence/TV5/airflow_validation/manual__tv5_final_acceptance_20261216T044502Z/summary.json), [HDFS check](../10_Evidence/TV5/airflow_validation/manual__tv5_final_acceptance_20261216T044502Z/hdfs.json), [Hive check](../10_Evidence/TV5/airflow_validation/manual__tv5_final_acceptance_20261216T044502Z/hive.json), [Dashboard check](../10_Evidence/TV5/airflow_validation/manual__tv5_final_acceptance_20261216T044502Z/dashboard.json), [Flume check](../10_Evidence/TV5/airflow_validation/manual__tv5_final_acceptance_20261216T044502Z/flume.json).
 
 ## 9.7. Tổng hợp kết quả và mức độ hoàn thành
 
@@ -137,20 +222,21 @@ Muốn nghiệm thu phần này cần lưu DAG run ID, Graph/Grid, preflight log
 | Dataset TV1 | 36 ZIP Hourly nguồn, manifest, checksum và từ điển dữ liệu | Đã bàn giao; phạm vi audit sâu phải nêu đúng |
 | HDFS TV2 | 36 Hourly raw và dữ liệu bổ trợ; fsck không missing/corrupt block tại thời điểm kiểm tra | Đạt trong môi trường một DataNode; không có HA |
 | MySQL/JDBC TV2 | Ba bảng 2.346.464 dòng; ba CSV JDBC xuất đúng số dòng | Đạt theo kiểm tra cấu trúc và số dòng |
-| Flume/Pig TV3 — tích hợp bởi TV2 | 18 partition; 89.363.969 input/valid; 0 reject; 0 duplicate candidates; 229 curated parts; 18 quality CSV và 18 Flume logs | Đạt trong phạm vi 2023–2025 |
+| Flume/Pig TV3 — tích hợp bởi TV2 | 18 partition; 89.363.969 input/valid; 0 reject; 0 duplicate candidates; 229 Curated parts; 18 quality CSV và 18 Flume logs | Đạt trong phạm vi 2023–2025 |
 | Hive TV4 — tích hợp bởi TV2 | 18 partition; 89.363.969 fact rows; 14.326 AQI events; sáu Parquet views | Đạt trên Docker named volume |
-| Dashboard TV5 — tích hợp bởi TV2 | Sáu trang; 11/11 test PASS trên export 18 partition | Đạt kiểm thử tự động; ảnh UI/CSV thủ công sau sửa còn cần capture |
-| Airflow TV5 — triển khai bởi TV2 | DAG 10 task; preflight và hardening tests đạt | Chưa nghiệm thu live end-to-end |
-| Báo cáo | Chương 1–8 là các bản thảo theo từng thành viên; Chương 9 tổng hợp kết quả tích hợp | Cần review chéo và ghép bản Word/PDF cuối |
+| Dashboard TV5 — tích hợp bởi TV2 | Sáu trang; 11/11 test PASS trên export 18 partition; sáu Parquet views tiếp tục được Airflow đối chiếu với Hive | Đạt kiểm thử tự động và kiểm định dữ liệu; ảnh UI/CSV thủ công sau sửa còn cần capture |
+| Airflow TV5 — triển khai bởi TV2 | DAG 5 task kiểm định chỉ đọc; final acceptance SUCCESS; HDFS, Hive, Dashboard, Flume và publish evidence đều SUCCESS | Đạt nghiệm thu kiểm định handoff 18 partition; chưa nghiệm thu ETL end-to-end |
+| Báo cáo | Chương 1–8 là bản thảo theo từng thành viên; Chương 9 tổng hợp evidence tích hợp | Cần review chéo, đồng bộ Chương 7 với DAG hiện hành và ghép bản Word/PDF cuối |
 
 ## 9.8. Hạn chế và hướng hoàn thiện
 
 1. **Phạm vi dữ liệu:** 36 ZIP là phạm vi nguồn; Curated/Hive mới nghiệm thu 18 partition 2023–2025. Cần xử lý phần còn lại nếu yêu cầu đồ án đòi đủ sáu năm.
 2. **HDFS:** môi trường có một DataNode, replication factor 1; chưa có dự phòng dữ liệu như cụm phân tán nhiều DataNode.
-3. **Hive filesystem:** Hive chạy trên Docker named volume và URI `file:/air_quality`; chưa chứng minh kết nối trực tiếp HDFS WSL2.
-4. **Dashboard:** 11/11 kiểm thử tự động đạt; cần bổ sung ảnh chụp sáu trang sau sửa UI, kiểm tra bộ lọc và tải CSV thủ công. Hai view mở rộng `dashboard_trend_detail` và `dashboard_aqi_daily` chưa có trong gói bàn giao sáu view hiện hành.
-5. **Airflow:** DAG chưa hỗ trợ full 18 partition; live E2E và retry Flume thật chưa được nghiệm thu.
-6. **Công cụ theo yêu cầu học phần:** nhóm dùng Java JDBC thay Sqoop và Airflow thay Oozie theo phương án triển khai. Nếu đề bài bắt buộc công cụ gốc, cần có xác nhận của giảng viên và mô tả đúng công cụ thực tế.
-7. **Báo cáo:** các chương cần được tác giả chuyên môn xác nhận; TV2 kiểm tra tính nhất quán số liệu, phạm vi, hình/bảng, nguồn và định dạng trước khi phát hành.
+3. **Hive filesystem:** Hive chạy trên Docker named volume và URI \`file:/air_quality\`; chưa chứng minh kết nối trực tiếp HDFS WSL2.
+4. **Dashboard:** 11/11 kiểm thử tự động đạt và sáu Parquet views đã được đối chiếu schema/row count với Hive. Cần bổ sung ảnh chụp sáu trang sau sửa UI, kiểm tra bộ lọc và tải CSV thủ công. Hai view mở rộng \`dashboard_trend_detail\` và \`dashboard_aqi_daily\` chưa có trong gói bàn giao sáu view hiện hành.
+5. **Airflow:** DAG hiện hành nghiệm thu handoff theo chế độ chỉ đọc, không thực hiện ingestion, JDBC import, Flume agent, Pig cleaning, Hive writes hoặc Dashboard export. Nếu yêu cầu đồ án cần Airflow thực thi toàn tuyến, cần xây dựng và nghiệm thu một DAG execution riêng; không dùng run read-only hiện tại làm bằng chứng ETL end-to-end. Chưa có ca retry Flume bằng agent thật.
+6. **Tài liệu Airflow:** Chương 7 cần TV5 rà soát và đồng bộ mô tả DAG cũ 10 task/sample với DAG 5 task read-only hiện hành trên \`main\`.
+7. **Công cụ theo yêu cầu học phần:** nhóm dùng Java JDBC thay Sqoop và Airflow thay Oozie theo phương án triển khai. Nếu đề bài bắt buộc công cụ gốc, cần có xác nhận của giảng viên và mô tả đúng công cụ thực tế.
+8. **Báo cáo:** các chương cần được tác giả chuyên môn xác nhận; TV2 kiểm tra tính nhất quán số liệu, phạm vi, hình/bảng, nguồn và định dạng trước khi phát hành.
 
-Từ các kết quả trên, nhóm đã xây dựng được luồng lưu trữ và xử lý dữ liệu có thể truy vết, kiểm tra được 18 partition Hourly qua Pig/Hive, đối chiếu các sự kiện AQI và hiển thị dữ liệu trên sáu trang Dashboard. Tuy nhiên, báo cáo chỉ kết luận đạt ở đúng phạm vi đã có minh chứng; không khẳng định đã xử lý đủ 36 partition Curated hoặc hoàn thành Airflow live end-to-end khi các công đoạn này chưa được chạy và lưu log tương ứng.
+Từ các kết quả trên, nhóm đã xây dựng được luồng lưu trữ và xử lý dữ liệu có thể truy vết, kiểm tra được 18 partition Hourly qua Pig/Hive, đối chiếu các sự kiện AQI và hiển thị dữ liệu trên sáu trang Dashboard. Airflow đã thực hiện thành công một lượt kiểm định chỉ đọc cho các đầu ra hiện có của 18 partition. Tuy nhiên, báo cáo chỉ kết luận đạt ở đúng phạm vi đã có minh chứng; không khẳng định đã xử lý đủ 36 partition Curated hoặc hoàn thành Airflow ETL end-to-end khi các công đoạn đó chưa được chạy và lưu log tương ứng.
