@@ -111,3 +111,10 @@ Các phần chưa được nghiệm thu vẫn giữ nguyên trạng thái:
 - Retry Flume bằng agent thật.
 - Publisher local-source copy/checksum thực tế trên SUN (nếu sử dụng publisher để chạy Airflow).
 - Hai view mở rộng `dashboard_trend_detail` và `dashboard_aqi_daily` chưa có trong gói handoff TV4 sáu view.
+
+
+## 10. Chỉ mục báo cáo và trạng thái ghép bản master
+
+- Bộ chương Markdown hiện có Chương 1–9 tại [12_Report/README.md](../12_Report/README.md). Chương 9 đã được bổ sung từ evidence tích hợp TV2 và kết quả Dashboard 11/11 trên export 18 partition.
+- TV2 chịu trách nhiệm ghép và rà tính nhất quán; TV1/TV3/TV4/TV5 phải xác nhận phần chuyên môn do mình phụ trách trước khi phát hành.
+- Chưa phát hành bản Word/PDF master. Cần capture ảnh Dashboard sau sửa UI, hoàn thiện minh chứng Airflow nếu nhóm thực hiện, rà soát chương, sau đó mới ghép Word/PDF, cập nhật mục lục và danh mục hình/bảng.
