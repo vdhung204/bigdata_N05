@@ -37,3 +37,8 @@ Trong hai danh mục tải về, mỗi khóa Site và Monitor xuất hiện mộ
 | Bản ghi có `Qualifier` | 348.547 |
 
 Toàn bộ bản ghi mẫu sử dụng đơn vị `Micrograms/cubic meter (LC)`. Giữ giá trị thiếu dưới dạng `NULL` trong bảng phân tích và giữ nguyên mã qualifier có mặt để hỗ trợ truy vết chất lượng. Kết quả trên mô tả toàn bộ CSV mẫu PM2.5 năm 2020. [Báo cáo chi tiết](../01_Dataset/quality_report/data_quality_initial.xlsx) · [Log chạy mẫu](../10_Evidence/TV1/sample_88101_2020.log) · [Số dòng công bố của EPA](https://aqs.epa.gov/aqsweb/airdata/download_files.html#hourly)
+
+
+## 3.5. Phân biệt phạm vi dữ liệu nguồn và phạm vi nghiệm thu
+
+Bộ nguồn gồm 36 ZIP hourly tương ứng sáu năm 2020–2025 và sáu thông số. Kết quả kiểm định mẫu tại mục 3.4 là minh chứng lịch sử, không phải số liệu tổng hợp cho toàn bộ nguồn. Phạm vi xử lý Curated/Hive đã được tích hợp trên SUN gồm 18 tổ hợp năm–thông số trong 2023–2025. Bảng quality summary của lần bàn giao ghi nhận 89.363.969 input/valid, 0 reject và 0 duplicate candidates; các số này thuộc phạm vi 18 partition và được trình bày chi tiết tại Chương 5, 6 và 9. Không dùng chúng thay cho kiểm định độc lập từng ZIP nguồn.
