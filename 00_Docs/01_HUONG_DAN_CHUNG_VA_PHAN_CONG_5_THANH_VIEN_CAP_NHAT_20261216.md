@@ -58,7 +58,7 @@ Tổng 14 part files: station map có 9 part; năm bộ còn lại mỗi bộ 1 
 | TV2 | Trần Thái Dương | HDFS, MySQL, Java JDBC; **đầu mối tích hợp/vận hành trên máy SUN**: tiếp nhận, ghép, cấu hình và chạy phần Flume/Pig của TV3, Hive của TV4; tiếp tục tích hợp Airflow/Dashboard của TV5; thu thập evidence và ghép báo cáo | 2, 4; phần tích hợp/vận hành Chương 9 | Đã nạp 36 Hourly raw và 8 CSV bổ trợ; MySQL có 3 bảng; Java JDBC đã xuất dữ liệu. Ngoài phần TV2 tự phụ trách, TV2 trực tiếp tích hợp và chạy các phần TV3/TV4 trên SUN; TV3/TV4 cung cấp mã nguồn/cấu hình và kết quả mẫu, phối hợp rà soát. Tiếp theo TV2 tích hợp TV5 trên cùng máy. |
 | TV3 | Lê Thị Quỳnh Anh | Phát triển/hoàn thiện script và cấu hình Flume, Pig validate/clean/quality; chuẩn bị fixture, file mẫu, schema và hướng dẫn bàn giao Curated/Reject | 5 | Đã có mã nguồn và các lượt chạy mẫu/evidence thành phần. Phần tích hợp và chạy phạm vi mở rộng trên máy SUN do TV2 thực hiện; TV3 phối hợp giải thích logic, kiểm tra kết quả và xử lý lỗi thuộc mã TV3. Không ghi lượt chạy mẫu là TV3 tự vận hành toàn bộ batch tích hợp. |
 | TV4 | Đoàn Tiến Đạt | Phát triển DDL/HiveQL, cấu hình Hive 4.0.1 Docker Compose, logic partition/AQI/analytics, Data Contract và hướng dẫn xuất Parquet; chuẩn bị dữ liệu/truy vấn mẫu | 6; review kết quả Chương 9 | Đã chuẩn bị mã nguồn, cấu hình và lượt chạy mẫu. TV2 là người tích hợp Hive vào môi trường chung và thực hiện lượt chạy tích hợp trên máy SUN; TV4 phối hợp xác nhận DDL, truy vấn, schema và kết quả. Kết quả 18 partition được ghi theo evidence của lượt tích hợp, không mặc định là TV4 tự vận hành trên máy SUN. |
-| TV5 | Nguyễn Duy Biền | Phát triển Airflow DAG, preflight, orchestration, Streamlit Dashboard sáu trang và demo; cung cấp hướng dẫn, requirements và hỗ trợ tích hợp | 7, 8 | DAG 10 task, Dashboard sáu trang và P1 hardening đã có trong main. Còn kiểm thử Dashboard trên export 18 partition và Airflow end-to-end bằng dịch vụ thật. TV2 sẽ trực tiếp tích hợp/chạy trên SUN; TV5 hỗ trợ sửa code, cấu hình và xác nhận hành vi ứng dụng. |
+| TV5 | Nguyễn Duy Biền | Phát triển Airflow DAG, preflight, orchestration, Streamlit Dashboard sáu trang và demo; cung cấp hướng dẫn, requirements và hỗ trợ tích hợp | 7, 8 | Dashboard đã chạy kiểm thử trên export TV4 18 partition: 11/11 test PASS trên SUN; PR #10 sửa nhãn EPA, phạm vi bản đồ, bảng chất lượng và trạng thái Airflow đã merge main. Cần chụp lại/kiểm tra trực quan sáu trang sau sửa giao diện. Airflow live end-to-end và retry Flume thật vẫn chưa nghiệm thu; TV2 trực tiếp tích hợp/chạy trên SUN, TV5 hỗ trợ code và xác nhận. |
 
 ### 2.1 Review chéo
 
@@ -95,7 +95,7 @@ Tổng 14 part files: station map có 9 part; năm bộ còn lại mỗi bộ 1 
 | TV3 Flume/Pig | Mã nguồn, fixture, cấu hình và lượt chạy mẫu; bàn giao logic Curated/Reject/quality/log | TV2 thực hiện tích hợp và chạy phạm vi mở rộng trên SUN; không ghi TV3 tự chạy batch tích hợp nếu không có evidence riêng |
 | TV4 Hive | DDL/HiveQL, Docker Compose, truy vấn, Data Contract và lượt chạy mẫu | TV2 thực hiện tích hợp Hive và chạy trên SUN; chưa chứng minh Hive đọc trực tiếp HDFS WSL2, dữ liệu ở Docker volume |
 | TV5 Airflow | DAG 10 task, scope sample/sample_pm, preflight, P1 hardening và kiểm thử mã nguồn/mock | Chưa chạy full 18 partition qua DAG; chưa có end-to-end thật toàn tuyến; chưa có retry Flume thật |
-| TV5 Dashboard | 6 trang, đọc CSV/Parquet, hỗ trợ Parquet multipart | Chưa nghiệm thu trên export 18 partition; publisher đang yêu cầu 8 view trong khi TV4 bàn giao 6 view cốt lõi |
+| TV5 Dashboard | 6 trang, đọc CSV/Parquet, hỗ trợ Parquet multipart; publisher đã thống nhất 6 view cốt lõi bắt buộc + 2 view mở rộng tùy chọn | 11/11 test PASS trên export TV4 18 partition ngày 16/12/2026, bao gồm test render sáu trang và đối chiếu 18 quality rows, 89.363.969 input/valid rows, 14.326 AQI events. Cần kiểm tra trực quan sau sửa giao diện và lưu ảnh/CSV tải thực tế; chưa đánh dấu Airflow live. |
 | Báo cáo | Có phân công chương và tài liệu chuyên môn | TV2 đồng bộ số liệu, ảnh/log, giới hạn, phiên bản và phát hành bản master |
 
 ## 5. Quy chuẩn môi trường
@@ -176,14 +176,13 @@ DAG epa_air_quality_pipeline có 10 task: validate_input, preflight, upload_raw_
 
 ## 9. Việc tiếp theo
 
-1. TV2 khôi phục Python venv trên SUN bằng gói `python3.12-venv`, cài requirements-lock và chạy import/test Dashboard; TV5 hỗ trợ khi có lỗi dependency.
-2. TV2/TV5 đọc đủ sáu Parquet, kiểm tra schema/row count; TV4 xác nhận tên cột, đơn vị và số liệu.
-3. TV5 sửa publisher theo sáu view cốt lõi + hai view mở rộng tùy chọn; TV2 chạy kiểm thử tích hợp trên SUN.
-4. TV2 cấu hình đường chuyển Parquet từ Docker host/volume tới Dashboard/Airflow worker và kiểm checksum; TV4 hỗ trợ xác nhận nguồn export.
-5. TV2 triển khai và chạy Dashboard trên export 18 partition ở SUN; TV5 hỗ trợ sửa code, kiểm tra filter/CSV và xác nhận giao diện.
-6. TV2 triển khai và chạy Airflow sample/sample_pm trên SUN khi preflight đủ dịch vụ; TV5 sở hữu DAG, phối hợp xử lý lỗi; TV3/TV4 hỗ trợ kiểm tra Flume/Pig/Hive tương ứng.
-7. TV2 lưu log/ảnh/run ID/evidence tích hợp; TV3/TV4/TV5 xác nhận kết quả chuyên môn phần mình; TV1 xác nhận dataset.
-8. TV2 hợp nhất báo cáo và bảng kiểm thử; cả nhóm đọc chéo trước khi merge PR.
+1. **Dashboard tự động:** đã đạt 11/11 kiểm thử trên export TV4 18 partition tại SUN; PR #10 đã merge vào `main`.
+2. **Dashboard trực quan:** TV2 mở lại bản `main` mới, rà lại sáu trang sau sửa giao diện, kiểm tra bộ lọc thông số, bản đồ, tải CSV; lưu ảnh và CSV thật vào `10_Evidence/TV2`/`10_Evidence/TV5`.
+3. **Publisher local source:** chạy publisher với `AQ_DASHBOARD_SOURCE_DIR` trên SUN, đối chiếu checksum bundle; chưa coi unit test publisher là bằng chứng copy local đã chạy thật.
+4. **Airflow:** TV2 cấu hình preflight và chạy DAG `sample` hoặc `sample_pm` trên dịch vụ thật khi đủ HDFS, MySQL/JDBC, Pig, Flume và HiveServer2; TV5 hỗ trợ code. DAG hiện không hỗ trợ full 18 partition.
+5. **Flume retry:** chỉ nghiệm thu sau ca retry có Flume agent thật, trạng thái `up_for_retry`, lần chạy lại thành công và log HDFS cùng run ID.
+6. **Báo cáo:** TV2 ghép Chương 9 từ evidence tích hợp; các tác giả TV1/TV3/TV4/TV5 xác nhận chương chuyên môn của mình. Không ghi Airflow live E2E hoặc retry thật khi chưa có log.
+7. **Rà soát cuối:** TV1 xác nhận dataset; TV3 logic Flume/Pig; TV4 số liệu Hive/AQI; TV5 DAG/Dashboard; TV2 định dạng, số liệu, tham chiếu và bản master.
 
 ## 10. Không tự ý thực hiện
 
