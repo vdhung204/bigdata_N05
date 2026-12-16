@@ -177,7 +177,7 @@ DAG đọc đủ sáu view Parquet và đối chiếu số dòng với bảng Hi
 | \`dashboard_aqi_events\` | 1 | 14.326 | 14.326 |
 | \`dashboard_data_quality\` | 1 | 18 | 18 |
 | \`dashboard_pipeline_status\` | 1 | 37 | 37 |
-| **Tổng** | **14** | **91.705** | **91.705** |
+| **Số view** | **6** | — | — |
 
 Tổng số dòng ở hàng cuối chỉ là phép cộng số dòng của sáu view khác hạt dữ liệu, không phải số dòng dữ liệu Hourly duy nhất.
 
