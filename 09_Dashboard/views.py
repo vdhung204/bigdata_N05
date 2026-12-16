@@ -408,7 +408,13 @@ def quality():
         c3.metric("Dòng bị loại", f"{int(reject_rows):,}")
         c4.metric("Tỷ lệ hợp lệ", f"{valid_rate:.2f}%")
     st.caption("Mã EPA được giữ nguyên trong dữ liệu và CSV để đối chiếu với nguồn.")
-    _table(frame)
+    detail_columns = [column for column in ("missing_by_column", "qualifier_counts") if column in frame]
+    _table(frame.drop(columns=detail_columns))
+    if detail_columns:
+        with st.expander("Chi tiết giá trị thiếu và qualifier theo tệp"):
+            detail_view = [column for column in ("file_name", "year", "parameter_code", *detail_columns)
+                           if column in frame]
+            _table(frame[detail_view])
 
 
 def pipeline():
