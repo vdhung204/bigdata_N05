@@ -98,3 +98,12 @@ Nhật ký máy tích hợp ghi nhận:
 - Bộ kiểm thử hiện có: Ran 9 tests in 12.472s — OK.
 
 **Giới hạn của lượt kiểm tra:** biến AQ_DASHBOARD_DATA_DIR đã trỏ tới thư mục export 18 partition, nhưng setUp của các test hiện hữu thay biến này bằng thư mục fixture; test_tv4_export_on_all_six_pages còn giải nén gói PM2.5 2020 cũ. Vì vậy, không dùng kết quả 9 tests này để khẳng định export 18 partition đã được đọc. Bài test tích hợp mới dùng AQ_DASHBOARD_FULL_EXPORT_DIR được bổ sung riêng và cần chạy tiếp trên SUN.
+
+
+## Cập nhật nghiệm thu export TV4 18 partition — 16/12/2026
+
+TV2 đã trực tiếp chạy Dashboard trên SUN với export TV4 thực tế. Kết quả: **11/11 tests PASS trong 14.552 giây**, bao gồm `test_tv4_full_export_18_partitions_on_all_six_pages`. Bộ kiểm thử đối chiếu 18 quality rows, 89.363.969 input/valid rows, 14.326 AQI events và chạy luồng hiển thị của cả sáu trang. Chi tiết lệnh và môi trường nằm tại [TV2 Dashboard integration evidence](../TV2/dashboard_tv5_integration_20261216.md).
+
+PR #10 sửa giao diện đã merge vào main (commit `aefa03c5efc289f3a9f3c78d42f42159bec9124a`). Các thay đổi không biến mã EPA thành nhãn dữ liệu mới; mã gốc vẫn được giữ. Cần capture ảnh sáu trang sau khi cập nhật và kiểm tra CSV thủ công trước khi phát hành báo cáo.
+
+Airflow live E2E và retry Flume bằng agent thật vẫn chưa nghiệm thu. Không dùng kết quả 11/11 Dashboard để kết luận Airflow đã điều phối pipeline.
