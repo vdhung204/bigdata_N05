@@ -1,4 +1,4 @@
-> **Cập nhật trạng thái 16/12/2026:** Các số liệu và ảnh kiểm thử bên dưới là từ gói mẫu PM2.5 năm 2020 và các ca PM10/Daily AQI bổ sung ngày 13/12. TV4 đã bàn giao một export mới gồm sáu view cốt lõi cho 18 partition 2023–2025 vào ngày 15/12. Dashboard chưa được nghiệm thu lại trên export mới này. Không dùng ảnh/số liệu mẫu để tuyên bố Dashboard đã chạy trên toàn bộ 18 partition.
+> **Cập nhật trạng thái 16/12/2026:** Các số liệu trong phần 8.4 cũ là minh chứng lịch sử của gói mẫu PM2.5 2020 và các ca PM10/Daily AQI ngày 13/12. Với export TV4 mới gồm 18 partition 2023–2025, TV2 đã chạy bộ kiểm thử Dashboard trên SUN và đạt **11/11 tests PASS**, bao gồm test đọc export thật và render cả sáu trang. PR #10 cập nhật giao diện đã merge vào `main`. Ảnh giao diện gửi trước khi sửa UI không được coi là ảnh nghiệm thu sau sửa; cần capture lại sáu trang và kiểm tra filter/CSV cuối cùng.
 >
 # Chương 8 Thiết kế, xây dựng và hướng dẫn Dashboard
 
@@ -34,4 +34,36 @@ Phần trình bày có hai slide. Slide đầu trình bày chuỗi task và minh
 
 ## 8.5 Phạm vi export hiện hành ngày 16/12/2026
 
-Run TV4 20261215T162455Z bàn giao sáu view cốt lõi cho 18 partition 2023–2025. Hai view dashboard_trend_detail và dashboard_aqi_daily không nằm trong gói export này; các ca kiểm thử mở rộng trước đó không được coi là bằng chứng hai view đã có trong handoff mới. Khi chạy demo trên export 18 partition, Dashboard phải hiển thị trạng thái chưa có dữ liệu cho phần mở rộng nếu chưa nhận được hai view đó. Việc nghiệm thu sáu trang trên export mới vẫn đang chờ TV5 thực hiện.
+Run TV4 20261215T162455Z bàn giao sáu view cốt lõi cho 18 partition 2023–2025. Hai view dashboard_trend_detail và dashboard_aqi_daily không nằm trong gói export này; các ca kiểm thử mở rộng trước đó không được coi là bằng chứng hai view đã có trong handoff mới. Khi chạy demo trên export 18 partition, Dashboard phải hiển thị trạng thái chưa có dữ liệu cho phần mở rộng nếu chưa nhận được hai view đó. Việc kiểm thử tự động sáu trang trên export mới đã hoàn tất ngày 16/12/2026 với 11/11 tests PASS trên SUN; phần ảnh chụp/kiểm tra thủ công sau sửa giao diện còn cần lưu.
+
+
+## 8.6. Kiểm thử Dashboard trên export 18 partition ngày 16/12/2026
+
+TV2 là người trực tiếp triển khai và chạy Dashboard trên máy SUN; TV5 phụ trách mã nguồn ứng dụng và phối hợp sửa lỗi. Export được đọc trực tiếp từ workspace TV2, không copy hoặc biến đổi dữ liệu nguồn:
+
+`~/bigdata_N05_tv2_full_review/11_Results/TV4_DASHBOARD_EXPORT_FULL_20261215T162455Z`
+
+Lệnh kiểm thử được chạy trong virtual environment riêng của Dashboard:
+
+~~~bash
+export AQ_DASHBOARD_DATA_DIR="$HOME/bigdata_N05_tv2_full_review/11_Results/TV4_DASHBOARD_EXPORT_FULL_20261215T162455Z"
+export AQ_DASHBOARD_FULL_EXPORT_DIR="$AQ_DASHBOARD_DATA_DIR"
+python -m unittest discover -s tests -v
+~~~
+
+Kết quả trên SUN: **Ran 11 tests in 14.552s — OK**. Trong đó có bài kiểm thử chuyên biệt `test_tv4_full_export_18_partitions_on_all_six_pages`, xác nhận ứng dụng đọc export TV4 thực tế và chạy luồng hiển thị của sáu trang. Các kiểm tra tổng hợp đối chiếu 18 quality rows, 89.363.969 input/valid rows và 14.326 AQI events. Thư mục export tồn tại, dung lượng hiển thị 3,6 MB; lệnh kiểm kê ở độ sâu hai thư mục trả về 28 tệp/entry. Export counts của TV4 ghi nhận 14 Parquet part files, trong đó bản đồ trạm có 9 part.
+
+| Nội dung | Kết quả |
+|---|---|
+| Dashboard unit/integration tests | 11/11 PASS |
+| TV4 export scope | 18 partition, 2023–2025, 6 mã EPA |
+| Quality summary | 18 dòng |
+| Hourly input/valid | 89.363.969 / 89.363.969 |
+| Reject / duplicate candidates | 0 / 0 |
+| AQI events | 14.326 |
+| Dashboard views cốt lõi | 6 |
+| Parquet part files | 14 |
+
+PR #10 đã merge vào `main` bằng commit `aefa03c5efc289f3a9f3c78d42f42159bec9124a`. Thay đổi giao diện gồm ánh xạ tên sáu thông số EPA, bộ lọc bản đồ theo monitor, nhãn mức AQI nội bộ, bảng chất lượng dễ đọc và thông báo phân biệt Airflow live với snapshot Hive. GitHub Actions run #30 đạt kiểm tra tĩnh/unit của workflow. Bộ 11 test Dashboard là kết quả chạy thực tế trên SUN; workflow GitHub hiện không chạy thay thế bộ 11 test này.
+
+**Giới hạn:** 11/11 test không đồng nghĩa đã nghiệm thu Airflow live. Gói TV4 chỉ có sáu view cốt lõi; `dashboard_trend_detail` và `dashboard_aqi_daily` chưa có trong handoff hiện hành. Ảnh chụp sáu trang trước khi sửa UI chỉ là minh chứng quan sát phiên bản trước; cần chụp lại sau khi mở `main` mới và kiểm tra thao tác tải CSV trước khi phát hành báo cáo.
