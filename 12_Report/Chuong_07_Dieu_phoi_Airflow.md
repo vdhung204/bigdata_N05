@@ -1,8 +1,8 @@
-> **Cập nhật trạng thái 16/12/2026:** DAG hiện có 10 task sau khi tích hợp P1 hardening vào main. Scope của DAG vẫn chỉ là sample/sample_pm; chưa hỗ trợ full 18 partition TV4 và chưa có minh chứng end-to-end với toàn bộ dịch vụ thật. Các bài kiểm thử mock/stub không thay thế ca retry Flume thật. Nội dung phía dưới mô tả thiết kế và các kiểm tra đã thực hiện, không phải xác nhận Airflow đã chạy toàn tuyến.
+> **Cập nhật trạng thái 16/12/2026:** DAG có 10 task và đã được tích hợp P1 hardening vào `main`. Scope chỉ gồm `sample` và `sample_pm`, chưa hỗ trợ full 18 partition. GitHub Actions run #30 đạt các kiểm tra preflight/URL, HDFS verifier, Python compile và Bash syntax. Đây là kiểm thử mã nguồn/mock-stub; chưa có DAG run live end-to-end trên toàn bộ dịch vụ thật và chưa có retry Flume bằng agent thật. Việc Dashboard đạt 11/11 test trên export TV4 được trình bày ở Chương 8, không phải bằng chứng Airflow đã điều phối pipeline.
 >
 # Chương 7 Điều phối pipeline bằng Apache Airflow
 
-*Bản nháp kỹ thuật của TV5. Kết quả tích hợp sẽ được cập nhật sau lần chạy trên máy demo.*
+*Chương chuyên môn do TV5 phụ trách; TV2 là người triển khai và chạy tích hợp trên máy SUN, TV5 phối hợp sửa code và xác nhận hành vi.*
 
 ## 7.1 Vai trò và môi trường vận hành
 
@@ -28,4 +28,4 @@ Mỗi task dùng chung `AQ_RUN_ID`; từng job có `job_id` để đối chiếu
 
 ## 7.4 Kiểm thử và kết quả tích hợp
 
-Ở phiên bản ban đầu, DAG có 9 task và đã được kiểm tra import/manifest trên môi trường phát triển. Nhánh hardening bổ sung task `preflight`, nâng DAG lên 10 task; các kiểm thử tự động cho preflight và chính sách HTTPS được bổ sung riêng. Các bài thử cũ dùng HDFS/Beeline mô phỏng xác nhận thứ tự truy vấn và điều kiện log theo `AQ_RUN_ID`; chúng không chứng minh pipeline toàn tuyến đã chạy với dịch vụ thật. Ca retry Flume thật và nghiệm thu end-to-end vẫn cần môi trường có HDFS, MySQL/JDBC, Pig, Flume và HiveServer2. Khi chạy, lưu Graph/Grid, log cùng run ID, thời gian thực thi và kết quả đối chiếu curated, reject và Hive. [Minh chứng TV5](../10_Evidence/TV5/README.md)
+Ở phiên bản ban đầu, DAG có 9 task; sau khi tích hợp task `preflight`, DAG có 10 task. Các kiểm thử tự động cho preflight, chính sách HTTPS, xác minh PM10, Python compile và Bash syntax đã đạt; GitHub Actions run #30 ngày 16/12/2026 thành công. Những bài thử dùng HDFS/Beeline mô phỏng và JSONL giả lập chỉ xác nhận logic mã, không chứng minh pipeline toàn tuyến đã chạy với dịch vụ thật. Tại thời điểm cập nhật, TV2 chưa có DAG run live end-to-end trên HDFS, MySQL/JDBC, Pig, Flume và Hive thật; chưa có ca retry Flume agent thật. Khi thực hiện các lượt này, phải lưu Graph/Grid, task log cùng run ID, thời gian thực thi và kết quả đối chiếu curated, reject và Hive. [Minh chứng TV5](../10_Evidence/TV5/README.md)
