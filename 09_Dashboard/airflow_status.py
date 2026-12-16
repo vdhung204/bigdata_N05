@@ -50,7 +50,11 @@ def show_latest_airflow():
     base = os.environ.get("AQ_AIRFLOW_URL", "").rstrip("/")
     token = os.environ.get("AQ_AIRFLOW_TOKEN", "")
     if not base or not token:
-        st.info("Dashboard chưa được cấu hình kết nối Airflow.")
+        st.info(
+            "Chưa cấu hình kết nối trực tiếp tới Airflow. Dashboard vẫn hiển thị snapshot sự kiện "
+            "đã xuất từ Hive ở bên dưới; đây không phải trạng thái DAG realtime. "
+            "Muốn đọc DAG Run/Task Instance trực tiếp, cần cấu hình AQ_AIRFLOW_URL và AQ_AIRFLOW_TOKEN."
+        )
         return
     try:
         base = validate_airflow_base(base)

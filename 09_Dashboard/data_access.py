@@ -113,12 +113,21 @@ def load_view(view, required=(), *, partition=()):
     return frame
 
 
-def filter_values(frame, fields, prefix):
+def filter_values(frame, fields, prefix, formatters=None):
+    """Apply sidebar filters while keeping source values unchanged."""
+    formatters = formatters or {}
     for column, label in fields:
         if column in frame:
             options = sorted(frame[column].dropna().astype(str).unique())
             if options:
-                selected = st.sidebar.multiselect(label, options, key=f"{prefix}_{column}")
+                labels = formatters.get(column, {})
+                selected = st.sidebar.multiselect(
+                    label,
+                    options,
+                    key=f"{prefix}_{column}",
+                    placeholder="Tất cả",
+                    format_func=lambda value, mapping=labels: mapping.get(str(value), str(value)),
+                )
                 if selected:
                     frame = frame.loc[frame[column].astype("string").isin(selected)]
     return frame

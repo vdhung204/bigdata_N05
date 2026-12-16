@@ -108,3 +108,15 @@ TV5 cần lưu bằng chứng mới dưới 10_Evidence/TV5, tối thiểu:
 8. Run ID TV4 và checksum của đúng export.
 
 Ảnh cũ trong dashboard_tv4_pm25_2020 là minh chứng mẫu PM2.5 2020 ngày 13/12; không dùng ảnh đó làm bằng chứng Dashboard đã nghiệm thu export 18 partition mới. Test test_tv4_full_export_18_partitions_on_all_six_pages chỉ chạy khi đặt AQ_DASHBOARD_FULL_EXPORT_DIR; test đối chiếu 18 quality rows, 89.363.969 input/valid rows, 14.326 AQI events và render cả sáu trang.
+
+
+## 7. Cập nhật giao diện 16/12/2026
+
+- Bộ lọc thông số hỗ trợ tên dễ đọc cho đủ sáu mã EPA (42101, 42401, 42602, 44201, 81102, 88101); giá trị mã gốc không bị thay đổi trong dữ liệu hoặc CSV.
+- Bản đồ có thể lọc các trạm có monitor thuộc sáu thông số. Chỉ tiêu monitor không được diễn giải thành số trạm có bản ghi Hourly.
+- Trang AQI thông báo rõ khi gói export chưa có `dashboard_aqi_daily`. Các nhóm mức độ sự kiện được ghi rõ là ngưỡng phân tích nội bộ, không thay thế phân loại/cảnh báo chính thức của EPA.
+- Trang Chất lượng dữ liệu hiển thị tổng đầu vào, hợp lệ, bị loại và tỷ lệ hợp lệ theo bộ lọc hiện tại; phần thiếu dữ liệu/qualifier dài được chuyển vào vùng chi tiết thu gọn để giảm cuộn ngang.
+- Bộ lọc nhiều lựa chọn dùng placeholder tiếng Việt “Tất cả”.
+- Trạng thái Airflow phân biệt rõ kết nối trực tiếp (DAG Run/Task Instance) với snapshot sự kiện đã export từ Hive.
+
+**Giới hạn nghiệm thu:** nhánh giao diện không tự tạo dữ liệu AQI theo ngày và không tự cấu hình Airflow. Hai phần này cần export `dashboard_aqi_daily` từ TV4 và URL/token Airflow hợp lệ từ môi trường triển khai.
