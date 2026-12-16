@@ -16,7 +16,19 @@ HIVE_TREND_COLUMNS = {
     "min_measurement": "min", "max_measurement": "max",
 }
 GRAIN_LABELS = {"hour": "Giờ", "day": "Ngày", "month": "Tháng", "year": "Năm"}
-PARAMETER_LABELS = {"88101": "PM2.5 (88101)", "81102": "PM10 (81102)"}
+PARAMETER_LABELS = {
+    "42101": "CO – Cacbon monoxit (42101)",
+    "42401": "SO₂ – Lưu huỳnh đioxit (42401)",
+    "42602": "NO₂ – Nitơ đioxit (42602)",
+    "44201": "O₃ – Ozone (44201)",
+    "81102": "PM10 – Bụi mịn PM10 (81102)",
+    "88101": "PM2.5 – Bụi mịn PM2.5 (88101)",
+}
+SEVERITY_LABELS = {
+    "101-150 (USG - Internal)": "101–150 · Không tốt cho nhóm nhạy cảm (nhóm nội bộ)",
+    "151-200 (Unhealthy - Internal)": "151–200 · Không tốt (nhóm nội bộ)",
+    "201+ (Very Unhealthy/Hazardous - Internal)": "201+ · Rất không tốt/nguy hại (nhóm nội bộ)",
+}
 TEAL = "#007d75"
 
 COLUMN_LABELS = {
@@ -117,7 +129,7 @@ def overview():
     frame = load_view("dashboard_kpi")
     if frame is None:
         return
-    frame = filter_values(frame, SCOPE + (("year", "Năm"), ("parameter_code", "Thông số")), "kpi")
+    frame = filter_values(frame, SCOPE + (("year", "Năm"), ("parameter_code", "Thông số")), "kpi",\n                          formatters={"parameter_code": PARAMETER_LABELS})
     metrics = {
         "station_count": "Số trạm", "record_count": "Số bản ghi",
         "parameter_count": "Số thông số", "valid_pct": "Tỷ lệ hợp lệ",
@@ -165,7 +177,19 @@ def station_map():
     if frame is None:
         return
     if "scope_monitor_count" in frame:
-        st.caption("Danh mục trạm JDBC. Phạm vi bản đồ có thể rộng hơn mẫu hourly.")
+        st.caption(
+            "Danh mục trạm JDBC. Số monitor bên dưới phản ánh thiết bị thuộc 6 thông số trong phạm vi, "
+            "không đồng nghĩa trạm đã có bản ghi Hourly."
+        )
+        scope_mode = st.radio(
+            "Phạm vi trạm",
+            ["Tất cả trạm", "Có monitor thuộc 6 thông số"],
+            horizontal=True,
+            key="map_station_scope",
+        )
+        if scope_mode == "Có monitor thuộc 6 thông số":
+            monitor_count = pd.to_numeric(frame["scope_monitor_count"], errors="coerce").fillna(0)
+            frame = frame.loc[monitor_count.gt(0)]
     frame = filter_values(frame, SCOPE + SITE, "map")
     lat = pd.to_numeric(frame["latitude"], errors="coerce")
     lon = pd.to_numeric(frame["longitude"], errors="coerce")
@@ -179,7 +203,9 @@ def station_map():
             points["station"] = points["station"] + " · " + points["local_site_name"].fillna("")
         map_columns = ["longitude", "latitude", "station"]
         unique_points = points[map_columns].drop_duplicates()
-        st.caption(f"{len(unique_points):,} vị trí trạm có tọa độ hợp lệ.")
+        count_col, coord_col = st.columns(2)
+        count_col.metric("Trạm trong phạm vi lọc", f"{points['station'].nunique():,}")
+        coord_col.metric("Vị trí có tọa độ hợp lệ", f"{len(unique_points):,}")
         st.pydeck_chart(pdk.Deck(
             layers=[pdk.Layer(
                 "ScatterplotLayer", unique_points, get_position="[longitude, latitude]",
@@ -295,6 +321,11 @@ def aqi():
     st.caption("Daily AQI có độ phân giải hạt/ngày. Trạm xác định AQI là thuộc tính của ngày.")
     has_daily = has_view("dashboard_aqi_daily")
     mode = st.radio("Dữ liệu", ["Đợt AQI", "AQI theo ngày"], horizontal=True) if has_daily else "Đợt AQI"
+    if not has_daily:
+        st.info(
+            "Gói export hiện tại chưa có dashboard_aqi_daily. Trang đang hiển thị các đợt AQI; "
+            "muốn xem AQI từng ngày cần TV4 xuất bổ sung view theo hợp đồng dữ liệu."
+        )
     if mode == "AQI theo ngày":
         frame = load_partition(
             "dashboard_aqi_daily", (("year", "Năm"),),
@@ -310,7 +341,10 @@ def aqi():
     filters = AREA[1:] if mode == "AQI theo ngày" else (
         SCOPE + ((year_column, "Năm"),) + AREA + (("severity_band", "Mức độ"),)
     )
-    frame = filter_values(frame, filters, "daily_aqi" if mode == "AQI theo ngày" else "aqi")
+    frame = filter_values(
+        frame, filters, "daily_aqi" if mode == "AQI theo ngày" else "aqi",
+        formatters={"severity_band": SEVERITY_LABELS},
+    )
     daily = {"aqi_date", "aqi"}.issubset(frame)
     events = {"date_start", "date_end", "duration_days", "max_aqi"}.issubset(frame)
     if not daily and not events:
@@ -340,7 +374,9 @@ def aqi():
         if "severity_band" in frame and not frame.empty:
             counts = frame["severity_band"].value_counts().rename_axis("Mức độ").reset_index(name="Số đợt")
             if not counts.empty:
+                counts["Mức độ"] = counts["Mức độ"].map(SEVERITY_LABELS).fillna(counts["Mức độ"])
                 st.plotly_chart(px.bar(counts, x="Mức độ", y="Số đợt", color_discrete_sequence=[TEAL]))
+                st.caption("Các ngưỡng 101–150, 151–200 và trên 200 là nhóm phân tích nội bộ của đồ án, không thay thế phân loại/cảnh báo chính thức của EPA.")
     _download(frame, "aqi")
     _table(frame)
 
@@ -350,8 +386,27 @@ def quality():
     frame = load_view("dashboard_data_quality")
     if frame is None:
         return
-    frame = filter_values(frame, SCOPE + (("year", "Năm"), ("parameter_code", "Thông số"),
-                                          ("file_name", "Tệp nguồn"), ("metric", "Chỉ tiêu")), "quality")
+    frame = filter_values(
+        frame,
+        SCOPE + (("year", "Năm"), ("parameter_code", "Thông số"),
+                 ("file_name", "Tệp nguồn"), ("metric", "Chỉ tiêu")),
+        "quality",
+        formatters={"parameter_code": PARAMETER_LABELS},
+    )
+    if not frame.empty and {"input_rows", "valid_rows"}.issubset(frame.columns):
+        input_rows = pd.to_numeric(frame["input_rows"], errors="coerce").fillna(0).sum()
+        valid_rows = pd.to_numeric(frame["valid_rows"], errors="coerce").fillna(0).sum()
+        reject_rows = (
+            pd.to_numeric(frame["reject_rows"], errors="coerce").fillna(0).sum()
+            if "reject_rows" in frame else 0
+        )
+        valid_rate = 100 * valid_rows / input_rows if input_rows else 0
+        c1, c2, c3, c4 = st.columns(4)
+        c1.metric("Tổng dòng đầu vào", f"{int(input_rows):,}")
+        c2.metric("Dòng hợp lệ", f"{int(valid_rows):,}")
+        c3.metric("Dòng bị loại", f"{int(reject_rows):,}")
+        c4.metric("Tỷ lệ hợp lệ", f"{valid_rate:.2f}%")
+    st.caption("Mã EPA được giữ nguyên trong dữ liệu và CSV để đối chiếu với nguồn.")
     _table(frame)
 
 
