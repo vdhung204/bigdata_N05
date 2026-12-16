@@ -1,3 +1,5 @@
+> **Trạng thái 16/12/2026:** Run TV4 20261215T162455Z đã hoàn thành phạm vi 18 partition 2023–2025 và đã tạo host export cho TV5. Runbook dưới đây mô tả cách tái triển khai có kiểm soát, không phải việc TV2/TV4 cần chạy lại trong bước tích hợp Dashboard. Trước khi chạy runner lần nữa phải kiểm tra target, backup, manifest và xác nhận của TV4. Dùng main mới nhất; không checkout nhánh cũ chỉ vì lệnh trong tài liệu lịch sử.
+>
 # Chạy Hive 4.0.1 bằng Docker cho TV4
 
 ## Phạm vi triển khai hiện tại
@@ -13,7 +15,7 @@ Phạm vi nghiệm thu là **18 partition** (3 năm × 6 parameter code). HDFS C
 - Docker Compose service: `hive4`, image Apache Hive 4.0.1.
 - HiveServer2: `127.0.0.1:11000 -> container:10000`.
 - Hive Web UI: `127.0.0.1:11002 -> container:10002`.
-- Repository branch: `docs/tv4-docker-alignment-20261215`.
+- Repository branch: `main` (lấy commit mới nhất đã được nhóm chốt).
 - Repository phải nằm trong WSL Ubuntu trên ổ D; chạy từ thư mục gốc repo.
 
 ## Chạy TV4

@@ -1,6 +1,6 @@
-# Data contract N05 — v1.0 đề xuất, 09/12/2026
+# Data contract N05 — v1.1, cập nhật phạm vi tích hợp 16/12/2026
 
-Nguồn chuẩn: `01_Dataset/manifest/manifest_hourly.csv` và `manifest_supplementary.csv` do TV1 sở hữu; `README_dataset.md`, `01_Dataset/data_dictionary/data_dictionary.xlsx`. Không ghi đè hoặc tạo manifest nguồn thứ hai. Phạm vi 2020–2025, 36 ZIP hourly (1.397.053.515 byte nén), 8 ZIP bổ trợ. Các quy ước downstream dưới đây cần TV3–TV5 xác nhận trước khi chạy full. Quyết định JDBC thay Sqoop và Airflow thay Oozie phải được giảng viên chấp nhận nếu đề bài bắt buộc các công cụ đó.
+Nguồn chuẩn: `01_Dataset/manifest/manifest_hourly.csv` và `manifest_supplementary.csv` do TV1 sở hữu; `README_dataset.md`, `01_Dataset/data_dictionary/data_dictionary.xlsx`. Không ghi đè hoặc tạo manifest nguồn thứ hai. Dataset nguồn vẫn gồm 36 ZIP Hourly (2020–2025, 1.397.053.515 byte nén) và 8 ZIP bổ trợ. **Phạm vi Curated/Hive đã nghiệm thu hiện tại là 18 partition (2023–2025 × sáu mã EPA), không phải 36 partition.** Các quy ước schema downstream dưới đây là hợp đồng áp dụng cho pipeline đã chạy. Quyết định Java JDBC thay Sqoop và Airflow thay Oozie phải được giảng viên chấp nhận nếu đề bài bắt buộc các công cụ đó.
 
 ## Đầu ra TV2 đã chạy thực tế
 
@@ -55,24 +55,36 @@ Monitor: `state_code,county_code,site_number,parameter_code,parameter_name,poc,l
 
 Daily AQI: `state_name,county_name,state_code,county_code,aqi_date,aqi,category,defining_parameter,defining_site,number_of_sites_reporting`. MySQL lưu AQI và số trạm INT UNSIGNED, ngày DATE; metadata còn lại ngoài khóa TEXT NULL. Hive đọc CSV staging dạng STRING rồi cast trong view có kiểm tra. Không dùng delimiter đơn giản.
 
-## TV3 -> TV4 (đề xuất, cần hai người duyệt)
+## TV3 -> TV4 (đã chốt theo output chạy thật)
 
-- `/air_quality/curated/measurements/year=YYYY/parameter_code=XXXXX/` : đề xuất Parquet hoặc CSV UTF-8 với quy ước header ghi rõ; chọn một format cùng TV4 trước khi chạy. Nếu partition column dùng Hive, không khai báo trùng parameter_code trong DDL; dùng schema staging/view phù hợp với format. Không đọc raw như curated.
-- `/air_quality/reject/hourly/year=YYYY/parameter_code=XXXXX/`: giữ bản ghi gốc hoặc raw payload, source_file, reject_reason; mỗi dòng bị reject có một định danh hoặc quy tắc đếm rõ.
-- `/air_quality/output/pig/quality_summary/`: file_name, year, parameter_code, input_rows, valid_rows, reject_rows, duplicate_candidates, missing_by_column, qualifier counts. Đối chiếu input = valid + reject + intentional_filtered (nếu có); không đếm trùng.
-- `/air_quality/logs/flume/`: Flume nhận file JSONL đã đóng trong `AQ_LOG_SPOOL`, dùng job_id duy nhất; không làm log giả. Không đặt file đang ghi trong spool. Agent chạy riêng, kiểm tra sink thật. TV3 tự quyết định config channel/sink và kiểm thử.
+- `/air_quality/curated/measurements/year=YYYY/parameter_code=XXXXX/`: CSV UTF-8, 23 cột vật lý; `parameter_code` và `year` lấy từ partition HDFS/Hive, không lặp trong CSV. Mỗi part file có header; bước clean/quality lọc header lặp. Schema logic Hourly vẫn là 24 trường theo bảng phía trên. Không đọc raw như curated.
+- `/air_quality/reject/hourly/year=YYYY/parameter_code=XXXXX/`: CSV UTF-8, 29 cột gồm 24 trường gốc, cột dư thứ 25 nếu có, source_file, source_year, source_parameter_code và reject_reason. Mỗi dòng reject xuất hiện một lần.
+- `/air_quality/output/pig/quality_summary/`: CSV 9 cột theo DDL TV4: file_name, year, parameter_code, input_rows, valid_rows, reject_rows, duplicate_candidates, missing_by_column, qualifier_counts. Đối chiếu input = valid + reject theo từng file/partition; không đếm trùng.
+- `/air_quality/logs/flume/`: Flume nhận JSONL đã đóng trong `AQ_LOG_SPOOL`, dùng job_id duy nhất; không đặt file đang ghi trong spool. Agent chạy độc lập và phải kiểm tra sink thật.
 
-## TV4 -> TV5 (đề xuất)
+**Phạm vi TV3/TV4 đã nghiệm thu:** 18 partition cho 2023–2025 × sáu mã EPA; 89.363.969 input/valid, 0 reject, 0 duplicate candidates, 229 curated part files, 18 quality CSV, 18 Flume logs. Không diễn giải kết quả này thành toàn bộ 36 partition 2020–2025.
 
-Giữ tên bảng kế hoạch: fact_hourly_measurement, fact_daily_summary (county/day), dim_site, dim_monitor, agg_hourly_by_site, agg_monthly_by_area, aqi_attention_events, data_quality_summary. Các view dashboard: dashboard_kpi, dashboard_station_map, dashboard_trend, dashboard_aqi_events, dashboard_data_quality, dashboard_pipeline_status. TV4 công bố tên cột/kiểu/đơn vị/filter và đường dẫn export chính thức cho TV5, đề xuất `/air_quality/output/dashboard/<view>/`. TV5 đọc bảng tổng hợp hoặc CSV/Parquet export trên máy mình, không quét raw 46 GB khi đổi bộ lọc.
+## TV4 -> TV5 (đã bàn giao sáu view cốt lõi)
+
+Các bảng phân tích gồm fact_hourly_measurement, fact_daily_summary (county/day), dim_site, dim_monitor, agg_hourly_by_site, agg_monthly_by_area, aqi_attention_events và data_quality_summary. Sáu view Parquet bàn giao hiện tại: dashboard_kpi, dashboard_station_map, dashboard_trend, dashboard_aqi_events, dashboard_data_quality, dashboard_pipeline_status.
+
+Host export của run 20261215T162455Z: `11_Results/TV4_DASHBOARD_EXPORT_FULL_20261215T162455Z/`. Có 14 part files; station map có chín part. Parquet payload không commit lên Git; chuyển thư mục export và kiểm tra checksum trước khi dùng.
+
+Hive 4.0.1 đang chạy trong Docker Compose; URI file:/air_quality cho thấy dữ liệu nằm trong named volume Docker. Compose chưa mount NameNode WSL2; chưa có bằng chứng Hive đọc trực tiếp HDFS. TV5 không được giả định có thể dùng HDFS dfs -get để lấy export này.
+
+Hai view dashboard_trend_detail và dashboard_aqi_daily là mở rộng, chưa nằm trong lần bàn giao sáu view này. Publisher TV5 phải dùng sáu view cốt lõi là bắt buộc và hai view mở rộng optional, hoặc TV4 phải tạo hai export đó trước khi TV5 bắt buộc chúng.
 
 AQI attention events: nhóm theo state_code + county_code, ngày liên tiếp; lưu date_start, date_end, duration_days, max_aqi; defining_parameter/site là thuộc tính của từng ngày (không tự gán sự kiện cho monitor). Ngưỡng nội bộ cần ghi rõ. Xu hướng hourly nhóm theo parameter_code + units_of_measure; mean/min/max/count, không trộn đơn vị. Map dùng site coordinates và ghi rõ phạm vi lọc. Quality báo rõ phạm vi kiểm định mẫu/full.
 
 ## TV5 điều phối
 
-Chạy setup trước DAG (MySQL, tài khoản đọc, Hadoop, credentials). Task ingestion gọi `bash 02_Hadoop/scripts/run_ingestion.sh sample|full`; task JDBC gọi `bash 04_JDBC/run_jdbc_logged.sh` sau khi MySQL đã nạp; verify task gọi `bash 02_Hadoop/scripts/verify_outputs.sh sample|full`. Không gọi sudo trong task. Raw và JDBC có thể chạy song song sau khi các CSV bổ trợ đã có; cách đơn giản là tuần tự. Flume agent chạy độc lập, kiểm tra log theo run/job rồi Pig -> Hive -> verify -> export. Exit code khác 0 là thất bại; không dùng log cũ làm bằng chứng chạy mới. Không chạy nhiều job ghi cùng target đồng thời. Chưa có DAG thực tế được TV5 xác nhận.
+DAG hiện tại có 10 task và chỉ nhận scope sample hoặc sample_pm; không hỗ trợ full 18 partition. Task full manifest/raw của TV2 không chứng minh TV3/Hive/Dashboard đã xử lý full. Chạy setup trước DAG (MySQL, tài khoản đọc, Hadoop, credentials). Task ingestion gọi entrypoint TV2 theo sample; task JDBC gọi Java JDBC wrapper sau khi MySQL đã nạp; Pig/Hive chạy theo wrapper TV3/TV4. Không gọi sudo trong task. Flume agent chạy độc lập, kiểm tra log theo run/job rồi Pig -> Hive -> verify -> export. Exit code khác 0 là thất bại; không dùng log cũ làm bằng chứng chạy mới. Không chạy nhiều job ghi cùng target đồng thời.
+
+Publisher hiện yêu cầu tám view trong khi TV4 mới bàn giao sáu view cốt lõi; phải đồng bộ contract. Đường dẫn Parquet hiện nằm trong Docker volume và đã copy ra host, không được mặc định có sẵn trên HDFS.
 
 ## Minh chứng và hạn chế
+
+**Cập nhật 16/12/2026:** TV4 đã nghiệm thu 18 partition 2023–2025, 89.363.969 valid, 0 reject, 0 duplicate candidates, sáu Parquet exports; xem `10_Evidence/TV4/README.md`. TV5 code đã có trong main, nhưng Dashboard trên export 18 partition và Airflow live end-to-end vẫn là việc chờ kiểm thử.
 
 TV2 ngày 09/12: 48 file HDFS gồm 47 CSV và 1 báo cáo; 46.560.634.196 byte, 374 block, HEALTHY, replication 1. MySQL -> JDBC: 2.346.464 dòng, đối chiếu số dòng và mẫu, không khẳng định so toàn bộ từng giá trị. Hourly sâu 10 file mẫu (2020–2021), không kết luận 26 file chưa quét không có lỗi. Số bản ghi toàn bộ hourly chưa được xác định. Các path curated/Hive/DAG là đề xuất, không phải bằng chứng đã chạy.
 

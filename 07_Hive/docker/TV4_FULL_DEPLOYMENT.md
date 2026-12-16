@@ -1,3 +1,5 @@
+> **Cập nhật 16/12/2026:** Run 20261215T162455Z đã thực hiện và có evidence. Phạm vi là 18 partition 2023–2025; không phải 36 partition. Đây là runbook để truy vết/tái triển khai có kiểm soát, không cần chạy lại để TV5 đọc export. Khi cần chạy lại, dùng main mới nhất và chỉ thực hiện sau khi TV4 kiểm tra target/backup.
+>
 # TV4 deployment: TV3 three-year HDFS -> Hive Docker -> TV5 Parquet
 
 ## Phạm vi
@@ -31,7 +33,7 @@ git pull --ff-only
 bash 07_Hive/docker/run_tv4_pipeline_and_push.sh
 ```
 
-Branch yêu cầu: `docs/tv4-docker-alignment-20261215`.
+Branch hiện hành: `main`. Không checkout nhánh feature cũ chỉ để chạy lại evidence đã có.
 
 Không chạy `git reset --hard`, `git clean`, `docker compose down -v`, và không xóa named volumes.
 

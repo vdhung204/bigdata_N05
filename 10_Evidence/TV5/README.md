@@ -1,3 +1,30 @@
+# TV5 — Evidence và trạng thái tích hợp
+
+> **Cập nhật hiện hành 16/12/2026.** TV5 chịu trách nhiệm phát triển mã nguồn Airflow/Dashboard. TV2 là đầu mối triển khai, cấu hình và trực tiếp chạy tích hợp trên máy SUN; TV5 phối hợp sửa code và xác nhận kết quả. Các phần bên dưới ghi lại các bài kiểm tra lịch sử ngày 09–13/12. Ảnh Dashboard cũ là bộ mẫu PM2.5 2020, không phải bằng chứng đã nghiệm thu export TV4 18 partition.
+
+## Trạng thái mới nhất
+
+- Mã Airflow DAG 10 task, preflight và P1 hardening đã được tích hợp vào main.
+- DAG hiện chỉ hỗ trợ sample và sample_pm; chưa hỗ trợ full 18 partition.
+- Dashboard Streamlit có sáu trang, hỗ trợ đọc Parquet multipart.
+- TV4 đã bàn giao export mới cho 18 partition, run ID 20261215T162455Z, tại 11_Results/TV4_DASHBOARD_EXPORT_FULL_20261215T162455Z.
+- Export mới có sáu view cốt lõi, 14 part files và checksum 28/28 mục đạt.
+- Trên SUN ngày 16/12: cài python3.12-venv, tạo lại venv, pip check không có dependency lỗi, import probe in DASHBOARD_DEPS_OK; 9 kiểm thử hiện có chạy thành công (12.472 giây). Lưu ý: bộ 9 test hiện tại dùng fixture và gói PM2.5 2020 cũ, chưa đọc export 18 partition mới.
+- Đã bổ sung test riêng test_tv4_full_export_18_partitions_on_all_six_pages để đọc trực tiếp sáu view mới, đối chiếu số dòng và render sáu trang. Test này cần chạy với AQ_DASHBOARD_FULL_EXPORT_DIR; hiện chưa có kết quả chạy test tích hợp này.
+- Chưa có DAG run full end-to-end bằng HDFS, MySQL, Flume, Pig và Hive thật.
+- Chưa có ca retry Flume agent thật; các ca JSONL/mock trước đây chỉ là kiểm thử mã.
+- Publisher đã sửa theo contract sáu view cốt lõi bắt buộc + hai view mở rộng optional; hỗ trợ AQ_DASHBOARD_SOURCE_DIR để copy từ thư mục host. Có unit tests kiểm tra bundle sáu view và optional.
+- Hive TV4 đang dùng Docker named volume, URI file:/air_quality; chưa chứng minh publisher có thể lấy Parquet qua HDFS.
+
+## Việc cần capture tiếp theo
+
+1. TV2 chạy test tích hợp test_tv4_full_export_18_partitions_on_all_six_pages với AQ_DASHBOARD_FULL_EXPORT_DIR trỏ tới export 20261215T162455Z.
+2. TV2/TV5 chụp sáu trang Dashboard trên export 18 partition; kiểm tra filter và tải CSV, đọc lại file tải.
+3. TV2 xác nhận publisher local source bằng AQ_DASHBOARD_SOURCE_DIR; lưu log công bố và checksum.
+4. TV2/TV5 chạy Airflow sample/sample_pm với dịch vụ thật; lưu Graph/Grid, preflight, task logs và run ID.
+5. TV2 chạy ca retry Flume thật và lưu log HDFS đúng run ID; TV3/TV5 hỗ trợ.
+6. TV2 ghi thời gian chạy, lỗi, xử lý và giới hạn; các thành viên xác nhận phần chuyên môn.
+
 # TV5 — Kiểm tra môi trường phát triển 09/12/2026
 
 Các kết quả dưới đây ghi nhận kiểm tra trên nhánh `feature/tv5-airflow-dashboard`, trong Windows và Ubuntu WSL2. Tệp đầu vào tạm của các bài kiểm thử chỉ phục vụ kiểm tra mã.
@@ -60,3 +87,14 @@ Nhánh `feature/tv5-p1-hardening` bổ sung các thay đổi mã nguồn sau:
 - Thêm kiểm thử tự động cho các điều kiện preflight và chính sách URL Airflow.
 
 Các mục trên là thay đổi mã nguồn và kiểm thử tự động, không phải bằng chứng pipeline đã chạy với dịch vụ thật. Chưa có xác nhận Flume agent thật trên máy tích hợp, chưa thực hiện ca retry Flume thật và chưa có log DAG chạy toàn tuyến. Phạm vi DAG vẫn là `sample`/`sample_pm`; `full` mới chỉ có kiểm tra manifest/raw TV2, không được xem là nghiệm thu full end-to-end. Giữ nguyên các mục này trong danh sách chờ cho đến khi có log và ảnh Graph/Grid thật.
+
+
+## Kiểm tra môi trường Dashboard trên SUN — 16/12/2026
+
+Nhật ký máy tích hợp ghi nhận:
+- Python 3.12.3; đã cài gói hệ thống python3.12-venv và tạo venv riêng tại 09_Dashboard/.venv-linux.
+- Cài requirements-lock.txt thành công; pip check trả "No broken requirements found".
+- Import probe trả DASHBOARD_DEPS_OK.
+- Bộ kiểm thử hiện có: Ran 9 tests in 12.472s — OK.
+
+**Giới hạn của lượt kiểm tra:** biến AQ_DASHBOARD_DATA_DIR đã trỏ tới thư mục export 18 partition, nhưng setUp của các test hiện hữu thay biến này bằng thư mục fixture; test_tv4_export_on_all_six_pages còn giải nén gói PM2.5 2020 cũ. Vì vậy, không dùng kết quả 9 tests này để khẳng định export 18 partition đã được đọc. Bài test tích hợp mới dùng AQ_DASHBOARD_FULL_EXPORT_DIR được bổ sung riêng và cần chạy tiếp trên SUN.

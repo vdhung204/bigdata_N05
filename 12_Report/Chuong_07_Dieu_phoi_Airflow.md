@@ -1,3 +1,5 @@
+> **Cập nhật trạng thái 16/12/2026:** DAG hiện có 10 task sau khi tích hợp P1 hardening vào main. Scope của DAG vẫn chỉ là sample/sample_pm; chưa hỗ trợ full 18 partition TV4 và chưa có minh chứng end-to-end với toàn bộ dịch vụ thật. Các bài kiểm thử mock/stub không thay thế ca retry Flume thật. Nội dung phía dưới mô tả thiết kế và các kiểm tra đã thực hiện, không phải xác nhận Airflow đã chạy toàn tuyến.
+>
 # Chương 7 Điều phối pipeline bằng Apache Airflow
 
 *Bản nháp kỹ thuật của TV5. Kết quả tích hợp sẽ được cập nhật sau lần chạy trên máy demo.*
@@ -18,7 +20,7 @@ DAG chạy thủ công ở phạm vi `sample` gồm PM2.5 năm 2020 hoặc `samp
 | 5 | `pig_clean` | Pig tạo và công bố curated, reject và báo cáo chất lượng sau khi đối chiếu. |
 | 6 | `verify_flume_logs` | Kiểm đủ log thành công của HDFS, JDBC và Pig thuộc đúng lượt chạy. |
 | 7–8 | `hive_load`, `hive_analysis` | Hive nạp Dimension và Daily AQI, sau đó phân tích Hourly và xuất các view. |
-| 9–10 | `validate_outputs`, `export_dashboard` | Kiểm HDFS, đối chiếu số liệu và log trên Hive, sau đó tải và công bố đủ tám thư mục Parquet cho sáu trang Dashboard. |
+| 9–10 | `validate_outputs`, `export_dashboard` | Kiểm HDFS, đối chiếu số liệu và log trên Hive, sau đó công bố sáu view Parquet cốt lõi; hai view mở rộng chỉ bắt buộc khi đã được tạo và đưa vào contract. |
 
 ## 7.3 Theo dõi và xử lý lỗi
 

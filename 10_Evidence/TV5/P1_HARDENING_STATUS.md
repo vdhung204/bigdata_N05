@@ -1,42 +1,48 @@
-# TV5 P1 hardening — trạng thái triển khai
+# TV5 P1 hardening — trạng thái cập nhật 16/12/2026
 
-**Nhánh:** feature/tv5-p1-hardening  
-**Nhánh gốc:** feature/tv5-airflow-dashboard  
-**Phạm vi:** sửa mã nguồn và bổ sung kiểm thử; không thực hiện merge vào main.
+**Trạng thái mã nguồn:** các thay đổi P1 đã được tích hợp vào main. Nội dung nhánh feature/tv5-p1-hardening trong lịch sử chỉ còn giá trị truy vết; không ghi "chưa merge" như trạng thái hiện tại.
 
-## 1. Đã sửa trong mã nguồn
+## 1. Các thay đổi đã tích hợp
 
-| Hạng mục | Thay đổi | Cách kiểm tra |
+| Hạng mục | Thay đổi | Bằng chứng |
 |---|---|---|
-| Preflight dịch vụ | Thêm task preflight sau validate_input, trước các task ghi dữ liệu. Chạy version probe Java/Javac/Pig; kiểm tra Hadoop CLI/HDFS, Beeline/HiveServer2, MySQL reader và số dòng ba bảng, Connector/J, Flume agent và spool. | Có bộ kiểm thử mock tại 08_Airflow/tests/test_preflight.py. |
-| PM10 trong sample_pm | verify_outputs.sh nhận sample_pm, kiểm tra tệp PM2.5 và PM10. Kích thước CSV PM10 được đọc từ ZIP nguồn đã tải và so sánh với HDFS. run_step.sh truyền đúng scope. | Đã thêm test_verify_outputs.py để mô phỏng HDFS bằng stub: trường hợp kích thước khớp qua, trường hợp lệch bị từ chối. Đã chạy mô phỏng tương đương và kiểm tra cú pháp Bash. |
-| Token Airflow | Dashboard chỉ chấp nhận HTTP với loopback; Airflow ở hostname từ xa phải dùng HTTPS. URL có user/password, query hoặc fragment vẫn bị từ chối. | Có kiểm thử URL trong 09_Dashboard/tests/test_dashboard.py; đã kiểm tra các trường hợp HTTPS, HTTP remote và loopback. |
-| Tài liệu | Cập nhật DAG lên 10 task, mô tả preflight, phạm vi sample/sample_pm và giới hạn full. | Đối chiếu README, Chương 7 và tài liệu minh chứng. |
+| Preflight | Task preflight sau validate_input, trước task ghi dữ liệu; kiểm tra executable, Java/Javac/Pig, Hadoop CLI/HDFS, Beeline/HiveServer2, MySQL reader/count, Connector/J, Flume agent và spool | 08_Airflow/tests/test_preflight.py |
+| PM10 trong sample_pm | verify_outputs.sh nhận sample_pm, kiểm tra cả PM2.5 và PM10; kích thước PM10 lấy từ ZIP nguồn đã tải | test_verify_outputs.py dùng HDFS stub |
+| Token Airflow | Chỉ chấp nhận HTTP cho loopback; Airflow từ xa phải dùng HTTPS; từ chối URL có user/password, query hoặc fragment | 09_Dashboard/tests/test_dashboard.py |
+| Tài liệu | DAG được mô tả là 10 task, preflight và scope sample/sample_pm | README và Chương 7 |
 
-GitHub Actions đã chạy thành công: [run #12](https://github.com/vdhung204/bigdata_N05/actions/runs/49425864683). Kết quả gồm 9 kiểm thử Airflow preflight/URL, 2 kiểm thử xác minh PM10, py_compile, bash -n và git diff --check đều PASS. Đây là kiểm thử tự động với mock/stub cho dịch vụ; không thay thế nghiệm thu HDFS, MySQL, HiveServer2, Pig và Flume thật.
+GitHub Actions run #12: [workflow run](https://github.com/vdhung204/bigdata_N05/actions/runs/49425864683). Bộ kiểm tra gồm 9 kiểm thử Airflow preflight/URL, 2 kiểm thử xác minh PM10, py_compile, bash -n và git diff --check. Đây là kiểm thử mã nguồn/mock/stub, không thay thế nghiệm thu dịch vụ thật.
 
-## 2. Các điều kiện chưa thể nghiệm thu từ repository
+## 2. Phạm vi DAG hiện tại
 
-1. **Chưa chạy end-to-end với dịch vụ thật.** Máy phát triển đã được ghi nhận trước đây không có đủ Java/Hadoop, MySQL, Flume, Pig và Beeline trên PATH/cổng dịch vụ. Không được đánh dấu các task tích hợp là PASS khi chưa chạy trên máy tích hợp.
-2. **Chưa thử retry bằng Flume thật.** Các ca trước dùng JSONL mô phỏng. Cần tạm dừng/khởi động lại agent có kiểm soát và lưu Graph/Grid cùng log HDFS.
-3. **Chưa hỗ trợ full end-to-end.** DAG chỉ nhận sample và sample_pm. full ở bước manifest/raw TV2 không chứng minh TV3/Hive đã xử lý đủ 36 tệp. Không mở rộng phạm vi này khi chưa có quy ước phân vùng và tiêu chí nghiệm thu thống nhất với TV3/TV4.
-4. **Chưa xác nhận kết nối bảo mật Airflow thực tế.** Code buộc HTTPS cho hostname từ xa, nhưng chứng thư TLS, reverse proxy và quyền token phải được cấu hình/kiểm tra trên máy triển khai.
+DAG epa_air_quality_pipeline có 10 task và chỉ nhận scope sample hoặc sample_pm. Scope full không phải full end-to-end: phần full trong TV2 chỉ kiểm tra manifest/raw; không chứng minh TV3/Hive/Dashboard đã xử lý đủ 36 tệp.
 
-## 3. Điều kiện preflight
+Đợt TV4 đã nghiệm thu độc lập 18 partition 2023–2025. Kết quả TV4 này không làm DAG Airflow tự động hỗ trợ 18 partition. Không chạy full qua DAG ở phiên bản hiện tại.
 
-Trên worker Airflow, cần chuẩn bị:
+## 3. Điều kiện tích hợp thật còn chờ
+
+1. Chạy trên worker tích hợp có Java, Hadoop/HDFS, MySQL reader, Connector/J, Pig, Flume agent/spool, Beeline và HiveServer2 thật.
+2. Preflight phải đạt trước khi trigger DAG.
+3. Chạy một lượt sample hoặc sample_pm bằng dịch vụ thật; lưu DAG run ID, Graph/Grid và task logs.
+4. Kiểm tra mọi log đúng AQ_RUN_ID; không dùng log cũ hoặc JSONL mô phỏng để chứng minh run mới.
+5. Thử retry bằng Flume agent thật, không chỉ JSONL mock.
+6. Xác minh Dashboard đọc được export 18 partition của TV4.
+7. Xử lý khác biệt publisher: mã hiện yêu cầu tám export, trong khi lần bàn giao TV4 ngày 15/12 có sáu view cốt lõi. Chọn một trong hai cách: sáu bắt buộc + hai optional, hoặc tạo đủ hai view mở rộng.
+8. Xác định cơ chế chuyển Parquet từ Docker host/volume tới Airflow worker. TV4 hiện chưa publish Parquet lên HDFS trực tiếp.
+
+## 4. Preflight cần có trên worker
 
 - java, javac, hdfs, pig, beeline, mysql, mysqladmin, flume-ng và pgrep (trừ khi dùng PID file).
-- HDFS đang chạy và có thể đọc root.
-- MySQL reader tv2_jdbc_reader kết nối được và ba bảng có lần lượt 20.994, 370.090 và 1.955.380 dòng.
-- MySQL Connector/J tại AQ_JDBC_JAR hoặc đường dẫn mặc định.
-- Mật khẩu reader ở $HOME/.config/air_quality/jdbc_password hoặc biến AQ_JDBC_PASSWORD.
-- HiveServer2 trả lời truy vấn SELECT 1 qua HIVE_BEELINE_URL.
-- Flume agent đang chạy trên worker và dùng cùng AQ_LOG_SPOOL. Mặc định kiểm tra tiến trình org.apache.flume.node.Application; nếu dùng PID file, AQ_FLUME_AGENT_PID_FILE phải trỏ tới PID của JVM Flume.
+- HDFS đang chạy và đọc được root.
+- MySQL reader tv2_jdbc_reader kết nối được; ba bảng có 20.994, 370.090 và 1.955.380 dòng.
+- Connector/J tại AQ_JDBC_JAR hoặc đường dẫn đã cấu hình.
+- Mật khẩu reader trong file cấu hình riêng quyền hạn phù hợp hoặc biến môi trường; không commit secret.
+- HiveServer2 trả lời SELECT 1 qua HIVE_BEELINE_URL.
+- Flume agent đang chạy trên worker, dùng cùng AQ_LOG_SPOOL.
 
-## 4. Lệnh kiểm tra trên máy tích hợp
+## 5. Lệnh kiểm tra
 
-Chạy từ gốc repository sau khi đã source cấu hình môi trường:
+Chạy từ gốc repo sau khi cấu hình môi trường:
 
 ~~~bash
 source "$HOME/n05_pipeline.env"
@@ -46,16 +52,16 @@ python -m unittest discover -s 02_Hadoop/tests -v
 python -m unittest discover -s 08_Airflow/tests -v
 python -m unittest discover -s 09_Dashboard/tests -v
 
-# Kiểm tra manifest, không khởi chạy pipeline:
+# Chỉ kiểm tra manifest, không khởi chạy pipeline:
 AQ_SCOPE=sample_pm bash 08_Airflow/scripts/run_step.sh validate_input
 
-# Preflight chỉ thực hiện sau khi các dịch vụ trên thực sự đã được bật:
+# Chỉ chạy preflight khi các dịch vụ thật đã được bật:
 AQ_SCOPE=sample_pm AQ_RUN_ID=preflight_manual_001 \
   bash 08_Airflow/scripts/run_step.sh preflight
 ~~~
 
-Sau khi preflight đạt, mới trigger DAG sample hoặc sample_pm. Không dùng lại phân vùng curated/reject đã tồn tại; script TV3 chủ động từ chối ghi đè.
+Không dùng lại phân vùng curated/reject đã tồn tại; script TV3 chủ động từ chối ghi đè.
 
-## 5. Kết luận trạng thái
+## 6. Kết luận
 
-**Đã cập nhật mã nguồn và tài liệu trên nhánh riêng. Chưa nghiệm thu tích hợp thật và chưa merge.** Các bằng chứng mới chỉ được bổ sung sau khi nhóm chạy lệnh trên máy tích hợp, lưu log thật và xác nhận số liệu theo đúng AQ_RUN_ID.
+**P1 hardening đã có trong main; TV5 chưa được nghiệm thu live end-to-end.** Chỉ cập nhật trạng thái tích hợp sau khi có log thật theo đúng run ID, evidence Dashboard trên export 18 partition và ca retry Flume thật.

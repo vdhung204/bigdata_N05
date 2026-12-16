@@ -1,13 +1,15 @@
+> **Trạng thái TV2 cập nhật 16/12/2026:** 36 Hourly raw và 8 CSV bổ trợ đã được nạp trên HDFS; ba bảng MySQL và Java JDBC đã có minh chứng. Ngoài phần HDFS/JDBC, TV2 là đầu mối tích hợp/vận hành trên máy SUN: tiếp nhận mã nguồn, cấu hình và file mẫu Flume/Pig của TV3, Hive/DDL/query của TV4, sau đó ghép và chạy các phần này trong môi trường chung. Giai đoạn tiếp theo TV2 tiếp tục tích hợp Airflow/Dashboard của TV5 trên SUN. TV3/TV4/TV5 vẫn chịu trách nhiệm code và logic chuyên môn của thành phần mình. Raw 36 file không đồng nghĩa Curated/Hive đã xử lý 36 partition. Phạm vi tích hợp Curated/Hive hiện tại là 18 partition trong các năm 2023–2025. Không nạp lại hoặc xóa target đã nghiệm thu chỉ để tạo log mới. HDFS audit là single DataNode; ghi rõ giới hạn này, không gọi là cluster HA.
+>
 # TV2 — HDFS, MySQL và Java JDBC (09/12/2026)
 
-Đọc [README Dataset TV1](README_dataset.md) và [Data contract](00_Docs/DATA_CONTRACT.md) trước. Đây là bộ chạy lại dựa trên kết quả TV2 đã thực hiện; bản portable mới chưa được kiểm thử end-to-end với Hadoop/MySQL. Không thay mã nguồn TV1 và không thay đổi dữ liệu raw. Mỗi người chạy trên máy mình; `localhost` là máy đang chạy, không phải laptop TV2.
+Đọc [README Dataset TV1](README_dataset.md) và [Data contract](00_Docs/DATA_CONTRACT.md) trước. Phần TV2 đã thực hiện gồm HDFS/MySQL/JDBC và vai trò tích hợp/vận hành các phần TV3/TV4 trên máy SUN. TV3/TV4 chuẩn bị mã nguồn, cấu hình/truy vấn và lượt chạy mẫu; TV2 tiếp nhận, điều chỉnh theo môi trường chung và thực hiện lượt chạy tích hợp. Giai đoạn TV5 cũng theo mô hình này: TV5 phát triển DAG/Dashboard, TV2 triển khai và chạy trên SUN. `localhost` trong lệnh là máy đang chạy lệnh; với lượt tích hợp hiện tại đó là máy SUN của TV2.
 
 ## Chọn cách chạy
 
-- TV3: Ubuntu/Linux + Java/Hadoop; chạy chế độ mẫu để có PM2.5 năm 2020 và 8 CSV bổ trợ, rồi Flume/Pig. Chỉ full khi đủ dung lượng và đã chốt schema.
-- TV4: dùng Hive 4.0.1 trong Docker Compose theo [runbook TV4](07_Hive/docker/README.md); host cần Docker Desktop + Compose v2, không cần cài Hive/Tez/Java native. Nhận 3 CSV JDBC và gói curated/quality/log đã xác minh rồi stage vào named volume `/air_quality` trong container. Compose hiện không mount NameNode WSL2; log `file:/air_quality` cho thấy đây là filesystem volume Docker, chưa phải Hive đọc trực tiếp HDFS. Không cần cài MySQL nếu chỉ đọc file.
-- TV5: Airflow/Streamlit trong môi trường riêng; bắt đầu với export mẫu do TV4 cung cấp, không cần tải full raw nếu chỉ làm UI. Máy chạy DAG toàn tuyến cần các công cụ được gọi; không phụ thuộc laptop TV2 bật liên tục.
-- TV2: full đã chạy bằng mã cũ; không chạy lại chỉ để đóng gói. Bản portable này dành cho máy mới và kiểm thử tích hợp; không ghi đè raw. Các file đã tồn tại chỉ được kiểm tra kích thước đối với hourly, SHA-256 nội dung với bổ trợ; không đánh đồng skip với kiểm định sâu.
+- TV3: chịu trách nhiệm phát triển logic/script Flume/Pig, fixture, schema và hướng dẫn; có các lượt chạy mẫu để kiểm tra thành phần. Không mặc định TV3 là người chạy batch tích hợp cuối trên SUN.
+- TV4: chịu trách nhiệm phát triển DDL/HiveQL, cấu hình Hive 4.0.1 Docker Compose, truy vấn/analytics và hướng dẫn export; có các lượt chạy mẫu để kiểm tra thành phần. Không mặc định TV4 là người chạy lượt tích hợp cuối trên SUN.
+- TV5: chịu trách nhiệm phát triển Airflow/Streamlit trong môi trường riêng. Giai đoạn tiếp theo TV2 sẽ triển khai dependencies, cấu hình đường dẫn dữ liệu, chạy DAG/Dashboard trên SUN; TV5 phối hợp xử lý code và xác nhận giao diện.
+- TV2: ngoài HDFS/MySQL/JDBC, TV2 trực tiếp tích hợp và chạy các phần Flume/Pig của TV3 cùng Hive của TV4 trên SUN; thu thập log, run ID, số dòng và checksum. Tiếp theo TV2 tích hợp TV5 trên cùng máy. Không chạy lại các target đã nghiệm thu chỉ để đóng gói; không ghi đè raw. Các file đã tồn tại chỉ được kiểm tra kích thước đối với hourly, SHA-256 nội dung với bổ trợ; không đánh đồng skip với kiểm định sâu.
 
 ## Môi trường (Linux/WSL2)
 
@@ -46,7 +48,7 @@ bash 04_JDBC/run_jdbc_logged.sh
 
 `AQ_LOG_SPOOL` chứa JSONL đóng file, TV3 cấu hình Flume spooling directory source đọc ở đó. Log chứa timestamp/run_id/job_id/component/file_name/status/counts/message. `verify_outputs.sh` trả exit code khác 0 nếu thiếu file/size hoặc HDFS không HEALTHY. `10_Evidence/TV2/` chứa bằng chứng chạy thật được copy từ máy TV2 sau khi kiểm tra bí mật; README không thay thế bằng chứng.
 
-TV2 đã xác minh 36 ZIP, header, kích thước/checksum HDFS; 10 file kiểm định sâu theo mẫu. Không cần quét lại 26 file chỉ để báo cáo. Tổng Hourly chưa đếm đủ dòng. MySQL và JDBC 3 bảng khớp 2.346.464 dòng, kiểm tra nội dung mẫu. Chưa có kết quả full Pig/Hive/Airflow/Dashboard.
+TV2 đã xác minh 36 ZIP, header, kích thước/checksum HDFS; 10 file kiểm định sâu theo mẫu. Không cần quét lại 26 file chỉ để báo cáo. Tổng Hourly chưa đếm đủ dòng. MySQL và JDBC 3 bảng khớp 2.346.464 dòng, kiểm tra nội dung mẫu. Sau đó TV2 tiếp nhận phần TV3/TV4, tích hợp và chạy trên SUN trong phạm vi 18 partition; các kết quả chi tiết phải dẫn tới evidence/run ID tương ứng. Airflow/Dashboard TV5 là phần tích hợp tiếp theo, chưa nghiệm thu end-to-end trên SUN.
 
 ### Bàn giao nhanh output JDBC cho TV4 (tùy chọn)
 
