@@ -129,7 +129,8 @@ def overview():
     frame = load_view("dashboard_kpi")
     if frame is None:
         return
-    frame = filter_values(frame, SCOPE + (("year", "Năm"), ("parameter_code", "Thông số")), "kpi",\n                          formatters={"parameter_code": PARAMETER_LABELS})
+    frame = filter_values(frame, SCOPE + (("year", "Năm"), ("parameter_code", "Thông số")), "kpi",
+                          formatters={"parameter_code": PARAMETER_LABELS})
     metrics = {
         "station_count": "Số trạm", "record_count": "Số bản ghi",
         "parameter_count": "Số thông số", "valid_pct": "Tỷ lệ hợp lệ",
