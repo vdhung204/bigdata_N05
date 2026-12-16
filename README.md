@@ -8,7 +8,7 @@
 - TV2 đã nạp 36 Hourly raw lên HDFS, 8 CSV bổ trợ và 3 bảng MySQL/JDBC. TV2 cũng là đầu mối tích hợp/vận hành trên máy SUN: trực tiếp tiếp nhận, ghép, cấu hình và chạy các phần Flume/Pig của TV3 cùng Hive của TV4; TV3/TV4 cung cấp mã nguồn, cấu hình và lượt chạy mẫu, phối hợp xác nhận kết quả. Giai đoạn kế tiếp TV2 tiếp tục tích hợp và chạy Airflow/Dashboard của TV5 trên SUN, với TV5 hỗ trợ code và review.
 - Phạm vi Curated/Hive đã nghiệm thu: **18/18 partition**, 2023–2025 × sáu mã EPA; 89.363.969 input/valid, 0 reject, 0 duplicate candidates.
 - TV4 cung cấp DDL/HiveQL, cấu hình và hợp đồng dữ liệu; TV2 tích hợp/chạy Hive trên SUN và tạo sáu bộ Parquet cốt lõi để bàn giao tiếp cho TV5; 14 part files, 28/28 mục checksum đạt. Run ID: 20261215T162455Z.
-- TV5 có Airflow DAG 10 task và Dashboard Streamlit sáu trang trong main. Publisher đã đồng bộ sáu view cốt lõi bắt buộc + hai view mở rộng optional. Ngày 16/12, TV2 chạy Dashboard trên export TV4 18 partition tại SUN: **11/11 test PASS**, bao gồm kiểm thử chuyên biệt trên cả sáu trang; PR #10 sửa giao diện đã merge main (commit `aefa03c`). Cần capture ảnh/kiểm tra thủ công sau sửa UI và CSV tải xuống. DAG vẫn chỉ hỗ trợ sample/sample_pm; chưa nghiệm thu live end-to-end hoặc retry Flume thật.
+- TV5 phát triển Airflow/Dashboard; Dashboard Streamlit có sáu trang. Ngày 16/12, TV2 chạy Dashboard trên export TV4 18 partition tại SUN: **11/11 test PASS**; PR #10 sửa giao diện đã merge main (commit `aefa03c`). Sau đó, DAG `epa_air_quality_pipeline` trên `main` được chuyển thành DAG nghiệm thu chỉ đọc gồm **5 task**. Lượt `manual__tv5_final_acceptance_20261216T044502Z` đạt **SUCCESS**, kiểm định 18 partition, 89.363.969 input/valid rows, 0 reject, 0 duplicate candidates; bốn kiểm định HDFS/Hive/Dashboard/Flume và task publish evidence đều SUCCESS. DAG chỉ đọc các artefact đã có, không chạy ingestion, JDBC import, Flume agent, Pig, Hive writes hoặc Dashboard export; vì vậy đây không phải Airflow ETL end-to-end. Ảnh UI sau sửa và kiểm tra CSV thủ công vẫn cần capture; retry Flume agent thật chưa nghiệm thu.
 - Hive 4.0.1 đang chạy trong Docker Compose; URI file:/air_quality cho thấy dữ liệu nằm trong Docker named volume. Chưa chứng minh Hive đọc trực tiếp HDFS TV2/TV3.
 
 > **Không nhầm hai phạm vi:** 36 ZIP là bộ dữ liệu nguồn; 18 partition là phạm vi Curated/Hive đã xử lý và nghiệm thu. Không ghi 36/36 Curated hoặc Airflow full đã hoàn thành.
@@ -40,7 +40,7 @@ EPA AirData
                  └─ TV4: Hive 4.0.1 Docker → 18 partitions → 6 Parquet views
                       └─ TV5: Streamlit Dashboard (6 pages)
 
-Airflow DAG: 10 tasks, currently sample / sample_pm only.
+Airflow DAG on main: 5-task read-only acceptance for the existing 18-partition handoff; not an ETL execution DAG.
 ~~~
 
 Lưu ý: TV4 stage dữ liệu vào Docker named volume; hiện chưa mount NameNode WSL2. Không mô tả đây là Hive-on-HDFS nếu chưa có log kiểm thử trực tiếp.
@@ -55,7 +55,7 @@ Lưu ý: TV4 stage dữ liệu vào Docker named volume; hiện chưa mount Name
 | Log | Flume 1.11.0 |
 | ETL | Pig 0.18.0 |
 | Analytics | Hive 4.0.1 trong Docker Compose |
-| Orchestration | Apache Airflow 3.4.0, DAG 10 task |
+| Orchestration | Apache Airflow 3.4.0, DAG 5 task kiểm định chỉ đọc handoff 18 partition |
 | Dashboard | Streamlit, Plotly, PyDeck |
 | Python | Dùng venv riêng; Airflow dùng Python 3.11 constraints; Dashboard dùng requirements-lock |
 
@@ -75,9 +75,9 @@ Nếu Oozie/Sqoop là yêu cầu bắt buộc trong đề bài gốc, cần lưu
 
 1. TV2 mở lại Dashboard từ `main` mới, chụp sáu trang sau sửa UI, kiểm tra bộ lọc thông số/bản đồ và tải CSV; lưu ảnh cùng CSV vào evidence.
 2. TV2 chạy publisher với `AQ_DASHBOARD_SOURCE_DIR` trên SUN và đối chiếu checksum bundle nếu publisher được dùng trong Airflow; test publisher hiện tại không thay thế lần copy local thực tế.
-3. TV2 cấu hình preflight và chạy DAG `sample` hoặc `sample_pm` trên dịch vụ thật; TV5 hỗ trợ code, TV3/TV4 hỗ trợ Flume/Pig/Hive. DAG chưa hỗ trợ 18 partition hoặc 36 ZIP.
-4. Chạy ca retry Flume bằng agent thật, lưu `up_for_retry`, lần chạy lại thành công và log HDFS đúng run ID.
-5. TV2 hoàn thiện Chương 9 và ghép bản báo cáo; các tác giả TV1/TV3/TV4/TV5 xác nhận chương chuyên môn, cả nhóm review chéo.
+3. DAG Airflow hiện hành chỉ kiểm định chỉ đọc handoff 18 partition. Nếu học phần yêu cầu Airflow thực thi ETL, nhóm cần thiết kế và nghiệm thu DAG execution riêng; không diễn giải lượt read-only acceptance thành chạy sample/full pipeline.
+4. Chạy ca retry Flume bằng agent thật, lưu `up_for_retry`, lần chạy lại thành công và log HDFS đúng run ID; lượt Airflow read-only hiện tại chưa kiểm thử retry agent.
+5. TV2 hoàn thiện Chương 9 và ghép bản báo cáo; TV5 cập nhật Chương 7 theo DAG read-only 5 task hiện hành; các tác giả TV1/TV3/TV4/TV5 xác nhận chương chuyên môn, cả nhóm review chéo.
 
 ## Tài liệu điều hành hiện hành
 
