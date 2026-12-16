@@ -238,7 +238,7 @@ Trong quá trình vận hành cần lưu ý:
 - Không chạy đồng thời nhiều job ghi vào cùng đường dẫn HDFS.
 - Không xóa hoặc ghi đè dữ liệu đã nghiệm thu chỉ để chạy lại cho có log mới.
 - Không đưa mật khẩu JDBC, khóa riêng, database dump hoặc dữ liệu nguồn dung lượng lớn vào Git.
-- Khi chạy trong Airflow, MySQL và tài khoản JDBC cần được chuẩn bị trước; task JDBC chỉ thực hiện bước xuất, không tự chạy script import_mysql.py có sudo.
+- Trong DAG xử lý mẫu trước đây, MySQL và tài khoản JDBC cần được chuẩn bị trước; task JDBC chỉ thực hiện bước xuất. DAG nghiệm thu hiện hành ngày 16/12/2026 không gọi lại JDBC hoặc import_mysql.py, mà kiểm tra các đầu ra đã có.
 
 ## 4.9. Đánh giá và giới hạn
 
@@ -256,3 +256,8 @@ Tuy nhiên, cần nêu rõ các giới hạn để tránh kết luận vượt q
 Các giới hạn trên được giữ lại trong báo cáo để phân biệt giữa kết quả đã chạy, phạm vi đã kiểm tra và phần cần kiểm thử bổ sung.
 
 **Tài liệu và minh chứng:** [README lưu trữ TV2](../README_storage.md), [Data Contract](../00_Docs/DATA_CONTRACT.md), [bằng chứng TV2](../10_Evidence/TV2/README.md), [báo cáo kiểm định HDFS](../10_Evidence/TV2/tv2_final_validation.txt), [log MySQL](../10_Evidence/TV2/mysql_import.log), [log JDBC](../10_Evidence/TV2/jdbc_import.log).
+
+
+### Liên hệ với nghiệm thu tích hợp
+
+Lượt Airflow cuối ngày 16/12/2026 kiểm định chỉ đọc HDFS trong phạm vi 18 partition Curated của 2023–2025. Kết quả thành công không đồng nghĩa đã nạp lại 36 tệp raw hoặc chạy lại Java JDBC. Các bước nạp và xuất dữ liệu của TV2 được đánh giá bằng minh chứng riêng trong chương này; kết quả nghiệm thu chung trình bày tại Chương 9.
