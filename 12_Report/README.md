@@ -10,7 +10,7 @@ Bộ chương Markdown là nguồn nội dung hiện hành để rà soát và h
 | 4 | [HDFS, MySQL và JDBC](Chuong_04_HDFS_MySQL_JDBC.md) | TV2 | Nạp raw, MySQL, JDBC và HDFS |
 | 5 | [Flume và Pig](Chuong_05_Flume_Pig.md) | TV3; TV2 bổ sung phần tích hợp SUN | Log, validate, clean, quality và 18 partition |
 | 6 | [Hive và phân tích](Chuong_06_Hive_va_phan_tich.md) | TV4; TV2 bổ sung phần tích hợp SUN | Dimension/fact, AQI, Parquet exports |
-| 7 | [Điều phối Airflow](Chuong_07_Dieu_phoi_Airflow.md) | TV5 | DAG 10 task, preflight, giới hạn live E2E |
+| 7 | [Điều phối Airflow](Chuong_07_Dieu_phoi_Airflow.md) | TV5 | DAG 5 task kiểm định chỉ đọc handoff 18 partition; nghiệm thu SUCCESS |
 | 8 | [Dashboard](Chuong_08_Dashboard.md) | TV5; TV2 bổ sung kết quả chạy SUN | Sáu trang, export 18 partition, 11/11 test |
 | 9 | [Kiểm thử, kết quả và đánh giá](Chuong_09_Kiem_thu_Ket_qua_Danh_gia.md) | TV2 tổng hợp evidence; cả nhóm review | Kết quả tích hợp, test matrix, giới hạn |
 
@@ -18,6 +18,6 @@ Bộ chương Markdown là nguồn nội dung hiện hành để rà soát và h
 
 - Không gộp 36 ZIP nguồn thành 36 partition Curated; phạm vi Curated/Hive hiện có là 18 partition 2023–2025.
 - TV3/TV4/TV5 là chủ sở hữu mã nguồn và logic thành phần; TV2 là người trực tiếp tích hợp/chạy các phần TV3/TV4 và triển khai/chạy TV5 trên SUN.
-- Chỉ ghi kết quả có log, số liệu hoặc test tương ứng. Airflow live end-to-end và retry Flume thật chưa được nghiệm thu.
+- Chỉ ghi kết quả có log, số liệu hoặc test tương ứng. Airflow read-only acceptance cho handoff 18 partition đã SUCCESS; ETL end-to-end và retry Flume agent thật chưa được nghiệm thu.
 - Ảnh Dashboard trước khi sửa UI không được dùng làm ảnh nghiệm thu sau sửa. Cần capture lại sáu trang và thao tác CSV trước khi phát hành.
-- Chương 1–8 cần tác giả chuyên môn xác nhận; Chương 9 cần cả nhóm review. Sau đó mới ghép Word/PDF master, cập nhật mục lục và danh mục hình/bảng.
+- Chương 1–8 cần tác giả chuyên môn xác nhận; Chương 7 đã cập nhật theo mã nguồn và log nghiệm thu. Chương 9 cần cả nhóm review. Sau đó mới ghép Word/PDF master, cập nhật mục lục và danh mục hình/bảng.

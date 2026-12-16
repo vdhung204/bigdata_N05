@@ -89,7 +89,7 @@ Chi tiết DDL nằm tại [01_create_tables.hql](../07_Hive/ddl/01_create_table
 - Phần Dimension (`dim_site`, `dim_monitor`) và `fact_daily_summary` / `aqi_attention_events` độc lập với dữ liệu Hourly nên có thể triển khai và kiểm chứng ngay trên gói `TV4_JDBC_DATA.zip`.
 - Phạm vi TV4 đã nghiệm thu hiện là Hive 4.0.1 trong Docker Compose, đọc/ghi trên named volume. Cần kiểm tra `hadoop getconf -confKey fs.defaultFS` trong container và thiết kế kết nối riêng trước khi tuyên bố Hive đọc trực tiếp HDFS của TV2/TV3.
 - `aqs_monitors` chứa cả dữ liệu lịch sử và các thông số ngoài 6 chất mục tiêu nên cần lọc phạm vi ở tầng truy vấn/view thay vì xóa khỏi bảng danh mục.
-- Lần chạy Docker dùng bộ sắp xếp Tez `LEGACY` cùng giới hạn 12 reducer. TV4 đã có kết quả Hourly cho mẫu PM2.5 2020 và lần chạy 18 partition trong 3 năm. Chưa có bằng chứng TV4 đã xử lý đủ toàn bộ 36 tệp Hourly 2020–2025; Airflow TV5 cũng chưa được nghiệm thu end-to-end với các dịch vụ thật.
+- Lần chạy Docker dùng bộ sắp xếp Tez `LEGACY` cùng giới hạn 12 reducer. TV4 đã có kết quả Hourly cho mẫu PM2.5 2020 và lần chạy 18 partition trong 3 năm. Chưa có bằng chứng TV4 đã xử lý đủ toàn bộ 36 tệp Hourly 2020–2025; Airflow TV5 đã nghiệm thu chỉ đọc handoff hiện hữu ngày 16/12/2026, nhưng chưa nghiệm thu ETL end-to-end.
 
 
 ## 6.8. Phân định phát triển thành phần và vận hành tích hợp
@@ -97,3 +97,8 @@ Chi tiết DDL nằm tại [01_create_tables.hql](../07_Hive/ddl/01_create_table
 TV4 chịu trách nhiệm thiết kế DDL/HiveQL, cấu hình Hive 4.0.1 Docker Compose, truy vấn phân tích, Data Contract và hướng dẫn xuất Parquet. TV2 tiếp nhận các thành phần này, kết hợp đầu vào JDBC và Curated/Quality/Flume của pipeline chung, điều chỉnh đường dẫn và trực tiếp chạy lượt tích hợp trên máy SUN. TV4 phối hợp xác nhận schema, truy vấn và số liệu. Cách phân định này phản ánh đúng người phát triển thành phần và người vận hành môi trường tích hợp; không làm thay đổi quyền tác giả của TV4.
 
 Kết quả 18 partition được lưu trong evidence TV4 và dùng làm nguồn cho Dashboard. Hive trong lượt chạy này đọc/ghi trên Docker named volume (`file:/air_quality`); không được mô tả thành Hive truy vấn trực tiếp HDFS WSL2.
+
+
+## 6.9. Đối chiếu kết quả Hive trong lượt Airflow cuối
+
+Task validate_hive_partitions_quality_18 xác nhận đủ 18 staging/fact partition, quality summary 18 dòng và KPI khớp tổng input/valid/reject/duplicate. Task Dashboard đọc sáu Parquet view và đối chiếu số dòng với bảng Hive tương ứng; tất cả đạt. Lượt kiểm định chỉ dùng metadata và truy vấn tổng hợp, không chạy lại Hive transformation, không quét lại toàn bộ fact và không ghi dữ liệu. Hive vẫn sử dụng Docker named volume; không suy diễn thành truy vấn trực tiếp WSL HDFS. [Hive evidence](../10_Evidence/TV5/airflow_validation/manual__tv5_final_acceptance_20261216T044502Z/hive.json) · [Dashboard evidence](../10_Evidence/TV5/airflow_validation/manual__tv5_final_acceptance_20261216T044502Z/dashboard.json).

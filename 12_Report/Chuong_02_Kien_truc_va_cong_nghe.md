@@ -4,7 +4,7 @@
 
 Đồ án xử lý dữ liệu quan trắc chất lượng không khí theo giờ của US EPA trong giai đoạn 2020–2025. Dữ liệu gồm nhiều tệp CSV có dung lượng lớn, đi kèm thông tin danh mục trạm, thiết bị quan trắc và chỉ số AQI theo ngày. Vì vậy, hệ thống cần đáp ứng đồng thời các yêu cầu: lưu trữ dữ liệu thô có tổ chức; giữ nguyên khả năng truy vết về tệp nguồn; quản lý dữ liệu danh mục có cấu trúc; chuyển dữ liệu sang các tầng xử lý và phân tích; đồng thời ghi nhận trạng thái thực thi để phục vụ kiểm tra.
 
-Kiến trúc được chia thành các tầng theo trách nhiệm. HDFS lưu dữ liệu thô và các tệp bàn giao giữa thành phần. MySQL quản lý dữ liệu danh mục và Daily AQI ở dạng quan hệ. Chương trình Java sử dụng JDBC để xuất các bảng MySQL sang HDFS. Flume thu thập log vận hành, Pig làm sạch dữ liệu Hourly, Hive tổ chức và phân tích dữ liệu, Airflow điều phối quy trình và Streamlit cung cấp giao diện trực quan. Phần TV2 tập trung vào tầng lưu trữ HDFS, MySQL và Java JDBC; các thành phần xử lý và phân tích được trình bày ở những chương tiếp theo.
+Kiến trúc được chia thành các tầng theo trách nhiệm. HDFS lưu dữ liệu thô và các tệp bàn giao giữa thành phần. MySQL quản lý dữ liệu danh mục và Daily AQI ở dạng quan hệ. Chương trình Java sử dụng JDBC để xuất các bảng MySQL sang HDFS. Flume thu thập log vận hành, Pig làm sạch dữ liệu Hourly, Hive tổ chức và phân tích dữ liệu, Airflow điều phối kiểm định các đầu ra đã hoàn thành và Streamlit cung cấp giao diện trực quan. Phần TV2 tập trung vào tầng lưu trữ HDFS, MySQL và Java JDBC; các thành phần xử lý và phân tích được trình bày ở những chương tiếp theo.
 
 ## 2.2. Dữ liệu lớn và yêu cầu lưu trữ
 
@@ -87,28 +87,32 @@ Luồng dữ liệu tổng thể được tổ chức như sau:
 ~~~mermaid
 flowchart TD
     A[US EPA AirData] --> B[Manifest và kiểm định ZIP/CSV]
-    B --> C[HDFS Raw Hourly]
+    B --> C[WSL HDFS Raw Hourly]
     B --> D[CSV Site, Monitor, Daily AQI]
     D --> E[MySQL air_quality]
     E --> F[Java JDBC]
-    F --> G[HDFS JDBC]
+    F --> G[WSL HDFS JDBC]
     C --> H[Pig: kiểm định và làm sạch]
-    G --> I[Hive: dimension và Daily AQI]
-    H --> J[HDFS Curated / Reject]
+    H --> J[WSL HDFS Curated / Reject / Quality]
     K[Log các job] --> L[Flume]
-    L --> M[HDFS Logs]
-    J --> N[Hive: phân tích Hourly]
-    M --> N
-    I --> N
+    L --> M[WSL HDFS Logs]
+    G --> S[Bàn giao và staging vào Docker volume]
+    J --> S
+    M --> S
+    S --> N[Hive 4.0.1: dimension, fact, AQI và tổng hợp]
     N --> O[Parquet Dashboard Exports]
     O --> P[Streamlit Dashboard]
-    Q[Airflow] -. Điều phối .-> B
-    Q -. Điều phối .-> F
-    Q -. Điều phối .-> H
-    Q -. Điều phối .-> N
+    Q[Airflow: nghiệm thu chỉ đọc] -. Kiểm định .-> J
+    Q -. Kiểm định .-> M
+    Q -. Kiểm định .-> N
+    Q -. Kiểm định .-> O
+    Q --> R[Evidence JSON và Markdown]
+    Q -. REST API trạng thái .-> P
 ~~~
 
-Trong sơ đồ, HDFS là lớp lưu trữ dùng chung giữa các công đoạn. Dữ liệu raw được giữ riêng với dữ liệu curated và reject. MySQL quản lý metadata và Daily AQI; JDBC đưa các bảng này về HDFS để Hive có thể đọc. Log được thu thập riêng qua Flume, giúp liên kết trạng thái các job bằng run_id và job_id. Hive tạo các kết quả phân tích, còn Dashboard đọc các export đã được chuẩn hóa thay vì truy vấn trực tiếp dữ liệu raw.
+Trong sơ đồ, HDFS của WSL lưu dữ liệu raw, JDBC, curated, reject và log. Các đầu ra được bàn giao và staging sang Docker named volume để Hive TV4 thực hiện phân tích tại URI file:/air_quality. Do đó không khẳng định Hive đọc trực tiếp HDFS WSL. Hive tạo sáu view Parquet cốt lõi cho Streamlit. Airflow kiểm định độc lập HDFS, Hive, Parquet và Flume JSONL hiện hữu rồi ghi minh chứng; không điều phối lại các bước biến đổi trong lượt nghiệm thu ngày 16/12/2026.
+
+Phạm vi đầu vào gồm 36 ZIP hourly giai đoạn 2020–2025, còn phạm vi Curated/Hive đã nghiệm thu gồm 18 phân vùng giai đoạn 2023–2025 với 89.363.969 bản ghi input/valid. Hai phạm vi này cần được phân biệt khi đọc sơ đồ và số liệu. Chi tiết DAG 5 task được trình bày ở Chương 7, kết quả thực nghiệm ở Chương 9.
 
 ## 2.7. Phiên bản công nghệ và nguyên tắc triển khai
 
