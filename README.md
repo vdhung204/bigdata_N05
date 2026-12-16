@@ -93,6 +93,8 @@ Nếu Oozie/Sqoop là yêu cầu bắt buộc trong đề bài gốc, cần lưu
 - [Dashboard TV5](09_Dashboard/README.md)
 - [Evidence TV4](10_Evidence/TV4/README.md)
 - [Evidence TV5](10_Evidence/TV5/README.md)
+- [Báo cáo — chỉ mục chương 1–9](12_Report/README.md)
+- [Chương 9 — Kiểm thử, kết quả và đánh giá](12_Report/Chuong_09_Kiem_thu_Ket_qua_Danh_gia.md)
 - [Rà soát TV5 hiện hành 16/12](12_Report/REVIEW_TV5_CURRENT_20261216.md)
 
 Các file Word/Excel cập nhật trước ngày 16/12 vẫn được giữ làm bản lịch sử; ba tài liệu Markdown trên là nguồn điều hành mới nhất cho phạm vi và kế hoạch hiện tại.
