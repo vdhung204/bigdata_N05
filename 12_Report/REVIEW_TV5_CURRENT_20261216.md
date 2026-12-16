@@ -1,8 +1,8 @@
 # Rà soát hiện trạng TV5 — 16/12/2026
 
-**Repository:** vdhung204/bigdata_N05  
-**Nhánh mã nguồn gốc:** main  
-**Nhánh tài liệu cập nhật:** docs/current-scope-and-assignments-20261216  
+**Repository:** vdhung204/bigdata_N05
+**Nhánh mã nguồn gốc:** main
+**Nhánh tài liệu cập nhật:** docs/current-scope-and-assignments-20261216
 **Phương pháp:** đối chiếu mã nguồn, README, manifest, evidence TV2–TV5 và trạng thái Git; bổ sung thông tin người dùng xác nhận về phân công thực thi trên máy SUN. Không tự chạy job dữ liệu mới trên máy người dùng.
 
 ## 1. Kết luận
@@ -26,10 +26,10 @@ Mã nguồn TV5 đã được tích hợp vào main: Airflow DAG 10 task, prefli
 
 ## 3. Dữ liệu TV4 cần dùng cho kiểm thử
 
-Run ID: 20261215T162455Z  
-Phạm vi: 2023–2025 × sáu mã EPA = 18 partition.  
-Input/valid: 89.363.969. Reject: 0. Duplicate candidates: 0.  
-Curated part files: 229. Quality CSV: 18. Flume logs: 18.  
+Run ID: 20261215T162455Z
+Phạm vi: 2023–2025 × sáu mã EPA = 18 partition.
+Input/valid: 89.363.969. Reject: 0. Duplicate candidates: 0.
+Curated part files: 229. Quality CSV: 18. Flume logs: 18.
 Host export: 11_Results/TV4_DASHBOARD_EXPORT_FULL_20261215T162455Z/
 
 Sáu view:

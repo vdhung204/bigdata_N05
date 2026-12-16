@@ -108,4 +108,3 @@ TV5 cần lưu bằng chứng mới dưới 10_Evidence/TV5, tối thiểu:
 8. Run ID TV4 và checksum của đúng export.
 
 Ảnh cũ trong dashboard_tv4_pm25_2020 là minh chứng mẫu PM2.5 2020 ngày 13/12; không dùng ảnh đó làm bằng chứng Dashboard đã nghiệm thu export 18 partition mới. Test test_tv4_full_export_18_partitions_on_all_six_pages chỉ chạy khi đặt AQ_DASHBOARD_FULL_EXPORT_DIR; test đối chiếu 18 quality rows, 89.363.969 input/valid rows, 14.326 AQI events và render cả sáu trang.
-
