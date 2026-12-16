@@ -57,3 +57,8 @@ Phạm vi tích hợp là ba năm 2023–2025 và sáu mã EPA, tương ứng 18
 Với từng partition, số dòng đầu vào bằng số dòng hợp lệ; không có bản ghi bị loại và không có nhóm nghi trùng theo khóa kiểm định trong quality summary. Không có reject part file vì số reject bằng 0; đây không phải dấu hiệu bỏ qua công đoạn reject. Stage manifest ghi nhận 229 Curated part files được tái sử dụng sau khi xác minh SHA-256; 18 quality CSV và 18 Flume logs được stage vào môi trường Hive Docker. [Stage manifest](../10_Evidence/TV4/tv3_three_year_stage_20261215T162455Z/stage_manifest.json) · [Quality summary 18 partition](../10_Evidence/TV4/tv3_three_year_stage_20261215T162455Z/quality_summary.tsv) · [Log tích hợp Hive](../10_Evidence/TV4/host_runs/tv4_full_pipeline_20261215T162455Z.log).
 
 Phạm vi 18 partition là kết quả tích hợp 2023–2025, không phải toàn bộ 36 ZIP Hourly 2020–2025. Dataset nguồn vẫn có 36 ZIP; không suy rộng kết quả Curated sang sáu năm.
+
+
+## 5.7. Kiểm định lại đầu ra bằng Airflow
+
+Ngày 16/12/2026, DAG chính kiểm định chỉ đọc các đầu ra của 18 partition: task HDFS đối chiếu curated, quality và reject; task Flume đọc 18 JSONL và xác minh sự kiện Pig SUCCESS theo run/file. Cả hai task đạt SUCCESS trong lượt nghiệm thu cuối. Không khởi động Flume agent hoặc chạy Pig lại trong lượt này; chưa kiểm chứng retry Flume bằng agent thật. [HDFS evidence](../10_Evidence/TV5/airflow_validation/manual__tv5_final_acceptance_20261216T044502Z/hdfs.json) · [Flume evidence](../10_Evidence/TV5/airflow_validation/manual__tv5_final_acceptance_20261216T044502Z/flume.json).
